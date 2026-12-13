@@ -1,0 +1,83 @@
+import {networkInterfaces} from 'node:os'
+import {createServer} from 'node:http'
+import {readFile} from 'node:fs/promises'
+import {randomInt,randomUUID} from 'node:crypto'
+import {Worker} from 'node:worker_threads'
+import {WebSocketServer} from 'ws'
+
+const rooms=new Map(),clients=new Map()
+const http=createServer(async(req,res)=>{
+ const path=req.url.split('?')[0]
+ if(path==='/healthz')return res.writeHead(200).end('ok')
+ if(!/^\/(?:index\.html|online\.html|assets\/[\w.-]+\.js)?$/.test(path)){
+ res.writeHead(404).end();return
+ }
+ try{
+ const data=await readFile(new URL('./dist'+(path==='/'?'/index.html':path),import.meta.url))
+ res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':'text/html; charset=utf-8','Cache-Control':'no-cache'}).end(data)
+ }catch{res.writeHead(404).end()}
+})
+const wss=new WebSocketServer({server:http,path:'/race',maxPayload:2048,perMessageDeflate:false})
+function send(ws,data){
+ if(ws?.readyState===1&&ws.bufferedAmount<128000)ws.send(data)
+}
+function room(code,english){
+ const worker=new Worker(new URL('./room.js',import.meta.url),{workerData:{code,english}})
+ rooms.set(code,worker)
+ worker.members=new Set()
+ worker.on('message',({id,body})=>send(clients.get(id),body))
+ worker.on('error',console.error)
+ worker.on('exit',()=>{
+ rooms.delete(code)
+ for(const id of worker.members)clients.get(id)?.close(4000,'expired')
+ })
+ return worker
+}
+wss.on('connection',(ws,req)=>{
+ const id=randomUUID()
+ let worker,last=Date.now(),budget=100,alive=true
+ if(req.headers.origin&&!['https://'+req.headers.host,'http://'+req.headers.host,process.env.RENDER_EXTERNAL_URL,process.env.PREVIEW_ORIGIN].includes(req.headers.origin)){ws.close(1008);return}
+ clients.set(id,ws)
+ const timer=setInterval(()=>{
+ if(!alive||!worker)return ws.terminate()
+ alive=false;ws.ping()
+ },10000)
+ ws.on('pong',()=>alive=true)
+ ws.on('error',()=>ws.terminate())
+ ws.on('close',()=>{
+ clearInterval(timer);clients.delete(id);worker?.members.delete(id);worker?.postMessage({id,m:{op:'drop'}})
+ })
+ ws.on('message',raw=>{
+ const now=Date.now()
+ budget=Math.min(100,budget+(now-last)*.07)-1;last=now
+ if(budget<0)return ws.close(1008)
+ let m
+ try{m=JSON.parse(raw)}catch{return}
+ if(!m||typeof m!=='object')return
+ const fail=error=>{send(ws,JSON.stringify({error}));ws.close(4001)}
+ if(!worker){
+ if(m.op!=='join')return
+ if(m.create){
+ if(rooms.size>=24)return fail('사용 가능한 방이 없습니다.')
+ if(!Number.isInteger(m.course)||m.course<0||m.course>9)return fail('코스를 확인하세요.')
+ let code
+ do{code=String(m.course)+randomInt(10000,100000)}while(rooms.has(code))
+ worker=room(code,m.english===true)
+ }else worker=rooms.get(m.code)
+ if(!worker)return fail('방이 없거나 만료되었습니다.')
+ worker.members.add(id)
+ }else if(!['input','ready','start','leave','recover','end'].includes(m.op))return
+ worker.postMessage({id,m})
+ })
+})
+const classroom=process.argv.includes('--classroom')
+const host=classroom?'0.0.0.0':process.env.HOST||'127.0.0.1'
+http.listen(Number(process.env.PORT||3000),host,()=>{
+ const {port}=http.address()
+ console.log('교사용 http://localhost:'+port+'/online.html')
+ if(classroom){
+ for(const iface of Object.values(networkInterfaces()).flat()){
+ if(iface.family==='IPv4'&&!iface.internal)console.log('같은 네트워크 참가 주소 http://'+iface.address+':'+port+'/online.html')
+ }
+ }
+})

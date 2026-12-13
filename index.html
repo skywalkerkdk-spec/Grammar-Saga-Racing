@@ -1,0 +1,78 @@
+<!doctype html><html lang="ko"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Grammar Saga Racing</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#213260;color:white;font:bold 16px Arial,sans-serif;overflow:hidden}canvas{display:block}#panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:6vw;background:linear-gradient(90deg,#071533e8,transparent 78%);text-shadow:0 3px 5px #15204566}
+h1{font:italic 1000 min(7vw,11vh)/.93 Arial;letter-spacing:-.055em;margin:2vh 0;text-shadow:0 5px #142053}em{color:#ffcf38}small{letter-spacing:.16em;color:#afffff}button{min-height:48px;min-width:48px;border:none;border-radius:16px;background:#101e45df;color:white;font:bold 16px Arial;cursor:pointer}#go{background:#ffcf38;color:#17234a;padding:0 36px;font-size:20px;box-shadow:0 5px #e98221;margin:2vh 0}p{font-size:clamp(12px,1.35vw,18px);line-height:1.7}footer{position:absolute;bottom:3%;font-size:11px}
+#stats,#speed,#map,#pause,#reset,#mirror,#wheel,#brake,#msg{position:absolute;background:#111e46dc;border-radius:18px}
+#stats{top:14px;left:14px;padding:11px 17px;font:italic bold 18px monospace}#map{right:12px;top:12px;width:min(18vw,24vh,170px)}#speed{bottom:5%;left:50%;transform:translateX(-50%);padding:8px 20px;font:italic 900 30px Arial;white-space:nowrap}b{font-size:12px;color:#ffd544}#pause{left:14px;top:87px}#reset{left:68px;top:87px}#mirror{left:122px;top:87px}#msg{left:50%;top:24%;transform:translateX(-50%);font-size:28px;padding:8px 18px;white-space:nowrap}#msg:empty{display:none}#wheel,#brake{display:none;bottom:5%;border-radius:50%;border:5px solid #ffffff88}#wheel{left:4%;width:min(25vw,120px);aspect-ratio:1;font-size:25px}#brake{right:4%;width:80px;height:80px;background:#de334be6}
+@media(pointer:coarse),(max-width:900px){#wheel,#brake{display:block}#speed{font-size:23px;padding:8px}#stats{font-size:15px}#msg{top:36%;font-size:20px}}
+@media(orientation:portrait){#panel{justify-content:flex-start;align-items:center;text-align:center;background:linear-gradient(#101d46cc,transparent 70%);padding-top:7vh}h1{font-size:10vw}}
+#choices{display:flex;gap:6px;margin-top:12px}#choices button{padding:5px;border:2px solid transparent;font-size:13px}#choices img{display:block;width:min(16vw,10vh,82px);height:min(16vw,10vh,82px);object-fit:contain}#choices [aria-pressed=true]{border-color:#ffd046;background:#2454ab}
+#fire,#slide{position:absolute;display:none;right:3%;bottom:calc(5% + 90px);font-size:13px;background:#135fb9;width:80px}#fire{bottom:calc(5% + 144px);background:#8442d7}#fire.ready{background:#ffb512;color:#142455}
+#speed{line-height:1}#speed span{display:block;font: bold 11px Arial;text-align:center;padding:4px;border-radius:6px;margin-top:3px}
+@media(pointer:coarse),(max-width:900px){#fire,#slide{display:block}}
+@media(max-height:520px){#panel{padding:1vh 4vw}h1{font-size:8vh;margin:1vh 0}p{margin:4px 0}footer{right:3%}#choices{margin-top:4px}#go{margin:3px}#brake{height:58px;width:65px}#slide{bottom:calc(5% + 65px)}#fire{bottom:calc(5% + 118px)}}
+@media(max-width:450px){#speed{bottom:2%}#choices button{font-size:12px}p{font-size:11px}}
+#audio{position:absolute;left:176px;top:87px;font-size:12px}
+#roster{display:flex;align-items:center;gap:4px;margin-top:10px}
+#choices{margin:0;gap:3px}#choices button{padding:2px;font-size:clamp(9px,1vw,12px);white-space:nowrap;width:clamp(60px,15vw,88px);overflow:hidden}
+#choices img{margin:auto;width:min(14vw,10vh,76px)}
+#prev,#next{font-size:28px;min-width:32px}
+#selection{font-size:13px;color:#ffe494;margin-top:5px}
+@media(max-height:480px){#roster{margin-top:2px}#choices button{width:68px}#selection{margin:2px}small,footer{display:none}}
+@media(max-width:360px){#roster{gap:1px}#choices button{width:57px;font-size:8px}}
+#panel{overflow-y:auto;touch-action:pan-y;justify-content:safe center;padding:3vw}#panel>*{flex-shrink:0}#panel *{touch-action:pan-y}#panel footer{position:static;margin-top:7px}
+select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid #85bcf7;border-radius:11px;padding:10px 6px;margin:8px 4px 0 0}
+#quiz{position:absolute;z-index:2;top:10px;left:50%;transform:translateX(-50%);background:#101c41ef;padding:9px;border-radius:16px;text-align:center;font-size:clamp(15px,2vw,24px);width:min(480px,48vw);pointer-events:none}
+#quiz:empty{display:none}#quiz section{display:flex;gap:5px;margin-top:6px}#quiz span{flex:1;background:#344575;border-radius:8px;padding:7px 0;font-size:.85em}#quiz .chosen{background:#ffd34b;color:#122249}
+#review{max-width:min(460px,94vw);background:#14254ced;border-radius:12px;padding:12px;font-size:14px;line-height:1.55;margin-top:8px}
+#review article{margin:8px 0;border-top:1px solid #526792;padding:6px}#review summary{color:#ffda61;cursor:pointer}#review button{margin:4px;font-size:14px;background:#36588e}
+#panel:has(#review:not([hidden])){justify-content:flex-start}#panel:has(#review:not([hidden])) h1{font-size:36px}
+@media(max-width:930px){.asking #reset,.asking #mirror,.asking #audio{display:none}.asking #stats{font-size:12px;left:4px;top:5px;padding:6px}.asking #pause{top:55px;left:5px}}
+@media(max-width:620px){#quiz{width:96vw;top:69px}#info{font-size:12px}select{font-size:12px}.asking #pause{left:42%;top:8px}}
+@media(max-height:480px){#panel{padding:6px 3vw}#panel h1{font-size:6.5vh;margin:3px 0}#panel p{margin:2px 0;font-size:11px}select{padding:6px;margin-top:4px}#info{font-size:12px}#quiz{top:4px;padding:5px;font-size:15px}#quiz span{padding:4px}}
+#route{position:absolute;right:3vw;top:4vh;width:min(17vw,23vh,148px);border-radius:18px;background:#101c41dc}
+#quiz mark{background:transparent;color:#5de9ff;font-weight:bold;border-bottom:2px solid}
+#quiz span{min-width:0;overflow-wrap:anywhere;font-size:clamp(12px,1.5vw,18px)}
+@media(max-width:620px){#route{top:auto;bottom:3%;right:2%}#quiz b{font-size:10px}}
+#contact{position:fixed;inset:0;box-shadow:inset 0 0 90px 22px #ff7422;opacity:0;pointer-events:none}
+#contact:after{content:"";position:absolute;left:50%;top:68%;width:28vh;height:19vh;transform:translate(-50%,-50%);background:repeating-conic-gradient(#ffed56 0deg 3deg,transparent 3deg 23deg);mask-image:radial-gradient(ellipse,transparent 45%,black 57%,transparent 72%)}
+#warning{position:absolute;left:50%;transform:translateX(-50%);top:10%;padding:7px 13px;border-radius:10px;color:#ffdc58;background:#172343ed;font-weight:900;white-space:nowrap;pointer-events:none}
+#warning:empty{display:none}
+@media(max-width:620px){#warning{top:24%}}
+#multi,#newRoom,#launch,#ready{background:#42edd6;color:#122249;padding:0 14px}
+#net{width:min(92vw,455px);padding:12px;background:#101c41ec;border-radius:17px}
+#net h2{margin:0 0 6px;color:#ffdf4e}#net button{font-size:14px;padding:0 12px;margin-top:6px}
+#net input{border:0;padding:10px;border-radius:10px;width:108px;font:bold 16px monospace;user-select:text}
+#members{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:4px;max-height:27vh;overflow:auto;margin-top:8px}
+#members span{padding:7px 4px;background:#30416c;border-radius:6px;font-size:12px}
+#members .yes{color:#65ffcd}#notice,#linkstate{color:#ffcf4c;font-size:14px}
+#linkstate{position:absolute;bottom:22%;width:100%;text-align:center;pointer-events:none}
+#launch:disabled{opacity:.45}
+.online h1{font-size:min(6vh,7vw)}.online p{max-width:420px;margin:7px 0}
+@media(max-height:520px){#panel:not(.online) #multi{position:absolute;right:3%;bottom:4%}}
+</style>
+<div id="hud" hidden><div id="contact"></div><div id="warning"></div><div id="quiz"></div><div id="linkstate"></div><div id="stats"></div><canvas id="map" width="240" height="240"></canvas><div id="speed"></div><button id="pause">Ⅱ</button><button id="reset">복귀</button><button id="audio">소리 켬</button><button id="mirror">미러</button><button id="wheel">◀ ⊕ ▶</button><button id="brake">감속</button><button id="slide">드리프트</button><button id="fire">BOOST</button><div id="msg"></div></div>
+<div id="panel"><small>GRAMMAR SAGA　 /　 RACING</small><h1>GRAMMAR<br>SAGA <em>RACING</em></h1><div id="info">신택스 왕국 서킷　·　25대 스피드전 · 3 LAP</div><div id="options"><canvas id="route" width="240" height="240" aria-label="선택한 코스 경로"></canvas><select aria-label="코스" id="course"></select><select aria-label="경기 모드" id="mode"><option value="english">영어 그랑프리</option><option value="speed">스피드전</option></select></div><div hidden id="review"></div><section id="roster"><button id="prev" aria-label="이전 캐릭터">‹</button><div id="choices"></div><button id="next" aria-label="다음 캐릭터">›</button></section><div id="selection"></div><p>자동 가속　 A D / ← → 조향　 S / ↓ 감속<br>Shift 드리프트　Space 부스터　Esc 정지</p><button id="multi">온라인 대전　2~26명</button>
+<div id="net" hidden>
+<div id="enter"><button id="newRoom">방 만들기</button> <input id="code" placeholder="6자리 코드" aria-label="방 코드" inputmode="numeric" maxlength="6"> <button id="join">참가</button></div>
+<div id="waiting" hidden><h2 id="room"></h2><div id="match"></div><div id="total"></div><div id="members"></div>
+<button id="ready">준비</button> <button id="launch" hidden>출발 ▶</button></div>
+<div id="notice" role="status"></div><button id="leave" hidden>나가기</button> <button id="solo">혼자 하기</button>
+</div>
+<button id="go" disabled>브라우저에서 열어 주세요</button>
+<script>
+const startButton=document.getElementById('go')
+startButton.disabled=false
+startButton.textContent='레이스 시작　▶'
+startButton.onclick=()=>{
+ startButton.dataset.queued='yes'
+ startButton.textContent='준비 중…'
+}
+window.addEventListener('error',()=>{
+ if(!startButton.dataset.ready){
+ startButton.textContent='실행 오류 · 다시 시도'
+ startButton.onclick=()=>location.reload()
+ }
+})
+</script><footer>© D.K. KANG</footer></div>
+<script type="module" src="./main.ts"></script></html>

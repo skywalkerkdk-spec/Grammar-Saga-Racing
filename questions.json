@@ -1,0 +1,116 @@
+[
+  {
+    "id": "GS01",
+    "type": "grammar",
+    "prompt": "She ___ to school every day.",
+    "choices": [
+      "go",
+      "goes",
+      "going"
+    ],
+    "answer": "goes",
+    "solution": "She goes to school every day.",
+    "why": "현재시제에서 3인칭 단수 주어 She에는 goes를 씁니다."
+  },
+  {
+    "id": "GS02",
+    "type": "vocab",
+    "prompt": "protect",
+    "choices": [
+      "보호하다",
+      "빌리다",
+      "도착하다"
+    ],
+    "answer": "보호하다",
+    "solution": "protect = 보호하다",
+    "why": "protect는 위험으로부터 지킨다는 뜻입니다."
+  },
+  {
+    "id": "GS03",
+    "type": "ox",
+    "prompt": "He don’t like apples.",
+    "choices": [
+      "O",
+      "X"
+    ],
+    "answer": "X",
+    "solution": "He doesn’t like apples.",
+    "why": "He의 현재시제 부정문에는 doesn’t를 씁니다."
+  },
+  {
+    "id": "GS04",
+    "type": "grammar",
+    "prompt": "We ___ soccer yesterday.",
+    "choices": [
+      "play",
+      "played",
+      "plays"
+    ],
+    "answer": "played",
+    "solution": "We played soccer yesterday.",
+    "why": "yesterday는 과거를 나타냅니다."
+  },
+  {
+    "id": "GS05",
+    "type": "vocab",
+    "prompt": "borrow",
+    "choices": [
+      "빌려주다",
+      "빌리다",
+      "팔다"
+    ],
+    "answer": "빌리다",
+    "solution": "borrow = 빌리다",
+    "why": "빌려주다는 lend입니다."
+  },
+  {
+    "id": "GS06",
+    "type": "ox",
+    "prompt": "They are good friends.",
+    "choices": [
+      "O",
+      "X"
+    ],
+    "answer": "O",
+    "solution": "They are good friends.",
+    "why": "복수 주어 They에 are를 씁니다."
+  },
+  {
+    "id": "GS07",
+    "type": "grammar",
+    "prompt": "Mina can ___ fast.",
+    "choices": [
+      "runs",
+      "running",
+      "run"
+    ],
+    "answer": "run",
+    "solution": "Mina can run fast.",
+    "why": "조동사 can 뒤에는 동사원형을 씁니다."
+  },
+  {
+    "id": "GS08",
+    "type": "vocab",
+    "prompt": "brave",
+    "choices": [
+      "조용한",
+      "친절한",
+      "용감한"
+    ],
+    "answer": "용감한",
+    "solution": "brave = 용감한",
+    "why": "brave는 두려움을 이겨 내는 모습을 나타냅니다."
+  },
+  {
+    "id": "GS09",
+    "type": "ox",
+    "prompt": "My sister has a cat.",
+    "choices": [
+      "O",
+      "X"
+    ],
+    "answer": "O",
+    "solution": "My sister has a cat.",
+    "why": "My sister는 3인칭 단수이므로 has를 씁니다."
+  }
+]

@@ -1,0 +1,151 @@
+import {parentPort as port,workerData} from 'node:worker_threads'
+import {randomUUID,randomInt} from 'node:crypto'
+const {code,english}=workerData
+globalThis.location={search:'?course='+code[0]}
+const {Race}=await import('./race.ts')
+const {at}=await import('./track.ts')
+const {contacts}=await import('./contact.ts')
+const {dealField}=await import('./learning.ts')
+const players=new Map()
+let ended=false,nextReport=0
+let host,started=0,frame=0,serial=0,expires=Date.now()+1200000,place=0
+const list=()=>Array.from(players.values())
+function send(id,msg){if(id)port.postMessage({id,body:JSON.stringify(msg)})}
+function lobby(){
+ const roster=list().map(p=>({no:p.no,driver:p.driver,ready:p.ready,connected:!!p.id}))
+ for(const p of players.values())send(p.id,{op:'lobby',code,english,host,roster})
+}
+function join(id,m){
+ let p=players.get(m.token)
+ if(p?.withdrawn)return send(id,{error:"참가 시간이 만료되었습니다."})
+ if(p&&p.id)return send(id,{error:'이미 연결된 참가자입니다.'})
+ if(!p){
+ if(m.token)return send(id,{error:'재접속 시간이 만료되었습니다.'})
+ if(started)return send(id,{error:'이미 시작된 경기입니다.'})
+ if(players.size>=26)return send(id,{error:'정원 26명이 모두 찼습니다.'})
+ const driver=Number.isInteger(m.driver)&&m.driver>=0&&m.driver<44?m.driver:0
+ p={no:++serial,token:randomUUID(),driver,ready:false,seq:0,rank:0}
+ players.set(p.token,p)
+ if(!host)host=p.no
+ }
+ if(!list().some(x=>x.id))host=p.no;nextReport=0;p.sentFinish=false;p.id=id;p.last=0;p.input={};p.answered=-1
+ send(id,{op:'joined',code,token:p.token,no:p.no,seq:p.seq,english})
+ lobby()
+}
+function start(){
+ const field=list(),decks=english?dealField(randomInt(2147483647),field.length):[]
+ field.forEach((p,i)=>{
+ const r=p.car=new Race(3)
+ const cols=Math.min(5,field.length),row=Math.floor(i/cols)
+ r.i=r.safe=2+row*3
+ const q=at(r.i)
+ r.yaw=q.yaw
+ r.p.copy(q.p).addScaledVector(q.r,2.4*(i%cols-(Math.min(cols,field.length-row*cols)-1)/2))
+ r.lesson.deck=decks[i]??[]
+ })
+ started=performance.now()+3000;expires=Date.now()+1200000
+ snapshot()
+}
+function depart(p){
+ p.id=null;p.until=Date.now()+45000
+ if(!started)p.ready=false
+ if(host===p.no)host=list().find(x=>x.id)?.no||host
+ lobby()
+}
+port.on('message',({id,m})=>{
+ if(m.op==='join')return join(id,m)
+ const p=list().find(x=>x.id===id)
+ if(!p)return
+ if(m.op==='drop'||m.op==='leave'){
+ if(m.op==='leave'){if(!started)players.delete(p.token);else p.withdrawn=true}
+ depart(p);return
+ }
+ if(started&&m.op==='end'&&p.no===1&&!ended)return finish()
+ if(ended)return
+ if(!started){
+ if(m.op==='ready'){p.ready=!!m.value;lobby()}
+ if(m.op==='start'){
+ if(p.no!==host||players.size<2||!list().every(x=>x.ready&&x.id))return send(id,{notice:'2명 이상 전원이 준비해야 방장이 시작할 수 있습니다.'})
+ start()
+ }
+ }else if(m.op==='input'&&Number.isSafeInteger(m.seq)&&m.seq>p.seq&&Number.isFinite(m.turn)){
+ p.seq=m.seq;p.last=Date.now()
+ p.input={turn:Math.min(1,Math.max(-1,m.turn)),brake:!!m.brake,fire:!!m.fire,slide:!!m.slide}
+ }else if(m.op==='recover'&&frame>0&&!p.rank&&frame-(p.recovered??-180)>120){
+ p.car.recover();p.recovered=frame
+ }
+})
+function step(){
+ frame++
+ const playing=[]
+ for(const p of players.values()){
+ if(p.rank||p.withdrawn)continue
+ const r=p.car
+ if(!p.id){r.ticks++;continue}
+ const u=Date.now()-p.last<400?p.input:{brake:true}
+ r.step(u.turn||0,u.brake,u.slide,u.fire)
+ playing.push(r)
+ if(r.lap.done)p.rank=++place
+ }
+ contacts(playing)
+}
+function finish(){
+ ended=true
+ expires=Date.now()+1200000
+ nextReport=0
+ snapshot()
+}
+function report(field){
+ const teacher=field.find(p=>p.no===1)
+ if(!teacher?.id||Date.now()<nextReport)return
+ nextReport=ended?Infinity:Date.now()+1000
+ const rows=field.map(p=>{
+ const log=p.car.lesson.log
+ const scores=['grammar','vocab','ox'].map(type=>{
+ const answers=log.filter(x=>x.q.type===type)
+ return [answers.filter(x=>x.ok).length,answers.length]
+ })
+ return {no:p.no,driver:p.driver,rank:p.rank,ticks:p.car.ticks,scores,
+ status:p.rank?'완주':p.withdrawn?'퇴장':ended?'미완주':p.id?'주행 중':'연결 끊김'}
+ })
+ send(teacher.id,{op:'report',code,ended,english,rows})
+}
+function snapshot(){
+ const field=list(),remaining=Math.max(0,Math.ceil((started-performance.now())*60/1000))
+ const ordered=[...field].sort((a,b)=>(a.rank||99)-(b.rank||99)||Number(!!a.withdrawn)-Number(!!b.withdrawn)||b.car.progress-a.car.progress)
+ const cars=field.map(p=>{
+ const r=p.car
+ return [p.no,+r.p.x.toFixed(3),+r.p.y.toFixed(3),+r.p.z.toFixed(3),+r.yaw.toFixed(4),r.i,r.lap.number,+r.speed.toFixed(2),r.drift,r.jump,r.lap.done,!p.id||r.lesson.zone(r.i,r.lap.number),+r.steer.toFixed(2),ordered.indexOf(p)+1]
+ })
+ for(const p of field){
+ if(!p.id||p.sentFinish)continue
+ const r=p.car,l=r.lesson,q=l.active
+ const self={ticks:r.ticks,boost:r.boost,turbo:r.turbo,charge:r.charge,grass:r.grass,wrong:r.wrong,mini:r.mini,arc:r.arc,pending:r.pending,lost:r.lost,kick:r.kick,bump:r.bump,impact:r.impact,effect:l.effect}
+ const visible=cars.map(a=>a[0]!==p.no&&(a[11]||l.zone(r.i,r.lap.number))?[a[0],0,0,0,0,0,a[6],0,0,0,a[10],true,0,a[13]]:a)
+ const msg={op:'state',ended,remaining,cars:visible,self,ack:p.seq}
+ if(p.answered!==l.log.length||p.rank||ended){
+ msg.log=l.log
+ if(q)msg.question={type:q.type,prompt:q.prompt,grade:q.grade,choices:q.choices}
+ p.answered=l.log.length
+ }
+ send(p.id,msg)
+ if(p.rank||ended)p.sentFinish=true
+ }
+ report(ordered)
+}
+setInterval(()=>{
+ const now=Date.now()
+ for(const p of players.values())if(!p.id&&now>p.until&&!p.withdrawn){
+ if(started)p.withdrawn=true
+ else players.delete(p.token)
+ if(host===p.no)host=list().find(x=>x.id)?.no
+ lobby()
+ }
+ if(started&&!ended&&(now>expires||list().every(p=>p.rank||p.withdrawn)))return finish()
+ if(now>expires||(serial&&!list().some(p=>!p.withdrawn)))process.exit()
+ if(!started)return
+ if(ended){if(nextReport===0)snapshot();return}
+ const target=Math.floor((performance.now()-started)*60/1000)
+ for(let i=0;i<12&&frame<target;i++)step()
+ snapshot()
+},50)

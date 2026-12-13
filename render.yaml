@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: grammar-saga-racing
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24.22.3"
+      - key: HOST
+        value: "0.0.0.0"

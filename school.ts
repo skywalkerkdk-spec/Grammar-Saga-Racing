@@ -1,0 +1,77 @@
+import {courses,course,title,signatures} from './courses'
+import {N,road} from './track'
+import {dealField,lane} from './learning'
+import {showGate} from './world'
+import {$} from './input'
+import type {Race} from './race'
+const menu=$('course') as HTMLSelectElement,mode=$('mode') as HTMLSelectElement
+courses.forEach(([name],i)=>menu.add(new Option(String(i+1).padStart(2,'0')+' '+name,String(i))))
+menu.value=String(course)
+mode.value=new URLSearchParams(location.search).get('mode')==='speed'?'speed':'english'
+menu.onchange=()=>{location.search='?course='+menu.value+'&mode='+mode.value}
+const level=['입문','입문','중급','중급','중급','고급','중급','고급','전문','고급'][course]
+const hint=()=>{$('info').textContent=signatures[course]+' · '+N.toLocaleString()+' m · 3 LAP'+(mode.value==='english'?' · 25대 · 중1~3 혼합':' · 25대 스피드전')}
+mode.onchange=hint;hint()
+const xs=road.map(q=>q.p.x),zs=road.map(q=>q.p.z)
+const left=Math.min(...xs),top=Math.min(...zs)
+const zoom=207/Math.max(Math.max(...xs)-left,Math.max(...zs)-top)
+export const mx=(x:number)=>16+(x-left)*zoom,mz=(z:number)=>16+(z-top)*zoom
+export function begin(racers:Race[]){
+ const decks=mode.value==='english'?dealField(crypto.getRandomValues(new Uint32Array(1))[0]):[]
+ racers.forEach((r,i)=>r.lesson.deck=decks[i]??[])
+ $('review').hidden=true
+}
+const preview=$('route') as HTMLCanvasElement
+const brush=preview.getContext('2d')!
+brush.lineWidth=7;brush.strokeStyle='#71e2ff';brush.beginPath()
+for(const q of road)brush.lineTo(mx(q.p.x),mz(q.p.z))
+brush.closePath();brush.stroke()
+brush.fillStyle='#ffae42'
+for(const q of road)if(q.w<4.5)brush.fillRect(mx(q.p.x)-2,mz(q.p.z)-2,4,4)
+brush.fillStyle='#ffce37';brush.beginPath();brush.arc(mx(road[0].p.x),mz(road[0].p.z),10,0,Math.PI*2);brush.fill()
+let shown=''
+export function quiz(r:Race,racing:boolean){
+ const l=r.lesson,q=l.active,k=l.log.length%3
+ const visible=racing&&l.zone(r.i,r.lap.number)
+ const choice=visible?lane(r.side,q.choices.length):-1
+ showGate(visible?k:-1,visible?q.choices:[],choice)
+ const box=$('quiz')
+ const prev=l.log.at(-1)
+ const html=visible?'<b>중'+q.grade+' · '+['문법 · 빈칸 채우기','[ ]의 뜻은?','[ ]의 문장 성분이 맞나요?'][k]+'　'+(l.log.length+1)+'/9　·　'+Math.max(0,l.gate-r.i)+' m · 개인 문제</b><div>'+q.prompt.replace(/\[([^\]]+)\]/g,'<mark>$1</mark>')+'</div><section>'+q.choices.map((x,i)=>'<span class="'+(choice===i?'chosen':'')+'">'+x+'</span>').join('')+'</section>':racing&&prev&&l.effect?'<b>'+(prev.ok?'정답 · 가속':'오답 · 감속')+'</b><div>'+prev.q.solution+'</div>':''
+ if(html!==shown){box.innerHTML=html;shown=html}
+ document.body.classList.toggle('asking',!!html)
+}
+export function results(r:Race){
+ const log=r.lesson.log
+ if(!log.length)return
+ const review=$('review')
+ review.hidden=false;review.replaceChildren()
+ const missed=log.filter(a=>!a.ok)
+ const score=document.createElement('div')
+ score.textContent='정답 '+(log.length-missed.length)+' / '+log.length+'　'+['문법','어휘','OX'].map((x,i)=>x+' '+log.filter((a,j)=>j%3===i&&a.ok).length+'/'+log.filter((a,j)=>j%3===i).length).join(' · ')
+ review.append(score)
+ const detail=document.createElement('details')
+ detail.innerHTML='<summary>정답과 해설 보기</summary>'+log.map(({q,pick,ok})=>'<article>'+(ok?'✓ ':'✗ ')+'중'+q.grade+' · '+q.prompt+'<br>내 답 '+pick+' · 정답 '+q.answer+'<br>'+q.solution+'<br>'+q.why+'</article>').join('')
+ review.append(detail)
+ if(!missed.length)return
+ const retry=document.createElement('section')
+ review.append(retry)
+ let index=0,points=0
+ function next(){
+ retry.replaceChildren()
+ if(index===missed.length){retry.textContent='복습 완료 '+points+' / '+index;return}
+ const {q}=missed[index]
+ retry.textContent='오답 복습 · '+q.prompt
+ for(const x of q.choices){
+ const b=document.createElement('button');b.textContent=x
+ b.onclick=()=>{
+ const correct=x===q.answer
+ if(correct)points++
+ index++;retry.textContent=(correct?'정답! ':'다시 확인해요. ')+q.solution+' '+q.why
+ const go=document.createElement('button');go.textContent='다음';go.onclick=next;retry.append(go)
+ }
+ retry.append(b)
+ }
+ }
+ next()
+}

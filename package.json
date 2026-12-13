@@ -1,0 +1,29 @@
+{
+  "name": "grammar-saga-racing",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --experimental-strip-types test.ts",
+    "dev": "vite",
+    "build": "vite build --base=./ && node pack.js",
+    "start": "node server.js",
+    "multitest": "node multi-test.js",
+    "classroom": "node server.js --classroom"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "esbuild": "^0.25.10",
+    "three": "^0.180.0",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "@types/three": "^0.180.0",
+    "playwright": "^1.66.0",
+    "typescript": "^7.0.2",
+    "vite": "^7.3.8"
+  }
+}

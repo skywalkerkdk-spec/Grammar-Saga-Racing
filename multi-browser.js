@@ -1,0 +1,41 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--enable-unsafe-swiftshader']})
+try{
+const url='http://127.0.0.1:'+(process.env.PORT||3000)+'/online.html'
+const errors=[]
+async function open(){
+ const p=await b.newPage({viewport:{width:950,height:620}})
+ p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)})
+ await p.addInitScript(()=>{const old=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return type.startsWith('webgl')?null:old.call(this,type,...args)}})
+ await p.goto(url)
+ await p.waitForSelector('#newRoom')
+ return p
+}
+const [a,c]=await Promise.all([open(),open()])
+await a.click('#newRoom')
+await a.waitForSelector('#room')
+const code=(await a.innerText('#room')).match(/\d{6}/)[0]
+await c.fill('#code',code);await c.click('#join')
+await c.waitForSelector('#ready')
+await c.click('#ready');await a.click('#ready')
+await a.waitForSelector('#launch:enabled')
+console.log(await a.innerText('#total'))
+await a.screenshot({path:'room.jpg'})
+await a.click('#launch')
+await Promise.all([a,c].map(p=>p.waitForFunction(()=>parseInt(document.querySelector('#speed').textContent)>1,null,{timeout:60000})))
+console.log(await a.innerText('#stats'),await c.innerText('#stats'))
+assert.match(await c.innerText('#stats'),/\/ 2/)
+await c.reload()
+await c.waitForSelector('#stats')
+console.log('reconnected',await c.innerText('#stats'))
+ await a.click('#openSheet')
+ assert.equal(await a.locator('#sheet tbody tr').count(),2)
+ assert.equal(await c.locator('#openSheet').count(),0)
+ a.on('dialog',d=>d.accept())
+ await a.click('#endRace')
+ await a.waitForSelector('#endRace',{state:'hidden'})
+ await c.waitForSelector('#go')
+ const download=a.waitForEvent('download');await a.click('#saveSheet');console.log((await download).suggestedFilename())
+assert.deepEqual(errors,[])
+}finally{await b.close()}
