@@ -9,6 +9,10 @@ const rooms=new Map(),clients=new Map()
 const http=createServer(async(req,res)=>{
  const path=req.url.split('?')[0]
  if(path==='/healthz')return res.writeHead(200).end('ok')
+ if(process.env.ONLINE_ONLY==='1'){
+ if(path==='/'||path==='/index.html')return res.writeHead(302,{Location:'/online.html'}).end()
+ if(path!=='/online.html')return res.writeHead(404).end()
+ }
  if(!/^\/(?:index\.html|online\.html|assets\/[\w.-]+\.js)?$/.test(path)){
  res.writeHead(404).end();return
  }
