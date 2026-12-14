@@ -35,7 +35,7 @@ export const bridgeEnd=gates[1]+7
 export const jumpAt=gates[1]-310
 // Keep takeoff, landing and special pavement outside the 220 m question approaches.
 const [first,second,third]=gates
-const profiles=[
+export const profiles=[
  // surface, tint, second tunnel length, rolling hill amplitude, wave length, extra launches
  ['돌길',0x967866,52,2,152,[N-164]],
  ['물길',0x248fcb,76,3,198,[first+176,N-182]],

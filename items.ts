@@ -1,7 +1,7 @@
 import type {Race} from './race.ts'
 import {at,wrap} from './track.ts'
 export const labels=['','별 유도탄','물폭탄','바나나','보호막','부스터','기름','정화','자석','날개','번개','결계','충격파','초가속']
-const recipes=[0,10,12,12,11,13,10,11,9,11]
+export const recipes=[0,10,12,12,11,13,10,11,9,11]
 export function fusion(slots:number[]){
  for(let i=0;i<slots.length;i++){
  const result=recipes[slots[i]],j=slots.indexOf(slots[i],i+1)

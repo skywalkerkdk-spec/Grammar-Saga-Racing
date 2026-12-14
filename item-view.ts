@@ -1,11 +1,12 @@
+import {surfaces} from './surfaces'
 import {Vector3,type PerspectiveCamera} from 'three'
 import {$} from './input'
 import {labels,fusion,type Hazard} from './items'
 import type {Race} from './race'
 import {surface,at} from './track'
 import {itemCue,targetAlert,kartImpact} from './sound'
-const icons=['','🌠','💦','🍌','🛡️','⚡','🛢️','💊','🧲','🪽','🌩️','🔮','💥','🚀']
-const descriptions=['빈칸','앞선 상대 한 명 추적','30m 앞에 물웅덩이','카트 뒤에 껍질 설치','6초 동안 한 번 방어','2.5초 가속','뒤에 12초간 기름 설치 · 두 바퀴 회전','상태 이상 해제 · 2초 보호','앞선 상대가 있으면 3.5초 추격','3초 무적·충돌 통과·가속','앞선 최대 3명 감속','팀 전체 4초 보호','주변 최대 3명 감속','5초 연속 가속']
+export const icons=['','🌠','💦','🍌','🛡️','⚡','🛢️','💊','🧲','🪽','🌩️','🔮','💥','🚀']
+export const descriptions=['빈칸','앞선 상대 한 명 추적','30m 앞에 물웅덩이','카트 뒤에 껍질 설치','6초 동안 한 번 방어','2.5초 가속','뒤에 12초간 기름 설치 · 두 바퀴 회전','상태 이상 해제 · 2초 보호','앞선 상대가 있으면 3.5초 추격','3초 무적·충돌 통과·가속','앞선 최대 3명 감속','팀 전체 4초 보호','주변 최대 3명 감속','5초 연속 가속']
 const slots=Array.from({length:3},()=>document.createElement('button'))
 const combine=document.createElement('button')
 combine.id='combine'
@@ -78,7 +79,7 @@ export function drawItems(car:Race,cam:PerspectiveCamera,hazards:Hazard[],englis
  notice.style.background=phase||hit?'#ab1b32f5':''
  notice.style.color=phase||hit?'white':''
 
- const ground=at(car.i).terrain&&!car.grass&&!car.jump?surface:''
+ const ground=at(car.i).terrain&&!car.grass&&!car.jump?surface+' · '+surfaces[surface].effect:''
  const text=hit?'💥 유도탄 명중 · 급감속!':b.incoming?'⚠ 나를 조준! 유도탄 '+(b.incoming/60).toFixed(1)+'초':b.ttl?b.message:b.safe&&!b.slow&&!b.slip?'보호 '+Math.ceil(b.safe/60)+'초':b.shield?'🛡 보호막 '+Math.ceil(b.shield/60)+'초':ground
  if(notice.textContent!==text)notice.textContent=text
  notice.hidden=personal||!text

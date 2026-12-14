@@ -1,3 +1,4 @@
+import {bindGuide} from './guide'
 import {awaken} from './awakening'
 import {openShop} from './shop'
 import {rankFor,wallet,reward,account,login,logout,refresh,listeners,syncState,dev,setDev} from './garage'
@@ -69,6 +70,7 @@ const ctx=($('map') as HTMLCanvasElement).getContext('2d')!
 let car=new Race(),state='lobby',count=180,paused=false,last=0,acc=0,heading=0,orbit=0
 let selected=0,bots=grid()
 let items=new ItemRace([])
+bindGuide()
 bindItems(index=>{
  if(state!=='run'||paused||document.querySelector('dialog[open]'))return
  if(net.online)net.useItem(index)
@@ -153,6 +155,7 @@ function receive(s:net.Snapshot){
  const mine=s.cars[idx]
  const others=s.cars.filter(a=>a!==mine)
  if(!participants.length){
+ ($('guide') as HTMLDialogElement).close()
  sound.themeMusic()
  const driver=(n:number)=>net.roster.find(x=>x.no===n)!.driver
  choose(driver(net.me))
@@ -186,6 +189,7 @@ function receive(s:net.Snapshot){
  if(!s.remaining&&state!=='run'&&!s.ended&&!car.lap.done)sound.playMusic(car.ticks/60)
  count=s.remaining;state=count?'count':'run'
  if(car.lap.done||s.ended){
+ ($('guide') as HTMLDialogElement).close();($('raceMenu') as HTMLDialogElement).close()
  state='done';results(car)
  $('net').hidden=true
  if(!car.lap.done)menu('TIME UP','경기 종료 · 미완주','새 경기')

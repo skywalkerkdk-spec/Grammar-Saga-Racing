@@ -127,8 +127,47 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 }
 @media(max-height:500px){#itemTray:not([hidden]){bottom:4%;left:calc(5% + min(25vw,120px))}#itemTray button{width:46px}#itemNotice{bottom:27%}}
 @media(max-height:500px) and (max-width:700px){#itemTray:not([hidden]){left:3%;bottom:43%}}
-#itemGuide{margin-top:7px;background:#081737e8;font-size:13px;border-radius:12px;padding:8px 12px;line-height:1.6;text-align:left}
-#itemGuide summary{cursor:pointer;color:#ffe577}
+#selection .driverActions{display:grid;gap:4px;flex:none}
+#selection .driverActions button,#pauseGuide,#waiting [data-guide]{font-size:13px;min-height:34px;padding:5px 10px;border-radius:10px}
+#selection [data-guide],#pauseGuide,#waiting [data-guide],#raceMenu [data-guide]{background:#1a4873;color:#adfff0;border:1px solid #56cece}
+#pauseGuide{display:none}
+#panel:has(#selection[hidden]) #pauseGuide{display:block;margin:6px 0}
+#guide{width:min(940px,96vw);height:min(750px,94dvh);max-width:none;max-height:none;overflow:hidden;padding:16px;margin:auto;border:1px solid #57739c;border-radius:20px;background:linear-gradient(145deg,#162e56,#07162e);color:white}
+#guide[open]{display:flex;flex-direction:column;gap:12px}
+#guide::backdrop{background:#020918c9}
+#guide header{display:flex;align-items:center;justify-content:space-between}
+#guide h2{margin:0;font-size:21px}
+#guideBack{font-size:13px;min-height:36px;color:#59efcf;padding:0 12px}
+#guideClose{min-height:38px;border-radius:10px;background:#304970;font-size:20px}
+#guideTabs{display:flex;gap:6px}
+#guideTabs button{flex:1;min-height:42px;border-radius:12px;background:#091935;color:#bdd1ed;font-size:15px}
+#guideTabs [aria-pressed=true]{color:#0a2242;background:#59efcf}
+#guideScroll,#guideScroll *{touch-action:pan-y}
+#guideScroll{overflow:auto;overscroll-behavior:contain;scrollbar-color:#50719b #10213e;padding:2px 5px 12px 2px}
+#guideLive{color:#ffdd74;font-size:13px}
+#guideNote{color:#daf0ff;font-size:14px;line-height:1.55;margin:0 0 12px;word-break:keep-all}
+#guideList{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
+#guide article,#guide .recipe{display:flex;gap:13px;padding:15px;background:#102645;border:1px solid #35537a;border-radius:14px;word-break:keep-all;text-align:left}
+#guide article:focus,#guide button:focus-visible{outline:2px solid #ffe380}
+#guide article span{font-size:12px;color:#85e9e2}
+#guide h3{margin:4px 0 7px;font-size:18px}
+#guide strong{font-size:14px;color:#ffdb75}
+#guide p{margin:5px 0 0;color:#d0ddf1;font-weight:500;font-size:14px;line-height:1.55}
+#guide .badge,#guide .roadSample{width:48px;height:48px;flex:none;border-radius:12px;background:#071933;display:grid;place-items:center;font-size:26px}
+#guide .roadSample{border-inline:3px solid #edf2ff;background:repeating-linear-gradient(0deg,#fff4 0 3px,transparent 3px 13px),var(--road)}
+#guide .recipe{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:15px;gap:10px}
+#guide .recipe span:nth-child(2){color:#67f4df}
+#guide .recipe strong{grid-column:1/-1;font-size:13px}
+#guide .recipe:hover{background:#21416a}
+@media(max-width:540px),(max-height:500px){
+ #guide{padding:10px}
+ #guide[open]{gap:6px}
+ #guide h2{font-size:17px}
+ #guideTabs button{min-height:36px;font-size:14px}
+ #guide article,#guide .recipe{padding:11px;gap:9px;font-size:14px}
+ #guideNote,#guide p{font-size:13px}
+}
+
 #itemTray{z-index:1}
 #difficulty:not([hidden]){display:flex;align-items:center;gap:6px;flex-basis:100%;font-size:13px;white-space:nowrap}
 #difficulty #level{color:#ffe787;border-color:#d0ab4c;min-width:0;width:100%;max-width:154px}
@@ -261,7 +300,13 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 #roomQRHint{display:block;font-size:max(12px,1vw);color:#cfe0ff;letter-spacing:0}
 @media(max-width:900px){#roomQR{width:min(62vw,260px);margin:10px auto 4px}}
 </style>
-<dialog id="raceMenu" aria-label="경기 메뉴"><h3>경기 메뉴</h3><p id="menuNote"></p><div class="menuBtns"><button id="menuResume">▶ 계속 달리기</button><button id="menuSheet">📋 결과지 보기</button><button id="menuEnd">⏹ 경기 종료 (전원)</button><button id="menuLeave">🚪 나가기</button></div></dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+<header><h2 id="guideTitle">레이싱 도감</h2><button hidden id="guideBack">← 합성법</button><button id="guideClose" aria-label="도감 닫기">×</button></header>
+<div id="guideLive" hidden>온라인 경기는 도감을 보는 동안에도 계속됩니다.</div>
+<nav id="guideTabs" aria-label="도감 분류"></nav>
+<div id="guideScroll" tabindex="0"><div id="guideNote"></div><div id="guideList"></div></div>
+</dialog>
+<dialog id="raceMenu"  aria-label="경기 메뉴"><h3>경기 메뉴</h3><p id="menuNote"></p><div class="menuBtns"><button id="menuResume">▶ 계속 달리기</button><button data-guide>레이싱 도감</button><button id="menuSheet">📋 결과지 보기</button><button id="menuEnd">⏹ 경기 종료 (전원)</button><button id="menuLeave">🚪 나가기</button></div></dialog>
 <dialog id="login" aria-labelledby="loginTitle"><form method="dialog"><h3 id="loginTitle">그래머 사가 계정 로그인</h3><p>그래머 사가와 같은 이름·비밀번호를 쓰면 코인과 캐릭터가 계정에 저장됩니다.</p><input id="loginName" placeholder="이름" autocomplete="username" maxlength="24"><input id="loginPw" type="password" placeholder="비밀번호" autocomplete="current-password"><div id="loginMsg"></div><menu><button id="loginCancel" value="cancel" formnovalidate>닫기</button><button id="loginGo" type="button">로그인</button></menu></form></dialog>
 <dialog id="shop" aria-labelledby="shopTitle">
 <header><div id="shopTitle">캐릭터 상점</div><span id="shopCoins"></span><button id="shopExit" aria-label="상점 닫기">×</button></header>
@@ -278,7 +323,7 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 <label>배기음<input type="range" id="engineVolume" min="0" max="100" step="5" value="25" aria-label="배기음 크기"><output id="engineValue" for="engineVolume">25%</output></label>
 </aside>
 <div id="hud" hidden><canvas id="itemEffects"></canvas><div id="itemTray" hidden></div><div id="itemNotice" hidden></div><div id="contact"></div><div id="warning"></div><div id="quiz"></div><div id="linkstate"></div><div id="stats"></div><canvas id="map" width="240" height="240"></canvas><div id="speed"></div><div id="place"></div><button id="pause">Ⅱ</button><button id="reset">복귀</button><button id="audio">소리 켬</button><button id="mirror">미러</button><button id="wheel">◀ ⊕ ▶</button><button id="brake">감속<br>후진</button><button id="slide">드리프트</button><button id="fire">BOOST</button><div id="msg"></div></div>
-<div id="panel"><small>GRAMMAR SAGA　 /　 RACING</small><h1>GRAMMAR<br>SAGA <em>RACING</em></h1><div id="info">크로노 마을　·　25대 스피드전 · 3 LAP</div><div id="options"><canvas id="route" width="240" height="240" aria-label="선택한 코스 경로"></canvas><select aria-label="코스" id="course"></select><select aria-label="경기 모드" id="mode"><option value="english">영어 그랑프리</option><option value="speed">스피드전</option></select><label id="difficulty">문제 난이도 <select id="level" aria-label="문제 난이도"><option value="1">Beginner</option><option value="2">Intermediate</option><option value="3">Expert</option></select></label></div><div hidden id="teamResult"></div><div hidden id="review"></div><section id="selection" aria-label="현재 탑승 캐릭터"><img id="driverIcon" alt=""><div><strong id="driverName"></strong><span id="driverCoins"></span><button id="accountBtn" type="button"></button></div><button id="shopOpen">캐릭터 상점</button></section><button id="multi">온라인 대전　2~26명</button>
+<div id="panel"><small>GRAMMAR SAGA　 /　 RACING</small><h1>GRAMMAR<br>SAGA <em>RACING</em></h1><div id="info">크로노 마을　·　25대 스피드전 · 3 LAP</div><div id="options"><canvas id="route" width="240" height="240" aria-label="선택한 코스 경로"></canvas><select aria-label="코스" id="course"></select><select aria-label="경기 모드" id="mode"><option value="english">영어 그랑프리</option><option value="speed">스피드전</option></select><label id="difficulty">문제 난이도 <select id="level" aria-label="문제 난이도"><option value="1">Beginner</option><option value="2">Intermediate</option><option value="3">Expert</option></select></label></div><div hidden id="teamResult"></div><div hidden id="review"></div><section id="selection" aria-label="현재 탑승 캐릭터"><img id="driverIcon" alt=""><div><strong id="driverName"></strong><span id="driverCoins"></span><button id="accountBtn" type="button"></button></div><div class="driverActions"><button id="shopOpen">캐릭터 상점</button><button data-guide>레이싱 도감</button></div></section><button id="pauseGuide" data-guide>레이싱 도감</button><button id="multi">온라인 대전　2~26명</button>
 <div id="net" hidden>
 <div id="enter">
 <nav id="formats" aria-label="경기 방식"><button id="solo" data-play="single">싱글모드</button><button id="individual" data-play="individual">개인전</button><button id="teams" data-play="teams">팀전</button></nav>
@@ -287,16 +332,9 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 <section id="guestEntry"><label for="student">학생 · 본인 이름과 방 코드 입력</label>
 <input id="student" placeholder="본인 이름" aria-label="본인 이름" autocomplete="off" maxlength="24"><select id="team" aria-label="소속 팀" hidden><option value="">소속 팀 선택</option><option value="1">1팀</option><option value="2">2팀</option><option value="3">3팀</option><option value="4">4팀</option><option value="5">5팀</option><option value="6">6팀</option></select>
 <input id="code" placeholder="방 코드 6자리" aria-label="방 코드" inputmode="numeric" maxlength="6"> <button id="join">방 참가</button></section>
-<details id="itemGuide"><summary>영어 그랑프리 · 정답 아이템 사용법</summary>
-정답마다 가속과 아이템 1개를 얻습니다. 최대 3개까지 보관하며 숫자 1·2·3 또는 해당 칸을 눌러 사용하세요. 문제 구간에서도 드리프트와 아이템을 쓸 수 있습니다(문제를 푸는 카트는 공격받지 않습니다).<br>
-🌠 별 유도탄　앞선 상대에게 1.5초 경고 후 급감속<br>
-💦 물폭탄　30m 앞에 감속 웅덩이 설치<br>
-🍌 바나나　뒤에 껍질 설치 · 밟으면 두 바퀴 회전<br>🛢️ 기름　뒤에 넓은 기름 웅덩이 · 여러 카트 회전<br>
-🛡️ 보호막　6초 동안 공격 한 번 방어<br>
-⚡ 부스터　2.5초 가속
-</details></div>
+</div>
 <div id="waiting" hidden><aside id="codeBoard">방 코드<b id="room"></b><div id="roomQR"></div><small id="roomQRHint">휴대폰 카메라로 찍으면 방 코드가 자동으로 들어갑니다</small></aside><h2 id="myNumber"></h2><div id="match"></div><div id="musicTitle" style="font-size:14px;color:#72efe4;margin:5px 0"></div><div id="total"></div><div id="members"></div>
-<label id="checkNames" hidden><input type="checkbox" id="verified"> 학생 명단과 본인 이름을 확인했습니다</label><button id="ready">준비</button> <button id="launch" hidden>출발 ▶</button></div>
+<label id="checkNames" hidden><input type="checkbox" id="verified"> 학생 명단과 본인 이름을 확인했습니다</label><button data-guide>레이싱 도감</button><button id="ready">준비</button> <button id="launch" hidden>출발 ▶</button></div>
 <div id="notice" role="status"></div><button id="leave" hidden>나가기</button>
 </div>
 <button hidden id="backHome">첫 화면</button><button id="go" disabled>브라우저에서 열어 주세요</button>
