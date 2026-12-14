@@ -1,3 +1,4 @@
+import {aiLabels} from './ai'
 import type {Bag,Hazard} from './items'
 import {levels} from './levels'
 import {tracks} from './playlist'
@@ -9,12 +10,12 @@ import * as sound from './sound'
 import {names} from './portraits'
 export const hosted=location.pathname.endsWith('/online.html')
 export let online=hosted
-export let aiCount=24
+export let aiCount=24,aiSkill=0
 let ws:WebSocket,seq=0,closed=false,ready=false,retries=0
 let session:{code:string,token:string}|null=null
 export let me=0
 export let myTeam=0
-export let roster:{team:number,name?:string,no:number,driver:number,ready:boolean,connected:boolean}[]=[]
+export let roster:{bot?:boolean,team:number,name?:string,no:number,driver:number,ready:boolean,connected:boolean}[]=[]
 export type Snapshot={
  receipt?:string,bag:Bag,hazards:Hazard[],ended:boolean,remaining:number,cars:number[][],self:Record<string,number>,log?:any[],question?:any
 }
@@ -71,14 +72,14 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  if(m.op==='joined'){
  sound.prepareMusic(m.music)
  $('musicTitle').textContent='♫ '+tracks.find(t=>t.id===m.music)?.title
- teams=m.teams;myTeam=m.team
+ teams=m.teams;myTeam=m.team;aiSkill=m.aiSkill??0
  me=m.no;seq=m.seq;retries=0
  session={code:m.code,token:m.token}
  sessionStorage.setItem('gs-session',JSON.stringify(session))
  history.replaceState(null,'','?course='+course)
  $('room').textContent=m.code
  $('myNumber').textContent='내 번호 '+me+'번 · '+m.name+(myTeam?' · '+myTeam+'팀':'')
- $('match').textContent=(teams?'팀전 · ':'개인전 · ')+title+' · '+(m.english?'영어 그랑프리 · '+levels[m.level]:'스피드전')
+ $('match').textContent=(teams?'팀전 · ':'개인전 · ')+title+' · '+(m.english?'영어 그랑프리 · '+levels[m.level]:'스피드전')+(m.aiCount?' · AI '+m.aiCount+'대 ('+aiLabels[aiSkill]+')':'')
  $('waiting').hidden=false;status('');notify('')
  for(const id of ['options','selection','roster','info'])$(id).style.display='none'
  }
@@ -87,6 +88,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  ready=!!roster.find(x=>x.no===me)?.ready
  $('ready').textContent=ready?'준비 취소':'준비'
  $('launch').hidden=m.host!==me
+ const humans=roster.filter(x=>!x.bot),bots=roster.length-humans.length
  const key=roster.map(x=>x.no).join(',')
  if(key!==previous)verified.checked=false
  previous=key
@@ -105,16 +107,16 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  if(!count)continue
  const group=document.createElement('section')
  group.style.borderColor=teamColors[i]
- group.textContent=i?i+'팀 · '+count+'명':'선생님 · 팀 점수 제외'
+ group.textContent=i?i+'팀 · '+count+'명':'선생님·AI · 팀 점수 제외'
  groups.set(i,group);members.append(group)
  }
  for(const x of roster){
  const b=document.createElement('span')
- b.textContent=(x.no===m.host?'★ ':'')+x.no+'번 '+(x.name||names[x.driver])+(!x.connected?' · 재접속':x.ready?' ✓':'')
+ b.textContent=x.bot?String(x.name):(x.no===m.host?'★ ':'')+x.no+'번 '+(x.name||names[x.driver])+(!x.connected?' · 재접속':x.ready?' ✓':'')
  b.className=x.ready&&x.connected?'yes':''
  ;(groups.get(x.team)||members).append(b)
  }
- $('total').textContent=roster.length+'/26명 · 준비 '+roster.filter(x=>x.ready&&x.connected).length+'명'+(!enough?' · 최소 두 팀 필요':'')
+ $('total').textContent=humans.length+'/'+(26-bots)+'명'+(bots?' · AI '+bots+'대':'')+' · 준비 '+humans.filter(x=>x.ready&&x.connected).length+'명'+(!enough?' · 최소 두 팀 필요':'')
  }
  if(m.op==='podium'){
  $('teamResult').hidden=false
@@ -132,9 +134,16 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  }
  }
  const ai=$('aiCount') as HTMLSelectElement
- for(let n=0;n<=24;n++)ai.add(new Option(n===0?'0대 · 연습':n+'대',String(n)))
+ const skill=$('aiSkill') as HTMLSelectElement
+ let multiCount=0
+ try{
+ const saved=Number(localStorage.getItem('gs-ai-skill'))
+ if(aiLabels[saved])aiSkill=saved
+ }catch{}
+ skill.value=String(aiSkill)
+ skill.onchange=()=>{aiSkill=Number(skill.value);try{localStorage.setItem('gs-ai-skill',skill.value)}catch{}}
  try{aiCount=Math.min(24,Math.max(0,parseInt(localStorage.getItem('gs-ai')||'24')||0))}catch{}
- ai.value=String(aiCount)
+
  let format='individual'
  function selectFormat(value:string){
  format=value
@@ -142,9 +151,16 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  $('escAction').textContent=online?'나가기':'일시정지'
  for(const btn of document.querySelectorAll<HTMLButtonElement>('#formats button'))btn.setAttribute('aria-pressed',String(btn.dataset.play===value))
  $('guestEntry').hidden=!online
- $('aiRow').hidden=online
+ $('aiRow').hidden=false
+ const max=value==='teams'?23:24
+ const count=online?Math.min(multiCount,max):aiCount
+ if(ai.options.length!==max+1){
+ ai.replaceChildren()
+ for(let n=0;n<=max;n++)ai.add(new Option(n+'대',String(n)))
+ }
+ ai.value=String(count);skill.disabled=!count
  $('hostLabel').textContent=online?'선생님 · 새 경기':'나만의 경기'
- $('fieldTotal').textContent=online?(value==='teams'?'1~6팀':'개인전'):'총 '+(aiCount+1)+'대'
+ $('fieldTotal').textContent=online?('사람 최대 '+(26-count)+'명'):'총 '+(aiCount+1)+'대'
  $('newRoom').textContent=online?'방 만들기':'출발 ▶'
  $('info').textContent=online?'온라인 대전 · 2~26명':'싱글모드 · 3 LAP · '+(aiCount?'AI '+aiCount+'대와 경쟁':'혼자 연습')
  notify('')
@@ -152,15 +168,16 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  params.set('play',value);history.replaceState(null,'','?'+params)
  }
  ai.onchange=()=>{
- aiCount=Number(ai.value);try{localStorage.setItem('gs-ai',ai.value)}catch{}
- selectFormat('single')
+ if(online)multiCount=Number(ai.value)
+ else{aiCount=Number(ai.value);try{localStorage.setItem('gs-ai',ai.value)}catch{}}
+ selectFormat(format)
  }
  for(const btn of document.querySelectorAll<HTMLButtonElement>('#formats button'))btn.onclick=()=>selectFormat(btn.dataset.play!)
  const initial=new URLSearchParams(location.search)
  selectFormat(!initial.has('join')&&initial.get('play')==='single'?'single':initial.get('play')==='teams'?'teams':'individual')
  $('newRoom').onclick=()=>{
  if(!online){$('go').click();return}
- connect({create:true,level:Number(($('level') as HTMLSelectElement).value),teams:format==='teams',course,english:mode.value==='english'})
+ connect({create:true,aiCount:Number(ai.value),aiSkill,level:Number(($('level') as HTMLSelectElement).value),teams:format==='teams',course,english:mode.value==='english'})
  }
  $('join').onclick=()=>{
  const name=studentName(student.value)

@@ -3,14 +3,19 @@ import {studentName,standings} from './student.ts'
 import {parentPort as port,workerData} from 'node:worker_threads'
 import {randomUUID} from 'node:crypto'
 import {categories} from './levels.ts'
-const {code,english,level,decks}=workerData
+const {code,english,level,decks,aiCount,aiSkill}=workerData
 globalThis.location={search:'?course='+code[0]}
 const {ItemRace}=await import('./items.ts')
 let items
 const {Race}=await import('./race.ts')
 const {at}=await import('./track.ts')
 const {contacts}=await import('./contact.ts')
+const {driveBot,skillFor,aiLabels}=await import('./ai.ts')
 const players=new Map()
+const bots=Array.from({length:aiCount},(_,i)=>({
+ bot:true,index:i,no:-1-i,name:'AI '+(i+1)+' · '+aiLabels[skillFor(aiSkill,i)],team:0,driver:(i*17+5)%44,ready:true,rank:0
+}))
+const racers=()=>[...players.values(),...bots]
 const music=pickTrack(Number(code[0])).id
 const teams=Number(code[1])>=6
 let ended=false,nextReport=0
@@ -18,8 +23,8 @@ let host,started=0,frame=0,serial=0,expires=Date.now()+1200000,place=0
 const list=()=>Array.from(players.values())
 function send(id,msg){if(id)port.postMessage({id,body:JSON.stringify(msg)})}
 function lobby(){
- const field=list(),roster=field.map(p=>({team:p.team,no:p.no,driver:p.driver,ready:p.ready,connected:!!p.id}))
- for(const p of players.values())send(p.id,{op:'lobby',code,english,host,roster:roster.map((row,i)=>p.no===1||p.no===row.no?{...row,name:field[i].name}:row)})
+ const field=racers(),roster=field.map(p=>({team:p.team,no:p.no,driver:p.driver,ready:p.ready,bot:p.bot,connected:!!p.id||!!p.bot}))
+ for(const p of players.values())send(p.id,{op:'lobby',code,english,host,roster:roster.map((row,i)=>row.bot||p.no===1||p.no===row.no?{...row,name:field[i].name}:row)})
 }
 function join(id,m){
  let p=players.get(m.token)
@@ -28,7 +33,7 @@ function join(id,m){
  if(!p){
  if(m.token)return send(id,{error:'재접속 시간이 만료되었습니다.'})
  if(started)return send(id,{error:'이미 시작된 경기입니다.'})
- if(players.size>=26)return send(id,{error:'정원 26명이 모두 찼습니다.'})
+ if(players.size+aiCount>=26)return send(id,{error:'정원 26대가 모두 찼습니다. AI '+aiCount+'대 포함'})
  const driver=Number.isInteger(m.driver)&&m.driver>=0&&m.driver<44?m.driver:0
  const name=m.create?'선생님':studentName(m.name)
  if(!name)return send(id,{error:'본인 이름을 입력해 주세요.'})
@@ -39,11 +44,11 @@ function join(id,m){
  if(!host)host=p.no
  }
  if(!list().some(x=>x.id))host=p.no;nextReport=0;p.sentFinish=false;p.id=id;p.last=0;p.input={};p.answered=-1
- send(id,{op:'joined',level,music,code,token:p.token,team:p.team,teams,name:p.name,no:p.no,seq:p.seq,english})
+ send(id,{op:'joined',level,aiCount,aiSkill,music,code,token:p.token,team:p.team,teams,name:p.name,no:p.no,seq:p.seq,english})
  lobby()
 }
 function start(){
- const field=list()
+ const field=racers()
  field.forEach((p,i)=>{
  const r=p.car=new Race(3)
  r.team=p.team
@@ -55,6 +60,7 @@ function start(){
  r.lesson.deck=decks[i]??[]
  })
  items=new ItemRace(field.map(p=>p.car))
+ lobby()
  started=performance.now()+3000;expires=Date.now()+1200000
  snapshot()
 }
@@ -80,7 +86,7 @@ port.on('message',({id,m})=>{
  if(!started){
  if(m.op==='ready'){p.ready=!!m.value;lobby()}
  if(m.op==='start'){
- if(p.no!==host||players.size<2||!list().every(x=>x.ready&&x.id))return send(id,{notice:'전원이 준비해야 방장이 시작할 수 있습니다.'})
+ if(p.no!==host||players.size+aiCount<2||!list().every(x=>x.ready&&x.id))return send(id,{notice:'전원이 준비해야 방장이 시작할 수 있습니다.'})
  if(teams&&new Set(list().filter(x=>x.team).map(x=>x.team)).size<2)return send(id,{notice:'서로 다른 두 팀 이상이 필요합니다.'})
  start()
  }
@@ -103,6 +109,12 @@ function step(){
  r.step(u.turn||0,u.brake,u.slide,u.fire,u.reverse)
  playing.push(r)
  if(r.lap.done)p.rank=++place
+ }
+ for(const p of bots){
+ if(p.rank)continue
+ driveBot(p.car,p.index,aiSkill,items)
+ playing.push(p.car)
+ if(p.car.lap.done)p.rank=++place
  }
  contacts(playing)
  items.tick()
@@ -130,11 +142,11 @@ function report(field){
  send(teacher.id,{op:'report',level,code,ended,english,rows})
 }
 function snapshot(){
- const field=list(),remaining=Math.max(0,Math.ceil((started-performance.now())*60/1000))
+ const field=racers(),remaining=Math.max(0,Math.ceil((started-performance.now())*60/1000))
  const ordered=[...field].sort((a,b)=>(a.rank||99)-(b.rank||99)||Number(!!a.withdrawn)-Number(!!b.withdrawn)||b.car.progress-a.car.progress)
  const cars=field.map(p=>{
  const r=p.car
- return [p.no,+r.p.x.toFixed(3),+r.p.y.toFixed(3),+r.p.z.toFixed(3),+r.yaw.toFixed(4),r.i,r.lap.number,+r.speed.toFixed(2),r.drift,r.jump,r.lap.done,!p.id||r.lesson.zone(r.i,r.lap.number),+r.steer.toFixed(2),ordered.indexOf(p)+1,r.bag.slip,r.bag.impactTime]
+ return [p.no,+r.p.x.toFixed(3),+r.p.y.toFixed(3),+r.p.z.toFixed(3),+r.yaw.toFixed(4),r.i,r.lap.number,+r.speed.toFixed(2),r.drift,r.jump,r.lap.done,(!p.id&&!p.bot)||r.lesson.zone(r.i,r.lap.number),+r.steer.toFixed(2),ordered.indexOf(p)+1,r.bag.slip,r.bag.impactTime]
  })
  for(const p of field){
  if(!p.id||p.sentFinish)continue
@@ -153,7 +165,7 @@ function snapshot(){
  if(p.rank||ended)p.sentFinish=true
  }
  if(teams&&ended)for(const p of field)send(p.id,{op:'podium',scores:standings(field)})
- report(ordered)
+ report(ordered.filter(p=>!p.bot))
 }
 setInterval(()=>{
  const now=Date.now()

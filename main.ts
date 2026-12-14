@@ -14,7 +14,7 @@ import * as T from 'three'
 import {scene,models,celebrate,prepareField,rivals} from './world'
 import * as sound from './sound'
 import portraits,{names} from './portraits'
-import {grid,pilot} from './ai'
+import {grid,pilot,driveBot} from './ai'
 import {Race} from './race'
 import {at,nearest,road} from './track'
 import {$,input} from './input'
@@ -269,14 +269,9 @@ function tick(auto=false){
  if(state!=='run')return
  if(import.meta.env.DEV&&auto)pilot(car,0)
  else car.step(input.turn,input.brake,input.slide,input.fire,true)
- bots.forEach(pilot)
+ bots.forEach((bot,i)=>driveBot(bot,i,net.aiSkill,items))
  contacts(items.cars)
  items.tick()
- if(bots.length&&car.ticks%60===0){
- const bot=bots[(car.ticks/60)%bots.length]
- const slot=bot.bag.slots.findIndex(Boolean)
- if(slot>=0&&!bot.lesson.zone(bot.i,bot.lap.number))items.use(bot,slot)
- }
  record(car)
  sound.update(car,input.brake)
  heading+=Math.sin(car.yaw-heading)*.23

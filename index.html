@@ -88,7 +88,10 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 #net #formats button[aria-pressed=true]{background:#42edd6;color:#0b2345}
 #fieldTotal{text-align:right;color:#ffe064;font-size:14px}
 #aiRow:not([hidden]){display:flex;align-items:center;justify-content:space-between;grid-column:1/-1;padding:7px 0;border-block:1px solid #ffffff26;color:white}
-#aiRow select{min-width:112px}
+#aiRow select{min-width:0;flex:1;margin:0;font-size:14px;padding:7px}
+#enter #aiRow label{font-size:14px;white-space:nowrap}
+#aiRow{gap:7px}
+#aiRow select:disabled{opacity:.6}
 #enter #guestEntry[hidden]{display:none}
 #backHome{padding:0 16px;margin:5px 0}
 #panel.online:has(#backHome:not([hidden])){justify-content:safe center;overflow:auto;touch-action:pan-y}
@@ -211,7 +214,7 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 <div id="enter">
 <nav id="formats" aria-label="경기 방식"><button id="solo" data-play="single">싱글모드</button><button id="individual" data-play="individual">개인전</button><button id="teams" data-play="teams">팀전</button></nav>
 <section id="hostEntry"><strong id="hostLabel">선생님 · 새 경기</strong><span id="fieldTotal"></span>
-<div id="aiRow" hidden><label for="aiCount">AI 상대</label><select id="aiCount"></select></div><button id="newRoom">방 만들기</button></section>
+<div id="aiRow" hidden><label for="aiCount">AI 대수</label><select id="aiCount"></select><label for="aiSkill">AI 실력</label><select id="aiSkill"><option value="0">혼합</option><option value="3">상</option><option value="2">중</option><option value="1">하</option></select></div><button id="newRoom">방 만들기</button></section>
 <section id="guestEntry"><label for="student">학생 · 본인 이름과 방 코드 입력</label>
 <input id="student" placeholder="본인 이름" aria-label="본인 이름" autocomplete="off" maxlength="24"><select id="team" aria-label="소속 팀" hidden><option value="">소속 팀 선택</option><option value="1">1팀</option><option value="2">2팀</option><option value="3">3팀</option><option value="4">4팀</option><option value="5">5팀</option><option value="6">6팀</option></select>
 <input id="code" placeholder="방 코드 6자리" aria-label="방 코드" inputmode="numeric" maxlength="6"> <button id="join">방 참가</button></section>

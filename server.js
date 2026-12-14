@@ -51,9 +51,12 @@ const wss=new WebSocketServer({server:http,path:'/race',maxPayload:2048,perMessa
 function send(ws,data){
  if(ws?.readyState===1&&ws.bufferedAmount<128000)ws.send(data)
 }
-function room(code,english,level){
+function room(code,english,level,options){
+ const max=Number(code[1])>=6?23:24
+ const aiCount=Number.isInteger(options.aiCount)?Math.max(0,Math.min(max,options.aiCount)):0
+ const aiSkill=[0,1,2,3].includes(options.aiSkill)?options.aiSkill:0
  const decks=english?dealField(randomInt(2147483647),26,level):[]
- const worker=new Worker(new URL('./room.js',import.meta.url),{workerData:{code,english,level,decks}})
+ const worker=new Worker(new URL('./room.js',import.meta.url),{workerData:{code,english,level,decks,aiCount,aiSkill}})
  rooms.set(code,worker)
  worker.members=new Set()
  worker.on('message',({id,body})=>send(clients.get(id),body))
@@ -93,7 +96,7 @@ wss.on('connection',(ws,req)=>{
  if(!Number.isInteger(m.course)||m.course<0||m.course>9)return fail('코스를 확인하세요.')
  let code
  do{code=String(m.course)+(m.teams===true?randomInt(60000,100000):randomInt(10000,60000))}while(rooms.has(code))
- worker=room(code,m.english===true,difficulty(m.level))
+ worker=room(code,m.english===true,difficulty(m.level),m)
  }else worker=rooms.get(m.code)
  if(!worker)return fail('방이 없거나 만료되었습니다.')
  worker.members.add(id)

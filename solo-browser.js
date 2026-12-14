@@ -24,6 +24,8 @@ try{
  assert.equal(await p.inputValue('#engineVolume'),'10')
  for(const n of [7,0,24]){
  await p.selectOption('#aiCount',String(n))
+ if(n===7)await p.selectOption('#aiSkill','3')
+ assert.equal(await p.inputValue('#aiSkill'),'3')
  assert.equal(await p.innerText('#fieldTotal'),'총 '+(n+1)+'대')
  await p.selectOption('#mode',n===0?'speed':'english')
  assert.equal(await p.locator('#level').isVisible(),n!==0)
