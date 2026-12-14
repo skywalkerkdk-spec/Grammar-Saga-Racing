@@ -50,12 +50,43 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 #launch:disabled{opacity:.45}
 .online h1{font-size:min(6vh,7vw)}.online p{max-width:420px;margin:7px 0}
 @media(max-height:520px){#panel:not(.online) #multi{position:absolute;right:3%;bottom:4%}}
+
+#panel.online:has(#net:not([hidden])){padding:3vw;overflow-y:auto;justify-content:safe center;touch-action:pan-y}
+.online #net,.online #net *{touch-action:pan-y}
+#net:has(#enter:not([hidden])){background:none;padding:0}
+#enter section{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:14px 16px;border-radius:16px;text-align:left;background:#091737f7;border-left:5px solid currentColor}
+#hostEntry{color:#42edd6}
+#guestEntry{color:#ffe064;margin-top:12px}
+#enter strong,#enter label{grid-column:1/-1;font-size:17px}
+#net #enter button{margin:0;font-size:17px;width:112px;border-radius:12px}
+#join{background:#ffe064;color:#102042}
+#net #code{width:100%;min-width:0;text-align:center;letter-spacing:.1em;font-size:19px}
+#hostEntry #options{display:flex;gap:4px;flex-wrap:wrap}
+#hostEntry select{margin:0;max-width:100%;flex:auto;min-width:0;font-size:13px}
+#codeBoard{position:fixed;right:3vw;top:50%;transform:translateY(-50%);width:49vw;text-align:center;background:#061432fa;color:white;border:2px solid #ffdc54;border-radius:2vw;padding:2vw 0;font-size:2.5vw}
+#room{display:block;font:900 12vw/1.14 Arial,sans-serif;color:#ffdf52;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+#net:has(#waiting:not([hidden])){width:min(43vw,560px)}
+#members,#members span{touch-action:pan-y}
+#waiting #launch{margin-left:4px}
+@media(max-width:900px){
+ #codeBoard{position:static;transform:none;width:100%;font-size:18px;margin-bottom:12px;border-radius:14px}
+ #room{font-size:min(20vw,108px)}
+ #net:has(#waiting:not([hidden])){width:min(92vw,600px)}
+ #panel.online:has(#waiting:not([hidden])):has(#net:not([hidden])) :is(h1,small,p){display:none}
+ .online #route{display:none}
+}
+@media(max-width:480px){
+ #enter section{padding:10px}
+ #net #enter button{width:99px;font-size:15px}
+}
 </style>
 <div id="hud" hidden><div id="contact"></div><div id="warning"></div><div id="quiz"></div><div id="linkstate"></div><div id="stats"></div><canvas id="map" width="240" height="240"></canvas><div id="speed"></div><button id="pause">Ⅱ</button><button id="reset">복귀</button><button id="audio">소리 켬</button><button id="mirror">미러</button><button id="wheel">◀ ⊕ ▶</button><button id="brake">감속</button><button id="slide">드리프트</button><button id="fire">BOOST</button><div id="msg"></div></div>
 <div id="panel"><small>GRAMMAR SAGA　 /　 RACING</small><h1>GRAMMAR<br>SAGA <em>RACING</em></h1><div id="info">신택스 왕국 서킷　·　25대 스피드전 · 3 LAP</div><div id="options"><canvas id="route" width="240" height="240" aria-label="선택한 코스 경로"></canvas><select aria-label="코스" id="course"></select><select aria-label="경기 모드" id="mode"><option value="english">영어 그랑프리</option><option value="speed">스피드전</option></select></div><div hidden id="review"></div><section id="roster"><button id="prev" aria-label="이전 캐릭터">‹</button><div id="choices"></div><button id="next" aria-label="다음 캐릭터">›</button></section><div id="selection"></div><p>자동 가속　 A D / ← → 조향　 S / ↓ 감속<br>Shift 드리프트　Space 부스터　Esc 정지</p><button id="multi">온라인 대전　2~26명</button>
 <div id="net" hidden>
-<div id="enter"><button id="newRoom">방 만들기</button> <input id="code" placeholder="6자리 코드" aria-label="방 코드" inputmode="numeric" maxlength="6"> <button id="join">참가</button></div>
-<div id="waiting" hidden><h2 id="room"></h2><div id="match"></div><div id="total"></div><div id="members"></div>
+<div id="enter">
+<section id="hostEntry"><strong>선생님 · 새 경기</strong><button id="newRoom">방 만들기</button></section>
+<section id="guestEntry"><label for="code">학생 · 방 코드 입력</label><input id="code" placeholder="6자리 코드" aria-label="방 코드" inputmode="numeric" maxlength="6"> <button id="join">방 참가</button></section></div>
+<div id="waiting" hidden><aside id="codeBoard">방 코드<b id="room"></b></aside><h2 id="myNumber"></h2><div id="match"></div><div id="total"></div><div id="members"></div>
 <button id="ready">준비</button> <button id="launch" hidden>출발 ▶</button></div>
 <div id="notice" role="status"></div><button id="leave" hidden>나가기</button> <button id="solo">혼자 하기</button>
 </div>

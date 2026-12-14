@@ -27,9 +27,11 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  }
  const code=$('code') as HTMLInputElement,mode=$('mode') as HTMLSelectElement
  mode.onchange=()=>{}
+ $('hostEntry').insertBefore($('options'),$('newRoom'))
+ code.onkeydown=e=>{if(e.key==='Enter')$('join').click()}
  $('multi').hidden=true;$('go').hidden=true;$('net').hidden=false
  $('panel').classList.add('online')
- $('panel').querySelector('p')!.textContent='방장이 코스와 모드를 정합니다. 두 명 이상 모두 준비하면 출발합니다.'
+ $('panel').querySelector('p')!.textContent='캐릭터를 고르세요. 두 명 이상 모두 준비하면 출발합니다.'
  document.querySelector('h1')!.innerHTML='CLASS <em>RACING</em>'
  $('info').textContent='온라인 대전 · 2~26명'
  const notify=(s:string)=>{$('notice').textContent=s}
@@ -54,7 +56,8 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  session={code:m.code,token:m.token}
  sessionStorage.setItem('gs-session',JSON.stringify(session))
  history.replaceState(null,'','?course='+course)
- $('room').textContent='방 '+m.code+' · 나 '+me+'번'
+ $('room').textContent=m.code
+ $('myNumber').textContent='내 번호 '+me+'번'
  $('match').textContent=title+' · '+(m.english?'영어 그랑프리':'스피드전')
  $('waiting').hidden=false;status('');notify('')
  for(const id of ['options','selection','roster','info'])$(id).style.display='none'

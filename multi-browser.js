@@ -13,8 +13,25 @@ async function open(){
  return p
 }
 const [a,c]=await Promise.all([open(),open()])
+async function checkLayout(stage){
+ for(const [width,height] of [[1440,810],[390,844],[950,620]]){
+ await a.setViewportSize({width,height})
+ const box=id=>a.locator('#'+id).boundingBox()
+ if(stage==='entry'){
+ const host=await box('hostEntry'),guest=await box('guestEntry')
+ assert(host.y+host.height<guest.y)
+ }else{
+ const room=await box('room')
+ assert(room.x+room.width<=width)
+ if(width>900)assert(room.x>width/2-40)
+ }
+ await a.screenshot({path:'/tmp/'+stage+width+'.jpg'})
+ }
+}
+await checkLayout('entry')
 await a.click('#newRoom')
 await a.waitForSelector('#room')
+await checkLayout('waiting')
 const code=(await a.innerText('#room')).match(/\d{6}/)[0]
 await c.fill('#code',code);await c.click('#join')
 await c.waitForSelector('#ready')
