@@ -6,7 +6,7 @@ import {pickTrack} from './playlist'
 import {course} from './courses'
 // Only these courses have real grass beside the road; elsewhere the run-off is a shoulder.
 const lawn=course===0||course===6
-import {teamColors} from './student'
+import {teamColors,standings} from './student'
 import * as net from './online'
 import {record,paint} from './trails'
 import {contacts} from './contact'
@@ -151,6 +151,13 @@ function receive(s:net.Snapshot){
  for(const id of ['selection','options'])$(id).style.display='none'
  $('info').style.display='block';$('go').hidden=false
  }
+}
+// Live team standing: same scoring as the final sheet, using current track order.
+function teamPlace(){
+ if(!net.myTeam||!positions.length)return ''
+ const field=positions.map(a=>({team:net.roster.find(x=>x.no===a[0])?.team||0,rank:a[13]||99}))
+ const table=standings(field),mine=table.find(x=>x.team===net.myTeam)
+ return mine?'<em style="color:'+teamColors[net.myTeam]+'">우리 팀 '+mine.place+' / '+table.length+'</em>':''
 }
 function rank(){
  if(net.online)return onlineRank
@@ -313,7 +320,8 @@ function draw(){
  const ahead=at(i+32)
  $('warning').textContent=personal||state!=='run'||car.wrong?'':ahead.w<4.5&&at(i).w>ahead.w+.5?'⚠ 도로 좁아짐':Math.abs(Math.sin(ahead.yaw-at(i).yaw))>.78?(Math.sin(ahead.yaw-at(i).yaw)>0?'급커브  ❯❯':'❮❮  급커브'):''
 
- $('stats').innerHTML='<b>'+rank()+'위 / '+(1+bots.length)+'　LAP '+car.lap.number+' / 3</b><br>'+time()+(net.myTeam?' <span style="color:'+teamColors[net.myTeam]+'">'+net.myTeam+'팀</span>':'')
+ $('stats').innerHTML='<b>LAP '+car.lap.number+' / 3</b><br>'+time()+(net.myTeam?' <span style="color:'+teamColors[net.myTeam]+'">'+net.myTeam+'팀</span>':'')
+ $('place').innerHTML='<strong>'+rank()+'</strong><span> / '+(1+bots.length)+'</span>'+teamPlace()
  $('speed').innerHTML=(speed<0?'R ◀ ':'')+Math.round(Math.abs(speed)*3.6)+' <b>KM/H</b>'
  const charge=Math.floor(car.charge)
  $('speed').innerHTML+='<span style="background:linear-gradient(90deg,#7441ed '+charge+'%,#233969 '+charge+'%)">'+(car.lesson.zone(i,car.lap.number)?'QUIZ · 86 km/h':car.boost?'BOOST '+(car.boost/60).toFixed(1):car.lost?'벽 충돌 · 게이지 감소':car.ready?'탈출 준비':car.drift?'DRIFT '+charge:car.pending?'차체 정렬':car.turbo?(car.mini?'미니 터보!':'가속 패드'):'BOOST '+charge+'%')+'</span>'
