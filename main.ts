@@ -74,11 +74,12 @@ function syncMusic(){
  sound.themeMusic(document.hidden?undefined:state==='lobby'?'lobby':state==='done'&&car.lap.done?'victory':undefined)
 }
 function activate(){
- if(activated)return
+ // Phones only allow audio on a finished tap (not pointerdown), so keep retrying until the lobby theme really plays.
+ if(activated&&(state!=='lobby'||sound.lobbyPlaying()))return
  activated=true;sound.enable();syncMusic()
  $('themeSound').textContent='♫ 소리 켬'
 }
-for(const event of ['pointerdown','keydown','click'])document.addEventListener(event,e=>{
+for(const event of ['pointerup','touchend','keydown','click'])document.addEventListener(event,e=>{
  if(e.target!==$('themeSound'))activate()
 },true)
 $('themeSound').onclick=$('audio').onclick=()=>{

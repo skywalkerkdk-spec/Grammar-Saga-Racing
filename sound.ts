@@ -212,6 +212,7 @@ export function kartImpact(){
 // Victory Lap Fanfare plays once. Keep its position when switching tabs.
 let victory:HTMLAudioElement|undefined,victoryGain:GainNode|undefined,celebrating=false
 let lobby:HTMLAudioElement|undefined
+export function lobbyPlaying(){return ctx?.state==='running'&&!!lobby&&!lobby.paused}
 export function themeMusic(next?:'lobby'|'victory'){
  celebrating=next==='victory'
  if(!celebrating)victory?.pause()
