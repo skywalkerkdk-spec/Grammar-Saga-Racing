@@ -1,0 +1,182 @@
+[
+ {
+  "batch": 1,
+  "ids": [
+   2,
+   4,
+   5
+  ],
+  "karts": [
+   "BROWN",
+   "BLUE",
+   "WHITE"
+  ]
+ },
+ {
+  "batch": 2,
+  "ids": [
+   6,
+   7,
+   8
+  ],
+  "karts": [
+   "BROWN",
+   "ORANGE",
+   "BLUE"
+  ]
+ },
+ {
+  "batch": 3,
+  "ids": [
+   9,
+   10,
+   11
+  ],
+  "karts": [
+   "WHITE",
+   "BROWN",
+   "ORANGE"
+  ]
+ },
+ {
+  "batch": 4,
+  "ids": [
+   12,
+   13,
+   14
+  ],
+  "karts": [
+   "BLUE",
+   "WHITE",
+   "BROWN"
+  ]
+ },
+ {
+  "batch": 5,
+  "ids": [
+   15,
+   16,
+   17
+  ],
+  "karts": [
+   "ORANGE",
+   "BLUE",
+   "WHITE"
+  ]
+ },
+ {
+  "batch": 6,
+  "ids": [
+   18,
+   19,
+   20
+  ],
+  "karts": [
+   "BROWN",
+   "ORANGE",
+   "BLUE"
+  ]
+ },
+ {
+  "batch": 7,
+  "ids": [
+   21,
+   22,
+   23
+  ],
+  "karts": [
+   "WHITE",
+   "BROWN",
+   "ORANGE"
+  ]
+ },
+ {
+  "batch": 8,
+  "ids": [
+   24,
+   25,
+   26
+  ],
+  "karts": [
+   "BLUE",
+   "WHITE",
+   "BROWN"
+  ]
+ },
+ {
+  "batch": 9,
+  "ids": [
+   27,
+   28,
+   29
+  ],
+  "karts": [
+   "ORANGE",
+   "BLUE",
+   "WHITE"
+  ]
+ },
+ {
+  "batch": 10,
+  "ids": [
+   30,
+   31,
+   32
+  ],
+  "karts": [
+   "BROWN",
+   "ORANGE",
+   "BLUE"
+  ]
+ },
+ {
+  "batch": 11,
+  "ids": [
+   33,
+   34,
+   35
+  ],
+  "karts": [
+   "WHITE",
+   "BROWN",
+   "ORANGE"
+  ]
+ },
+ {
+  "batch": 12,
+  "ids": [
+   36,
+   37,
+   38
+  ],
+  "karts": [
+   "BLUE",
+   "WHITE",
+   "BROWN"
+  ]
+ },
+ {
+  "batch": 13,
+  "ids": [
+   39,
+   40,
+   41
+  ],
+  "karts": [
+   "ORANGE",
+   "BLUE",
+   "WHITE"
+  ]
+ },
+ {
+  "batch": 14,
+  "ids": [
+   42,
+   43
+  ],
+  "karts": [
+   "BROWN",
+   "ORANGE"
+  ]
+ }
+]
