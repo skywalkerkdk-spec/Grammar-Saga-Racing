@@ -39,7 +39,6 @@ export class ItemRace{
  if(!Number.isInteger(index)||index<0||index>2||r.lap.done||r.offline||b.lock)return
  const kind=b.slots[index]
  if(!kind)return
- if(protectedZone(r)){b.say('문제 통과 후 사용 가능');return}
  if(kind===1){
  const target=this.cars.filter(x=>rivals(r,x)&&x.progress>r.progress&&!protectedZone(x)&&!x.bag.safe&&!x.bag.incoming).sort((a,b)=>a.progress-b.progress)[0]
  if(!target){b.say('앞에 대상 없음 · 아이템 유지');return}

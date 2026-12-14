@@ -33,7 +33,7 @@ export function drawItems(car:Race,cam:PerspectiveCamera,hazards:Hazard[],englis
  button.setAttribute('aria-label',(i+1)+'번 '+(labels[kind]||'빈칸')+' '+descriptions[kind])
  button.innerHTML='<small>'+(i+1)+'</small><b>'+(icons[kind]||'·')+'</b>'+(labels[kind]||'비어 있음')
  }
- button.disabled=!kind||personal||b.lock>0
+ button.disabled=!kind||b.lock>0
  })
  const phase=b.incoming?1+Number(b.incoming<=54)+Number(b.incoming<=30)+Number(b.incoming<=14):0
  if(phase&&phase!==alertPhase&&!personal)targetAlert(phase>=3)

@@ -443,7 +443,7 @@ export function faceRiders(cam:T.Camera){
  }
 }
 // ---- 2D karts (pilot): whole kart + rider drawn in 5 angles, other side mirrored ----
-export const kart2d=new Set([0,1,3])
+export const kart2d=new Set(Array.from({length:44},(_,i)=>i))
 const kartGroups:T.Group[]=[]
 const KART_S=2.8
 const kartFrames=new Map<number,T.MeshBasicMaterial[]>()

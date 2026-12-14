@@ -78,7 +78,7 @@ export class Race{
  if(this.jump)this.jump--
  if(!held&&fire&&this.charge>=100&&!this.boost){this.charge=0;this.boost=150;this.turbo=0}
  if(this.lost)this.lost--
- const eligible=!this.bag.slip&&!held&&!this.grass&&!this.jump&&!this.wrong&&this.speed>=12
+ const eligible=!this.bag.slip&&!l.effect&&!this.grass&&!this.jump&&!this.wrong&&this.speed>=12
  if(!eligible)this.cancelSlide()
  if(eligible&&slide&&Math.abs(turn)>.08){
  if(this.driftSign!==Math.sign(turn))this.cancelSlide()
