@@ -1,8 +1,8 @@
 import {Race} from './race.ts'
 import {at} from './track.ts'
 import {fieldSize} from './learning.ts'
-export function grid(){
- return Array.from({length:fieldSize-1},(_,n)=>{
+export function grid(count=fieldSize-1){
+ return Array.from({length:count},(_,n)=>{
  const slot=n<2?n:n+1
  const lane=2.55*(slot%5-2)
  const r=new Race(3)

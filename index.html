@@ -83,7 +83,18 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 #net #code{font-size:16px;letter-spacing:.02em}
 #members span{overflow-wrap:anywhere}
 #net #notice:not(:empty){margin-top:6px;background:#081734;padding:8px;border-radius:8px}
-#hostEntry #format{grid-column:2;grid-row:1;width:100%;background:#173966;color:white}
+#formats{display:flex;gap:5px;margin:6px 0 10px;background:#09132ee8;border-radius:15px;padding:5px}
+#net #formats button{flex:1;min-height:42px;margin:0;background:transparent;color:#dae8ff;font-size:16px}
+#net #formats button[aria-pressed=true]{background:#42edd6;color:#0b2345}
+#fieldTotal{text-align:right;color:#ffe064;font-size:14px}
+#aiRow:not([hidden]){display:flex;align-items:center;justify-content:space-between;grid-column:1/-1;padding:7px 0;border-block:1px solid #ffffff26;color:white}
+#aiRow select{min-width:112px}
+#enter #guestEntry[hidden]{display:none}
+#backHome{padding:0 16px;margin:5px 0}
+#panel.online:has(#backHome:not([hidden])){justify-content:safe center;overflow:auto;touch-action:pan-y}
+#enter #hostLabel{white-space:nowrap;font-size:15px}
+#formats button:focus-visible{outline:2px solid white}
+@media(max-width:400px){#net #formats button{font-size:14px;padding:0 4px}}
 #hostEntry strong{grid-column:1}
 #guestEntry #team{grid-column:1/-1;margin:0;border-color:#ffdc56}
 #checkNames:not([hidden]){display:block;font-size:13px;margin-top:8px}
@@ -98,20 +109,48 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 #net #student{font-size:16px}
 #enter section{box-shadow:0 8px 24px #030b2444;background:linear-gradient(112deg,#121f48fa,#07132afa)}
 #panel.online h1{letter-spacing:-.03em;text-shadow:0 4px #1d346d,0 8px 22px #07112d88}
+#itemEffects{position:absolute;inset:0;pointer-events:none}
+#itemTray:not([hidden]){display:flex;position:absolute;left:3%;bottom:6%;gap:5px}
+#itemTray button{position:relative;min-width:0;width:72px;height:72px;border:2px solid #ffda56;background:#0b1d40ee;font-size:12px;padding:0}
+#itemTray small{display:block;position:absolute;top:4px;left:6px;letter-spacing:0;font:900 12px Arial;color:#ffdf62}
+#itemTray b{display:block;font-size:27px}
+#itemTray button:disabled{opacity:.72;border-color:#859bc3}
+#itemNotice{position:absolute;bottom:21%;left:50%;transform:translateX(-50%);border-radius:12px;padding:7px 12px;background:#0a1639ea;color:#ffe075;white-space:nowrap;font-size:clamp(12px,1.5vw,17px);pointer-events:none}
+@media(pointer:coarse),(max-width:930px){
+ #itemTray:not([hidden]){bottom:calc(5% + min(25vw,120px) + 8px);left:3%}
+ #itemTray button{width:53px;height:55px;border-radius:10px;font-size:10px}
+ #itemTray b{font-size:19px}
+ #itemNotice{bottom:calc(5% + 78px)}
+}
+@media(max-height:500px){#itemTray:not([hidden]){bottom:4%;left:calc(5% + min(25vw,120px))}#itemTray button{width:46px}#itemNotice{bottom:27%}}
+@media(max-height:500px) and (max-width:700px){#itemTray:not([hidden]){left:3%;bottom:43%}}
+#itemGuide{margin-top:7px;background:#081737e8;font-size:13px;border-radius:12px;padding:8px 12px;line-height:1.6;text-align:left}
+#itemGuide summary{cursor:pointer;color:#ffe577}
+#itemTray{z-index:1}
 </style>
-<div id="hud" hidden><div id="contact"></div><div id="warning"></div><div id="quiz"></div><div id="linkstate"></div><div id="stats"></div><canvas id="map" width="240" height="240"></canvas><div id="speed"></div><button id="pause">Ⅱ</button><button id="reset">복귀</button><button id="audio">소리 켬</button><button id="mirror">미러</button><button id="wheel">◀ ⊕ ▶</button><button id="brake">감속</button><button id="slide">드리프트</button><button id="fire">BOOST</button><div id="msg"></div></div>
+<div id="hud" hidden><canvas id="itemEffects"></canvas><div id="itemTray" hidden></div><div id="itemNotice" hidden></div><div id="contact"></div><div id="warning"></div><div id="quiz"></div><div id="linkstate"></div><div id="stats"></div><canvas id="map" width="240" height="240"></canvas><div id="speed"></div><button id="pause">Ⅱ</button><button id="reset">복귀</button><button id="audio">소리 켬</button><button id="mirror">미러</button><button id="wheel">◀ ⊕ ▶</button><button id="brake">감속</button><button id="slide">드리프트</button><button id="fire">BOOST</button><div id="msg"></div></div>
 <div id="panel"><small>GRAMMAR SAGA　 /　 RACING</small><h1>GRAMMAR<br>SAGA <em>RACING</em></h1><div id="info">크로노 마을　·　25대 스피드전 · 3 LAP</div><div id="options"><canvas id="route" width="240" height="240" aria-label="선택한 코스 경로"></canvas><select aria-label="코스" id="course"></select><select aria-label="경기 모드" id="mode"><option value="english">영어 그랑프리</option><option value="speed">스피드전</option></select></div><div hidden id="teamResult"></div><div hidden id="review"></div><section id="roster"><button id="prev" aria-label="이전 캐릭터">‹</button><div id="choices"></div><button id="next" aria-label="다음 캐릭터">›</button></section><div id="selection"></div><p>자동 가속　 A D / ← → 조향　 S / ↓ 감속<br>Shift 드리프트　Space 부스터　Esc 정지</p><button id="multi">온라인 대전　2~26명</button>
 <div id="net" hidden>
 <div id="enter">
-<section id="hostEntry"><strong>선생님 · 새 경기</strong><select id="format" aria-label="경기 방식"><option value="solo">개인전</option><option value="teams">팀전 · 1~6팀</option></select><button id="newRoom">방 만들기</button></section>
+<nav id="formats" aria-label="경기 방식"><button id="solo" data-play="single">싱글모드</button><button id="individual" data-play="individual">개인전</button><button id="teams" data-play="teams">팀전</button></nav>
+<section id="hostEntry"><strong id="hostLabel">선생님 · 새 경기</strong><span id="fieldTotal"></span>
+<div id="aiRow" hidden><label for="aiCount">AI 상대</label><select id="aiCount"></select></div><button id="newRoom">방 만들기</button></section>
 <section id="guestEntry"><label for="student">학생 · 본인 이름과 방 코드 입력</label>
 <input id="student" placeholder="본인 이름" aria-label="본인 이름" autocomplete="off" maxlength="24"><select id="team" aria-label="소속 팀" hidden><option value="">소속 팀 선택</option><option value="1">1팀</option><option value="2">2팀</option><option value="3">3팀</option><option value="4">4팀</option><option value="5">5팀</option><option value="6">6팀</option></select>
-<input id="code" placeholder="방 코드 6자리" aria-label="방 코드" inputmode="numeric" maxlength="6"> <button id="join">방 참가</button></section></div>
+<input id="code" placeholder="방 코드 6자리" aria-label="방 코드" inputmode="numeric" maxlength="6"> <button id="join">방 참가</button></section>
+<details id="itemGuide"><summary>영어 그랑프리 · 정답 아이템 사용법</summary>
+정답마다 가속과 아이템 1개를 얻습니다. 최대 3개까지 보관하며 숫자 1·2·3 또는 해당 칸을 눌러 사용하세요. 문제 구간에서는 사용과 공격이 잠시 멈춥니다.<br>
+🌠 별 유도탄　앞선 상대를 추적해 감속<br>
+💦 물폭탄　30m 앞에 감속 웅덩이 설치<br>
+🍌 바나나　뒤에 미끄러운 껍질 설치<br>
+🛡️ 보호막　6초 동안 공격 한 번 방어<br>
+⚡ 부스터　2.5초 가속
+</details></div>
 <div id="waiting" hidden><aside id="codeBoard">방 코드<b id="room"></b></aside><h2 id="myNumber"></h2><div id="match"></div><div id="musicTitle" style="font-size:14px;color:#72efe4;margin:5px 0"></div><div id="total"></div><div id="members"></div>
 <label id="checkNames" hidden><input type="checkbox" id="verified"> 학생 명단과 본인 이름을 확인했습니다</label><button id="ready">준비</button> <button id="launch" hidden>출발 ▶</button></div>
-<div id="notice" role="status"></div><button id="leave" hidden>나가기</button> <button id="solo">혼자 하기</button>
+<div id="notice" role="status"></div><button id="leave" hidden>나가기</button>
 </div>
-<button id="go" disabled>브라우저에서 열어 주세요</button>
+<button hidden id="backHome">첫 화면</button><button id="go" disabled>브라우저에서 열어 주세요</button>
 <script>
 const startButton=document.getElementById('go')
 startButton.disabled=false

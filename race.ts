@@ -11,8 +11,13 @@ export class Lap{
  if(this.next<=8 && to===Math.floor(this.next*N/9))this.next++
  }
 }
+import {Bag} from './items.ts'
 import {Lesson} from './learning.ts'
 export class Race{
+ bag=new Bag()
+ team=0
+ offline=false
+ rewardDue=false
  lesson=new Lesson()
  get side(){const q=at(this.i);return this.p.clone().sub(q.p).dot(q.r)}
  lap=new Lap()
@@ -83,11 +88,12 @@ export class Race{
  this.pending=this.ready&&!this.boost&&!this.turbo?39:0
  this.drift=this.driftSign=this.arc=0
  }
- const cap=zone?24:l.effect>0?36:l.effect<0?18:this.boost?36:this.turbo?32:28
+ const cap=zone?24:this.bag.slow?10:this.bag.slip?15:l.effect>0?36:l.effect<0?18:this.boost?36:this.turbo?32:28
  // Replace auto-throttle with drag during the slide. Prolonged slides lose more grip.
  const loss=.12+.18*Math.min(1,Math.max(0,(this.drift-60)/90))
  const drive=this.drift?this.speed*(Math.pow(1-loss,1/60)-1)*60:brake?0:cap>28?18:7
  this.speed=Math.min(cap,Math.max(0,this.speed+(drive-(brake?14:0)-(this.grass?this.speed*.92:0))/60))
+ if(this.bag.slip&&!zone)this.yaw+=.034*Math.sin(this.bag.slip*.43)
  this.yaw+=(this.drift?1.32:1)*this.steer*Math.min(this.speed/9,1)*(1.95-.033*this.speed)/60
  const dir=new Vector3(Math.sin(this.yaw),0,-Math.cos(this.yaw))
  this.velocity.normalize().lerp(dir,this.drift?.065:.24).normalize().multiplyScalar(this.speed)
@@ -98,6 +104,7 @@ export class Race{
  if(distance<0&&distance+motion>=0){
  const cross=this.p.clone().addScaledVector(this.velocity,-distance/(60*motion))
  l.grade(cross.sub(q.p).dot(q.r))
+ this.rewardDue=l.effect>0
  }
  }
  this.p.addScaledVector(this.velocity,1/60)

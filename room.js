@@ -4,6 +4,8 @@ import {parentPort as port,workerData} from 'node:worker_threads'
 import {randomUUID,randomInt} from 'node:crypto'
 const {code,english}=workerData
 globalThis.location={search:'?course='+code[0]}
+const {ItemRace}=await import('./items.ts')
+let items
 const {Race}=await import('./race.ts')
 const {at}=await import('./track.ts')
 const {contacts}=await import('./contact.ts')
@@ -44,6 +46,7 @@ function start(){
  const field=list(),decks=english?dealField(randomInt(2147483647),field.length):[]
  field.forEach((p,i)=>{
  const r=p.car=new Race(3)
+ r.team=p.team
  const cols=Math.min(5,field.length),row=Math.floor(i/cols)
  r.i=r.safe=2+row*3
  const q=at(r.i)
@@ -51,6 +54,7 @@ function start(){
  r.p.copy(q.p).addScaledVector(q.r,2.4*(i%cols-(Math.min(cols,field.length-row*cols)-1)/2))
  r.lesson.deck=decks[i]??[]
  })
+ items=new ItemRace(field.map(p=>p.car))
  started=performance.now()+3000;expires=Date.now()+1200000
  snapshot()
 }
@@ -70,6 +74,9 @@ port.on('message',({id,m})=>{
  }
  if(started&&m.op==='end'&&p.no===1&&!ended)return finish()
  if(ended)return
+ if(m.op==='item'&&started&&frame>0&&!p.rank){
+ items.use(p.car,m.index);return
+ }
  if(!started){
  if(m.op==='ready'){p.ready=!!m.value;lobby()}
  if(m.op==='start'){
@@ -88,6 +95,7 @@ function step(){
  frame++
  const playing=[]
  for(const p of players.values()){
+ p.car.offline=!p.id||!!p.withdrawn
  if(p.rank||p.withdrawn)continue
  const r=p.car
  if(!p.id){r.ticks++;continue}
@@ -97,6 +105,7 @@ function step(){
  if(r.lap.done)p.rank=++place
  }
  contacts(playing)
+ items.tick()
  for(const p of players.values())p.peak=Math.max(p.peak||0,p.car.impact)
 }
 function finish(){
@@ -132,7 +141,8 @@ function snapshot(){
  const r=p.car,l=r.lesson,q=l.active
  const self={ticks:r.ticks,boost:r.boost,turbo:r.turbo,charge:r.charge,grass:r.grass,wrong:r.wrong,mini:r.mini,arc:r.arc,pending:r.pending,lost:r.lost,kick:r.kick,bump:r.bump,impact:p.peak||0,effect:l.effect}
  const visible=cars.map(a=>a[0]!==p.no&&(a[11]||l.zone(r.i,r.lap.number))?[a[0],0,0,0,0,0,a[6],0,0,0,a[10],true,0,a[13]]:a)
- const msg={op:'state',ended,remaining,cars:visible,self,ack:p.seq}
+ const hazards=items.hazards.filter(h=>(h.x-r.p.x)**2+(h.z-r.p.z)**2<120**2)
+ const msg={op:'state',bag:r.bag,hazards,ended,remaining,cars:visible,self,ack:p.seq}
  if(p.answered!==l.log.length||p.rank||ended){
  msg.log=l.log
  if(q)msg.question={type:q.type,prompt:q.prompt,grade:q.grade,choices:q.choices}

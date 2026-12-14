@@ -1,3 +1,4 @@
+import type {Bag,Hazard} from './items'
 import {tracks} from './playlist'
 import {studentName,teamColors} from './student'
 import {showReport} from './sheet'
@@ -5,16 +6,19 @@ import {$,input} from './input'
 import {course,title} from './courses'
 import * as sound from './sound'
 import {names} from './portraits'
-export const online=location.pathname.endsWith('/online.html')
+export const hosted=location.pathname.endsWith('/online.html')
+export let online=hosted
+export let aiCount=24
 let ws:WebSocket,seq=0,closed=false,ready=false,retries=0
 let session:{code:string,token:string}|null=null
 export let me=0
 export let myTeam=0
 export let roster:{team:number,name?:string,no:number,driver:number,ready:boolean,connected:boolean}[]=[]
 export type Snapshot={
- ended:boolean,remaining:number,cars:number[][],self:Record<string,number>,log?:any[],question?:any
+ bag:Bag,hazards:Hazard[],ended:boolean,remaining:number,cars:number[][],self:Record<string,number>,log?:any[],question?:any
 }
 function send(m:object){if(ws?.readyState===1)ws.send(JSON.stringify(m))}
+export function useItem(index:number){send({op:'item',index})}
 export function recover(){send({op:'recover'})}
 export function leave(){
  closed=true;send({op:'leave'});sessionStorage.removeItem('gs-session');ws?.close()
@@ -52,6 +56,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  else status(message+' · 나가기를 눌러 주세요')
  }
  function connect(request:object){
+ online=true
  closed=false
  $('enter').hidden=true;$('leave').hidden=false
  notify('서버에 연결 중…')
@@ -124,7 +129,36 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  setTimeout(()=>{if(!closed&&session)connect(session)},1500)
  }
  }
- $('newRoom').onclick=()=>connect({create:true,teams:($('format') as HTMLSelectElement).value==='teams',course,english:mode.value==='english'})
+ const ai=$('aiCount') as HTMLSelectElement
+ for(let n=0;n<=24;n++)ai.add(new Option(n===0?'0대 · 연습':n+'대',String(n)))
+ try{aiCount=Math.min(24,Math.max(0,parseInt(localStorage.getItem('gs-ai')||'24')||0))}catch{}
+ ai.value=String(aiCount)
+ let format='individual'
+ function selectFormat(value:string){
+ format=value
+ online=value!=='single'
+ for(const btn of document.querySelectorAll<HTMLButtonElement>('#formats button'))btn.setAttribute('aria-pressed',String(btn.dataset.play===value))
+ $('guestEntry').hidden=!online
+ $('aiRow').hidden=online
+ $('hostLabel').textContent=online?'선생님 · 새 경기':'나만의 경기'
+ $('fieldTotal').textContent=online?(value==='teams'?'1~6팀':'개인전'):'총 '+(aiCount+1)+'대'
+ $('newRoom').textContent=online?'방 만들기':'출발 ▶'
+ $('info').textContent=online?'온라인 대전 · 2~26명':'싱글모드 · 3 LAP · '+(aiCount?'AI '+aiCount+'대와 경쟁':'혼자 연습')
+ notify('')
+ const params=new URLSearchParams(location.search)
+ params.set('play',value);history.replaceState(null,'','?'+params)
+ }
+ ai.onchange=()=>{
+ aiCount=Number(ai.value);try{localStorage.setItem('gs-ai',ai.value)}catch{}
+ selectFormat('single')
+ }
+ for(const btn of document.querySelectorAll<HTMLButtonElement>('#formats button'))btn.onclick=()=>selectFormat(btn.dataset.play!)
+ const initial=new URLSearchParams(location.search)
+ selectFormat(!initial.has('join')&&initial.get('play')==='single'?'single':initial.get('play')==='teams'?'teams':'individual')
+ $('newRoom').onclick=()=>{
+ if(!online){$('go').click();return}
+ connect({create:true,teams:format==='teams',course,english:mode.value==='english'})
+ }
  $('join').onclick=()=>{
  const name=studentName(student.value)
  if(!name){notify('학교 명단에 있는 본인 이름을 입력하세요. 숫자와 이모티콘은 사용할 수 없습니다.');student.focus();return}
@@ -138,7 +172,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  $('leave').onclick=leave
  $('ready').onclick=()=>{sound.enable();sound.unlockMusic();send({op:'ready',value:!ready})}
  $('launch').onclick=()=>{sound.enable();sound.unlockMusic();send({op:'start'})}
- $('solo').onclick=()=>{location.href='./?course='+course}
+ $('backHome').onclick=()=>location.reload()
  const join=new URLSearchParams(location.search).get('join')
  try{session=JSON.parse(sessionStorage.getItem('gs-session')||'null')}catch{}
  const transfer=sessionStorage.getItem('gs-transfer')

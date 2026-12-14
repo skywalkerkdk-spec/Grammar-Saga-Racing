@@ -1,3 +1,5 @@
+import {ItemRace} from './items'
+import {bindItems,drawItems} from './item-view'
 import {pickTrack} from './playlist'
 import {course} from './courses'
 import {teamColors} from './student'
@@ -30,6 +32,12 @@ dispatchEvent(new Event('resize'))
 const ctx=($('map') as HTMLCanvasElement).getContext('2d')!
 let car=new Race(),state='lobby',count=180,paused=false,last=0,acc=0,heading=0,orbit=0
 let selected=0,bots=grid()
+let items=new ItemRace([])
+bindItems(index=>{
+ if(state!=='run'||paused||document.querySelector('dialog[open]'))return
+ if(net.online)net.useItem(index)
+ else items.use(car,index)
+})
 let page=0
 function showPage(){
  $('choices').replaceChildren()
@@ -84,6 +92,7 @@ function receive(s:net.Snapshot){
  })
  const {effect,...own}=s.self
  Object.assign(car,own)
+ Object.assign(car.bag,s.bag);items.hazards=s.hazards
  car.lesson.effect=effect
  if(s.log){
  car.lesson.log=s.log;car.lesson.deck=[]
@@ -116,16 +125,37 @@ function menu(title:string,caption:string,action:string){
  $('roster').style.display=paused?'none':'flex'
  $('selection').hidden=paused
  $('options').hidden=paused
+ if(net.hosted&&!net.online){
+ $('net').hidden=true;$('backHome').hidden=false;$('go').hidden=false
+ }
  $('panel').style.display='flex';$('hud').hidden=true
  document.querySelector('h1')!.innerHTML=title;$('info').textContent=caption;$('go').textContent=action
 }
-$('go').onclick=()=>{
+$('go').onclick=async()=>{
  if(net.online){net.leave();return}
  sound.enable()
  if(!paused)sound.prepareMusic(pickTrack(course).id)
  sound.unlockMusic()
  if(paused&&state==='run')sound.playMusic(car.ticks/60)
- if(!paused){bots=grid();prepareField(selected,bots.length);car=new Race(3);begin([car,...bots]);count=180;state='count';heading=car.yaw}
+ if(!paused){
+ let practice
+ if(net.hosted&&($('mode') as HTMLSelectElement).value==='english'){
+ const controls=document.querySelectorAll<HTMLButtonElement|HTMLSelectElement>('#enter button,#enter select,#go')
+ controls.forEach(b=>b.disabled=true)
+ $('notice').textContent='영어 문제 준비 중…'
+ try{
+ const res=await fetch('/practice',{method:'POST',signal:AbortSignal.timeout(10000)})
+ practice=await res.json()
+ if(!res.ok||!Array.isArray(practice)||practice.length!==9)throw Error()
+ $('notice').textContent=''
+ }catch{
+ if(state==='done')$('info').textContent='문제를 불러오지 못했습니다. 다시 시도하세요.'
+ else $('notice').textContent='문제를 불러오지 못했습니다. 다시 시도하세요.'
+ return
+ }finally{controls.forEach(b=>b.disabled=false)}
+ }
+ bots=grid(net.aiCount);prepareField(selected,bots.length);car=new Race(3);begin([car,...bots],practice);items=new ItemRace([car,...bots]);count=180;state='count';heading=car.yaw
+ }
  paused=false;input.clear();last=acc=0
  $('msg').textContent=state==='count'?String(Math.ceil(count/60)):''
  $('panel').style.display='none';$('hud').hidden=false
@@ -156,7 +186,13 @@ function tick(auto=false){
  if(import.meta.env.DEV&&auto)pilot(car,0)
  else car.step(input.turn,input.brake,input.slide,input.fire)
  bots.forEach(pilot)
- contacts([car,...bots])
+ contacts(items.cars)
+ items.tick()
+ if(bots.length&&car.ticks%60===0){
+ const bot=bots[(car.ticks/60)%bots.length]
+ const slot=bot.bag.slots.findIndex(Boolean)
+ if(slot>=0&&!bot.lesson.zone(bot.i,bot.lap.number))items.use(bot,slot)
+ }
  record(car)
  sound.update(car,input.brake)
  heading+=Math.sin(car.yaw-heading)*.23
@@ -234,6 +270,7 @@ function draw(){
  ctx.beginPath();ctx.arc(mx(p.x),mz(p.z),11,0,7);ctx.fillStyle='#ffdc32';ctx.fill()
  }
  cam.fov=62+speed*8/28;cam.updateProjectionMatrix()
+ if(racing)drawItems(car,cam,items.hazards,!!(car.lesson.active||car.lesson.log.length),personal)
  if(renderer instanceof Lite)renderer.draw(cam,car,input.mirror)
  else renderer.render(scene,cam)
  paint(cam,car,racing&&!input.mirror)

@@ -1,6 +1,6 @@
 import {courses,course,title,signatures} from './courses'
 import {N,road} from './track'
-import {dealField,lane} from './learning'
+import {dealField,lane,type Question} from './learning'
 import {showGate} from './world'
 import {$} from './input'
 import type {Race} from './race'
@@ -8,7 +8,11 @@ const menu=$('course') as HTMLSelectElement,mode=$('mode') as HTMLSelectElement
 courses.forEach(([name],i)=>menu.add(new Option(String(i+1).padStart(2,'0')+' '+name,String(i))))
 menu.value=String(course)
 mode.value=new URLSearchParams(location.search).get('mode')==='speed'?'speed':'english'
-menu.onchange=()=>{location.search='?course='+menu.value+'&mode='+mode.value}
+menu.onchange=()=>{
+ const params=new URLSearchParams(location.search)
+ params.set('course',menu.value);params.set('mode',mode.value)
+ location.search=params.toString()
+}
 const level=['입문','입문','중급','중급','중급','고급','중급','고급','전문','고급'][course]
 const hint=()=>{$('info').textContent=signatures[course]+' · '+N.toLocaleString()+' m · 3 LAP'+(mode.value==='english'?' · 25대 · 중1~3 혼합':' · 25대 스피드전')}
 mode.onchange=hint;hint()
@@ -16,8 +20,14 @@ const xs=road.map(q=>q.p.x),zs=road.map(q=>q.p.z)
 const left=Math.min(...xs),top=Math.min(...zs)
 const zoom=207/Math.max(Math.max(...xs)-left,Math.max(...zs)-top)
 export const mx=(x:number)=>16+(x-left)*zoom,mz=(z:number)=>16+(z-top)*zoom
-export function begin(racers:Race[]){
- const decks=mode.value==='english'?dealField(crypto.getRandomValues(new Uint32Array(1))[0]):[]
+export function begin(racers:Race[],practice?:Question[]){
+ if(practice){
+ // Bots need only the lane count and an independent target, never more bank entries.
+ racers.forEach((r,i)=>r.lesson.deck=i?practice.map(q=>({...q,choices:[...q.choices].reverse(),answer:q.choices[Math.floor(Math.random()*q.choices.length)]})):practice)
+ $('review').hidden=true
+ return
+ }
+ const decks=mode.value==='english'?dealField(crypto.getRandomValues(new Uint32Array(1))[0],racers.length):[]
  racers.forEach((r,i)=>r.lesson.deck=decks[i]??[])
  $('review').hidden=true
 }

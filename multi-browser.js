@@ -32,7 +32,7 @@ async function checkLayout(stage){
 await checkLayout('entry')
 await a.selectOption('#course','2')
 await a.waitForURL('**/*course=2*')
-await a.selectOption('#format','teams')
+await a.click('#teams')
 await a.click('#newRoom')
 await a.waitForSelector('#room')
 await checkLayout('waiting')

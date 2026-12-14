@@ -1,3 +1,4 @@
+import {dealField} from './learning.ts'
 import {networkInterfaces} from 'node:os'
 import {createServer} from 'node:http'
 import {createReadStream} from 'node:fs'
@@ -25,6 +26,11 @@ const http=createServer(async(req,res)=>{
  res.on('close',()=>stream.destroy())
  stream.on('error',()=>res.destroy())
  stream.pipe(res)
+ return
+ }
+ if(path==='/practice'&&req.method==='POST'){
+ const [deck]=dealField(randomInt(2147483647),1)
+ res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(deck))
  return
  }
  if(path==='/healthz')return res.writeHead(200).end('ok')
@@ -89,7 +95,7 @@ wss.on('connection',(ws,req)=>{
  }else worker=rooms.get(m.code)
  if(!worker)return fail('방이 없거나 만료되었습니다.')
  worker.members.add(id)
- }else if(!['input','ready','start','leave','recover','end'].includes(m.op))return
+ }else if(!['input','ready','start','leave','recover','end','item'].includes(m.op))return
  worker.postMessage({id,m})
  })
 })

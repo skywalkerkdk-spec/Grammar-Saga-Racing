@@ -175,3 +175,7 @@ export function retryMusic(){
  unlockMusic()
  if(musicGain)target(musicGain.gain,.32,.18)
 }
+export function itemCue(hit:boolean){
+ if(hit)chime([330,247,165],.055)
+ else chime([784,1175],.06)
+}
