@@ -87,8 +87,8 @@ function receive(s:net.Snapshot){
  car.lesson.log=s.log;car.lesson.deck=[]
  if(s.question)car.lesson.deck[s.log.length]=s.question
  }
- if(s.remaining&&Math.ceil(count/60)!==Math.ceil(s.remaining/60))sound.tone(470,470,.12)
- if(!s.remaining&&state==='count')sound.tone(940,940,.22)
+ if(s.remaining&&Math.ceil(count/60)!==Math.ceil(s.remaining/60))sound.startSignal(false)
+ if(!s.remaining&&state==='count')sound.startSignal(true)
  count=s.remaining;state=count?'count':'run'
  if(car.lap.done||s.ended){
  state='done';results(car)
@@ -109,6 +109,7 @@ function time(){
 }
 function menu(title:string,caption:string,action:string){
  sound.stop()
+ if(state==='done'&&car.lap.done)sound.finish()
  $('roster').style.display=paused?'none':'flex'
  $('selection').hidden=paused
  $('options').hidden=paused
@@ -130,7 +131,7 @@ $('pause').onclick=()=>{
  paused=true;input.clear();menu('PAUSED',time(),'계속 달리기 ▶')
  }}
 onblur=()=>{if(net.online)input.clear();else if(!paused)$('pause').click()}
-document.onvisibilitychange=()=>{last=acc=0;if(document.hidden&&!paused&&!net.online)$('pause').click()}
+document.onvisibilitychange=()=>{if(document.hidden)sound.stop();last=acc=0;if(document.hidden&&!paused&&!net.online)$('pause').click()}
 $('reset').onclick=()=>{if(net.online){net.recover();return}if(state==='run'&&!paused){car.recover();heading=car.yaw}}
 function tick(auto=false){
  if(net.online){
@@ -141,17 +142,17 @@ function tick(auto=false){
  r.yaw+=Math.atan2(Math.sin(a[4]-r.yaw),Math.cos(a[4]-r.yaw))*.55
  })
  heading+=Math.sin(car.yaw-heading)*.27
- if(state==='run'){record(car);sound.update(car)}
+ if(state==='run'){record(car);if(!document.hidden)sound.update(car,input.brake)}
  return
  }
- if(state==='count'){if(count%60===0)sound.tone(470,470,.13);if(--count===0){state='run';sound.tone(940,940,.3)};return}
+ if(state==='count'){if(count%60===0)sound.startSignal(false);if(--count===0){state='run';sound.startSignal(true)};return}
  if(state!=='run')return
  if(import.meta.env.DEV&&auto)pilot(car,0)
  else car.step(input.turn,input.brake,input.slide,input.fire)
  bots.forEach(pilot)
  contacts([car,...bots])
  record(car)
- sound.update(car)
+ sound.update(car,input.brake)
  heading+=Math.sin(car.yaw-heading)*.23
 
  if(car.lap.done){state='done';results(car);menu('FINISH<br><em>'+time()+'</em>',rank()+'위 / '+(1+bots.length)+'　·　3 LAP 완주','다시 달리기 ↻')}

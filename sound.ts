@@ -1,52 +1,132 @@
 import type {Race} from './race'
-let ctx:AudioContext,master:GainNode,motor:OscillatorNode,volume:GainNode,noise:AudioBuffer
-let muted=false,lastHit=-1,driving=false
+import {bridgeEnd} from './track.ts'
+
+let ctx:AudioContext,master:GainNode,bus:GainNode,echo:GainNode,noise:AudioBuffer
+let muted=false,lastHit=-1
+let engine:OscillatorNode,transmission:OscillatorNode,filter:BiquadFilterNode
+let motor:GainNode,whine:GainNode,wind:Layer,road:Layer,scrub:Layer,jet:Layer
+type Layer={gain:GainNode,filter:BiquadFilterNode}
+let prev:ReturnType<typeof sample>|undefined
+function sample(r:Race){
+ return {boost:r.boost,turbo:r.turbo,air:r.jump,bump:r.bump,ready:r.ready,full:r.charge>=100,
+ lap:r.lap.number,answers:r.lesson.log.length,speed:r.speed,grass:r.grass,gear:[9,17,24,31].filter(v=>r.speed>=v).length}
+}
+function gain(to:AudioNode){
+ const g=ctx.createGain();g.gain.value=0;g.connect(to);return g
+}
+function layer(hz:number,q:number):Layer{
+ const source=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=gain(bus)
+ source.buffer=noise;source.loop=true;f.type='bandpass';f.frequency.value=hz;f.Q.value=q
+ source.connect(f).connect(g);source.start(0,Math.random())
+ return {gain:g,filter:f}
+}
+function target(p:AudioParam,value:number,lag=.04){
+ p.setTargetAtTime(value,ctx.currentTime,lag)
+}
 export function enable(){
- try{
+ if(!globalThis.AudioContext)return
  if(!ctx){
  ctx=new AudioContext()
- master=ctx.createGain();master.connect(ctx.destination)
- master.gain.value=muted?0:.45
- motor=ctx.createOscillator();motor.type='triangle'
- volume=ctx.createGain();volume.gain.value=0
- motor.connect(volume).connect(master);motor.start()
- noise=ctx.createBuffer(1,ctx.sampleRate*.4,ctx.sampleRate)
- const samples=noise.getChannelData(0)
- for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
+ const limiter=ctx.createDynamicsCompressor()
+ limiter.threshold.value=-15;limiter.ratio.value=5;limiter.attack.value=.004;limiter.release.value=.16
+ limiter.connect(ctx.destination)
+ master=gain(limiter);master.gain.value=muted?0:.64
+ bus=ctx.createGain();bus.connect(master)
+ const delay=ctx.createDelay();delay.delayTime.value=.092
+ echo=gain(master);bus.connect(delay).connect(echo)
+ const feedback=ctx.createGain();feedback.gain.value=.34;delay.connect(feedback).connect(delay)
+ noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate)
+ const a=noise.getChannelData(0)
+ for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
+ // Uneven exhaust pulses and a quieter, higher transmission note.
+ engine=ctx.createOscillator()
+ const harmonics=new Float32Array([0,.42,1,.33,.66,.22,.4,.12,.19,.12,.08,.09,.07])
+ engine.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(harmonics.length),harmonics))
+ filter=ctx.createBiquadFilter();filter.type='lowpass';filter.Q.value=.6
+ motor=gain(bus);engine.connect(filter).connect(motor);engine.start()
+ transmission=ctx.createOscillator();transmission.type='triangle'
+ whine=gain(bus);transmission.connect(whine);transmission.start()
+ wind=layer(650,.55);road=layer(190,.9);scrub=layer(1250,6);jet=layer(540,1.2)
  }
  ctx.resume().catch(()=>{})
- }catch{}
 }
 export function toggle(){
  muted=!muted
- if(master)master.gain.setTargetAtTime(muted?0:.45,ctx.currentTime,.012)
+ if(!muted)enable()
+ if(master)target(master.gain,muted?0:.64,.012)
  return muted
 }
 export function stop(){
- driving=false
- if(volume)volume.gain.setTargetAtTime(0,ctx.currentTime,.012)
+ prev=undefined
+ if(!motor)return
+ for(const g of [motor,whine,wind.gain,road.gain,scrub.gain,jet.gain,echo])target(g.gain,0,.014)
 }
-export function tone(hz:number,end:number,duration:number,level=.23){
+function voice(source:AudioScheduledSourceNode,out:AudioNode,start:number,length:number,level:number){
+ const g=gain(bus)
+ g.gain.setValueAtTime(0,start)
+ g.gain.linearRampToValueAtTime(level,start+.006)
+ g.gain.exponentialRampToValueAtTime(.0001,start+length)
+ out.connect(g);source.start(start);source.stop(start+length+.01)
+}
+function note(hz:number,end:number,duration:number,level=.23,offset=0,type:OscillatorType='sine'){
  if(!master||muted)return
- const t=ctx.currentTime,o=ctx.createOscillator(),a=ctx.createGain()
- o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(end,t+duration)
- a.gain.setValueAtTime(level,t);a.gain.exponentialRampToValueAtTime(.001,t+duration)
- o.connect(a).connect(master);o.start();o.stop(t+duration)
+ const t=ctx.currentTime+offset,o=ctx.createOscillator()
+ o.type=type;o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(end,t+duration)
+ voice(o,o,t,duration,level)
 }
-export function update(r:Race){
- if(!motor||!noise||muted)return
- const t=ctx.currentTime
- motor.frequency.setTargetAtTime(48+3.6*r.speed+Math.sin(t*28)*1.6,t,.065)
- volume.gain.setTargetAtTime(.04+.002*r.speed,t,.04)
- if(r.boost===150||r.turbo===45)tone(160,900,.37)
- const hit=r.impact>1.4&&t-lastHit>.28
- if(hit||(!driving&&r.drift)){
- const o=ctx.createBufferSource(),f=ctx.createBiquadFilter(),a=ctx.createGain()
- o.buffer=noise;f.type=hit?'lowpass':'bandpass';f.frequency.value=hit?1100:2200
- a.gain.setValueAtTime(hit?Math.min(1,r.impact/10):.16,t)
- a.gain.exponentialRampToValueAtTime(.001,t+.31)
- o.connect(f).connect(a).connect(master);o.start()
- if(hit){lastHit=t;tone(138,37,.22,.5)}
+function burst(hz:number,end:number,duration:number,level:number,offset=0){
+ const t=ctx.currentTime+offset,s=ctx.createBufferSource(),f=ctx.createBiquadFilter()
+ s.buffer=noise;s.playbackRate.value=.92+Math.random()*.16
+ f.type='bandpass';f.frequency.setValueAtTime(hz,t);f.frequency.exponentialRampToValueAtTime(end,t+duration)
+ s.connect(f);voice(s,f,t,duration,level)
+}
+function chime(notes:number[],spacing=.08){
+ notes.forEach((n,i)=>{note(n,n,.35,.18,i*spacing,'triangle');note(n*2,n*2,.14,.045,i*spacing)})
+}
+export function startSignal(go:boolean){
+ if(go){chime([659,988,1318],.055);note(84,250,.48,.31,0,'triangle')}
+ else{note(493,493,.18,.26);note(986,986,.13,.08)}
+}
+export function finish(){chime([523,659,784,1047,784,1047,1318,1568],.105)}
+export function update(r:Race,brake=false){
+ if(!motor)return
+ const t=ctx.currentTime,s=sample(r),p=prev||s
+ prev=s
+ const v=Math.max(0,s.speed),fast=Math.min(v/36,1),boost=!!(s.boost||s.turbo)
+ const rev=37+v*4.35-s.gear*17+(boost?11:0)+(s.air?16:0)+Math.sin(t*37)*1.4+Math.sin(t*23)
+ target(engine.frequency,rev,.055);target(transmission.frequency,rev*4.04,.07)
+ target(filter.frequency,brake?320:550+fast*1150+(boost?600:0))
+ target(motor.gain,(brake?.08:.17)+fast*.065)
+ target(whine.gain,fast*(boost?.055:.032))
+ target(wind.gain.gain,fast*fast*.21);target(wind.filter.frequency,380+fast*750)
+ const bridge=r.i>=bridgeEnd-238&&r.i<bridgeEnd
+ target(echo.gain,r.i>=bridgeEnd&&r.i<bridgeEnd+49?.43:0)
+ target(road.filter.frequency,s.grass?315:bridge?120:190)
+ target(road.gain.gain,s.air?0:fast*(s.grass?.67:bridge?.32+.12*Math.sin(t*v*1.7):.18))
+ const slip=r.drift?1:brake&&v>5?.62:Math.abs(r.steer)*fast>.63?.32:0
+ target(scrub.gain.gain,s.air||s.grass?0:slip*.46,.025)
+ target(scrub.filter.frequency,880+480*fast+Math.sin(t*32)*145+Math.sin(t*51)*60,.012)
+ target(jet.gain.gain,boost?.34:0);target(jet.filter.frequency,380+fast*550)
+ if(muted)return
+ if(s.gear>p.gear&&v-p.speed<3){burst(370,90,.12,.34);note(106,52,.09,.12)}
+ if(s.boost>p.boost||s.turbo>p.turbo){
+ const power=s.boost>p.boost
+ burst(240,3400,power?.85:.46,.87)
+ note(power?85:152,power?720:510,.44,.32,0,'triangle')
+ if(!power)chime(r.mini?[740,1109]:[440,660])
  }
- driving=!!r.drift
+ if(s.ready&&!p.ready)chime([880,1175],.045)
+ if(s.full&&!p.full)chime([659,831,988],.052)
+ if(s.air&&!p.air){burst(430,2100,.45,.52);note(135,420,.32,.14)}
+ if(p.air&&!s.air){burst(720,95,.22,.83);note(110,43,.24,.41)}
+ if(s.grass&&!p.grass&&v>6)burst(1850,310,.26,.43)
+ if((r.impact>1.4||s.bump>p.bump)&&t-lastHit>.22){
+ lastHit=t
+ const kart=s.bump>p.bump,level=Math.min(1,.36+r.impact/14)
+ burst(kart?2700:1450,160,.28,level);note(kart?200:125,42,.23,level*.59)
+ if(kart){note(810,560,.13,.13);burst(1800,300,.14,.5,.055)}
+ else burst(3800,740,.37,.42,.035)
+ }
+ if(s.answers>p.answers)chime(r.lesson.log.at(-1)?.ok?[659,988,1318]:[392,294])
+ if(s.lap>p.lap&&!r.lap.done)chime(s.lap===3?[523,784,1047,1318]:[523,784,1047])
 }

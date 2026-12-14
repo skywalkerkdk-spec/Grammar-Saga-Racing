@@ -95,6 +95,7 @@ function step(){
  if(r.lap.done)p.rank=++place
  }
  contacts(playing)
+ for(const p of players.values())p.peak=Math.max(p.peak||0,p.car.impact)
 }
 function finish(){
  ended=true
@@ -127,7 +128,7 @@ function snapshot(){
  for(const p of field){
  if(!p.id||p.sentFinish)continue
  const r=p.car,l=r.lesson,q=l.active
- const self={ticks:r.ticks,boost:r.boost,turbo:r.turbo,charge:r.charge,grass:r.grass,wrong:r.wrong,mini:r.mini,arc:r.arc,pending:r.pending,lost:r.lost,kick:r.kick,bump:r.bump,impact:r.impact,effect:l.effect}
+ const self={ticks:r.ticks,boost:r.boost,turbo:r.turbo,charge:r.charge,grass:r.grass,wrong:r.wrong,mini:r.mini,arc:r.arc,pending:r.pending,lost:r.lost,kick:r.kick,bump:r.bump,impact:p.peak||0,effect:l.effect}
  const visible=cars.map(a=>a[0]!==p.no&&(a[11]||l.zone(r.i,r.lap.number))?[a[0],0,0,0,0,0,a[6],0,0,0,a[10],true,0,a[13]]:a)
  const msg={op:'state',ended,remaining,cars:visible,self,ack:p.seq}
  if(p.answered!==l.log.length||p.rank||ended){
@@ -136,6 +137,7 @@ function snapshot(){
  p.answered=l.log.length
  }
  send(p.id,msg)
+ p.peak=0
  if(p.rank||ended)p.sentFinish=true
  }
  if(teams&&ended)for(const p of field)send(p.id,{op:'podium',scores:standings(field)})

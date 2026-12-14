@@ -126,6 +126,9 @@ import * as sound from './sound.ts'
 const played:string[]=[]
 class FakeNode {
  gain=this;frequency=this
+ Q=this;threshold=this;ratio=this;attack=this;release=this;delayTime=this;playbackRate=this
+ setPeriodicWave(){}
+ linearRampToValueAtTime(){}
  connect(node:FakeNode){return node}
  setTargetAtTime(v:number){played.push('target '+v)}
  setValueAtTime(){}
@@ -137,6 +140,9 @@ Object.assign(globalThis,{AudioContext:class {
  currentTime=1
  sampleRate=48000
  createGain(){return new FakeNode()}
+ createDynamicsCompressor(){return new FakeNode()}
+ createDelay(){return new FakeNode()}
+ createPeriodicWave(){return {}}
  createOscillator(){return new FakeNode()}
  createBiquadFilter(){return new FakeNode()}
  createBufferSource(){return new FakeNode()}
@@ -145,12 +151,12 @@ Object.assign(globalThis,{AudioContext:class {
 }})
 sound.enable()
 sound.update(wall)
-assert.equal(played.filter(x=>x==='start').length,3)
+assert.equal(played.filter(x=>x==='start').length,9)
 sound.update(wall)
-assert.equal(played.filter(x=>x==='start').length,3)
+assert.equal(played.filter(x=>x==='start').length,9)
 sound.toggle()
-sound.tone(100,200,.5)
-assert.equal(played.filter(x=>x==='start').length,3)
+sound.startSignal(true)
+assert.equal(played.filter(x=>x==='start').length,9)
 import {deal,Lesson,lane} from './learning.ts'
 import {gates} from './track.ts'
 const lesson=new Lesson()

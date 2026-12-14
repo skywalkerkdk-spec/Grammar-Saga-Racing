@@ -2,7 +2,7 @@ import {panorama,grain} from './scenery'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {course,sky,grass,accent,asphalt} from './courses.ts'
+import {course,title,grass,accent,asphalt} from './courses.ts'
 import {at,N,road,pads,jumpAt,bridgeEnd,gates} from './track.ts'
 export const scene=new T.Scene()
 const vista=panorama()
@@ -145,7 +145,7 @@ for(const s of [-1,1]){
  box(arch,blue,s*9,4,0,1,8,1)
 }
 box(arch,gold,0,7,0,21,3.3,1)
-sign(arch,'GRAMMAR SAGA',20,2.9,7)
+sign(arch,title,20,2.9,7)
 for(let i=-10;i<10;i++)for(let j=0;j<3;j++)
  box(base(0),(i+j)%2?ink:0xffffff,(i+.5)*.8,.04,j*.8,.8,.04,.8)
 if(!course)for(let i=0;i<5;i++)tower(base(75,-35),i*7-14,22-4*Math.abs(i-2))
