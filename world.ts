@@ -381,6 +381,16 @@ function backPiece(id:number){
  }
  return g
 }
+// ---- Pixel look: dark ink outline around kart parts so 3D karts sit with the pixel-art riders ----
+export const pixelLook=new URLSearchParams(globalThis.location?.search).get('look')!=='smooth'
+const inkHull=new T.ShaderMaterial({side:T.BackSide,
+ vertexShader:'void main(){vec4 v=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);v.xyz+=n*.035*(1.-v.z*.02);gl_Position=projectionMatrix*v;}',
+ fragmentShader:'void main(){gl_FragColor=vec4(.07,.08,.17,1.);}'})
+export function outline(root:T.Object3D){
+ const targets:T.Mesh[]=[]
+ root.traverse(o=>{if(o instanceof T.Mesh&&!o.userData.sprite&&!o.userData.hull&&!(o.geometry instanceof T.CircleGeometry)&&o.name!=='tag')targets.push(o)})
+ for(const o of targets){const h=new T.Mesh(o.geometry,inkHull);h.userData.hull=true;h.raycast=()=>{};o.add(h)}
+}
 // ---- 2D rider art (public/riders/NN_back|front.webp) seated in the kart ----
 // Off when the WebGL renderer is unavailable: the Canvas fallback keeps the block drivers.
 export let spriteRiders=true
@@ -395,6 +405,7 @@ function riderMaterial(driver:number,view:'back'|'front'){
   m=new T.MeshBasicMaterial({alphaTest:.5,transparent:false,fog:true,visible:false})
   riderLoader.load('./riders/'+String(driver).padStart(2,'0')+'_'+view+'.webp',tex=>{
    tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
+   if(pixelLook){tex.magFilter=T.NearestFilter}
    m!.map=tex;m!.visible=true;m!.needsUpdate=true
    const img=tex.image as {width:number,height:number}
    for(const mesh of riderMeshes.get(key)??[])fit(mesh,img.width/img.height)
@@ -580,6 +591,7 @@ function cheer(active:boolean,t:number){
 return {kart,wheels,rims,handle,jets,dress,cheer}
 }
 export const models=[0,1,2,3].map(makeKart)
+if(pixelLook)models.forEach(m=>outline(m.kart))
 
 // Batch stationary parts of each opponent into a single vertex-coloured mesh.
 type RivalMesh=T.Mesh<T.BufferGeometry,T.MeshLambertMaterial>
@@ -605,6 +617,7 @@ function opponent(driver:number){
  mesh.userData.driver=driver
  mesh.visible=false;mesh.scale.setScalar(2/3)
  if(spriteRiders)mesh.add(riderSprites(driver))
+ if(pixelLook&&spriteRiders)outline(mesh)
  scene.add(mesh);garage.set(driver,mesh)
  return mesh
 }

@@ -13,7 +13,7 @@ import {contacts} from './contact'
 import {getLevel,begin,quiz,results,mx,mz} from './school'
 import {Lite} from "./lite"
 import * as T from 'three'
-import {scene,models,celebrate,prepareField,rivals,tagRival,setSpriteRiders} from './world'
+import {scene,models,celebrate,prepareField,rivals,tagRival,setSpriteRiders,pixelLook} from './world'
 import * as sound from './sound'
 import portraits,{names} from './portraits'
 import {grid,pilot,driveBot} from './ai'
@@ -28,8 +28,9 @@ try{renderer=new T.WebGLRenderer({antialias:true})}catch{
  document.querySelector('small')!.textContent='경량 모드 · WebGL 2 비활성'
 }
 document.body.prepend(renderer.domElement)
+if(pixelLook)renderer.domElement.style.imageRendering='pixelated'
 onresize=()=>{
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.5,Math.sqrt(1250000/(innerWidth*innerHeight))))
+ renderer.setPixelRatio(pixelLook&&!(renderer instanceof Lite)?Math.min(1,Math.max(.5,520/Math.min(innerWidth,innerHeight))):Math.min(devicePixelRatio,1.5,Math.sqrt(1250000/(innerWidth*innerHeight))))
  renderer.setSize(innerWidth,innerHeight)
  cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
 }
