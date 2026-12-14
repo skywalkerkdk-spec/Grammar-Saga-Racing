@@ -1,5 +1,6 @@
+import {awaken} from './awakening'
 import {openShop} from './shop'
-import {wallet,reward,account,login,logout,refresh,listeners,syncState,dev,setDev} from './garage'
+import {rankFor,wallet,reward,account,login,logout,refresh,listeners,syncState,dev,setDev} from './garage'
 import {ItemRace} from './items'
 import {bindItems,drawItems} from './item-view'
 import {pickTrack} from './playlist'
@@ -18,7 +19,7 @@ import * as sound from './sound'
 import portraits,{names} from './portraits'
 import {grid,pilot,driveBot} from './ai'
 import {Race} from './race'
-import {at,nearest,road,bridgeEnd} from './track'
+import {at,nearest,road,fork,bridgeEnd} from './track'
 import {$,input} from './input'
 const cam=new T.PerspectiveCamera(62,1,.08,222)
 let renderer:T.WebGLRenderer|Lite
@@ -75,10 +76,14 @@ bindItems(index=>{
  else if(index===3)items.ultimate(car)
  else items.use(car,index)
 })
+let masteryLevel=1
 function showDriver(){
+ const rank=rankFor(selected)
+ masteryLevel=rank.level
+ $('driverIcon').style.boxShadow=rank.level>=10?'0 0 0 3px #ffd456,0 0 12px #ffb130':'none'
  ;($('driverIcon') as HTMLImageElement).src=portraits[selected]
  $('driverName').textContent=names[selected]
- $('driverCoins').textContent='🪙 '+wallet().coins+' C'
+ $('driverCoins').textContent='🪙 '+wallet().coins+' C · Lv.'+rank.level+' '+rank.title
  $('accountBtn').textContent=dev?'🛠️ 개발자 모드 · 전부 보유 (끄기)':account?'☁ '+account.n+(syncState==='saving'?' · 저장 중':syncState==='error'?' · 저장 실패':' · 계정 저장')+' (로그아웃)':'🔑 계정 로그인 (그래머 사가)'
 }
 listeners.push(()=>{if(!wallet().owned.includes(selected))choose(0);showDriver()})
@@ -166,7 +171,7 @@ function receive(s:net.Snapshot){
  const r=participants[index]
  if(initial||Math.hypot(a[1]-r.p.x,a[3]-r.p.z)>5){r.p.set(a[1],a[2],a[3]);r.yaw=a[4]}
  r.i=a[5];r.lap.number=a[6];r.speed=a[7];r.drift=a[8];r.jump=a[9]
- r.lap.done=!!a[10];r.steer=a[12];r.bag.slip=a[14]||0;r.bag.impactTime=a[15]||0
+ r.lap.done=!!a[10];r.steer=a[12];r.bag.slip=a[14]||0;r.bag.impactTime=a[15]||0;r.bag.flash=a[16]||0
  })
  const {effect,...own}=s.self
  Object.assign(car,own)
@@ -207,7 +212,11 @@ function time(){
 function menu(title:string,caption:string,action:string){
  sound.stop();sound.pauseMusic()
  if(state==='done'&&car.lap.done){
- const earned=reward(receipt,car.lesson.log.filter(x=>x.ok).length)
+ const id=car.driver>=0?car.driver:selected
+ const before=rankFor(id)
+ const earned=reward(receipt,car.lesson.log.filter(x=>x.ok).length,id)
+ const after=rankFor(id)
+ if(earned)caption+=' · +'+(after.points-before.points)+' XP · Lv.'+after.level+(after.level>before.level?' ↑':'')
  caption+='　🪙 +'+earned+' C · 잔액 '+wallet().coins+' C'
  showDriver()
  }
@@ -331,6 +340,10 @@ function draw(){
  if(!kart.visible)return
  kart.scale.setScalar(racing?2/3:1)
  place(kart,car)
+ kart.userData.paint=masteryLevel
+ const ceremony=victory&&masteryLevel>=15
+ awaken(kart,selected,racing?car.bag.flash:0,seconds,masteryLevel>=5&&racing&&!!(car.boost||car.turbo||car.lesson.effect>0),ceremony)
+ if(ceremony)kart.position.y+=.36*Math.abs(Math.sin(seconds*5))
  if(victory){kart.rotation.set(0,-at(i).yaw,0);kart.position.y+=.1*Math.abs(Math.sin(seconds*7.75))}
  wheels.forEach(w=>w.rotation.y=w.position.z<0?-steer*.46:0)
  rims.forEach(w=>w.rotation.x=-car.ticks*speed/22)
@@ -343,6 +356,7 @@ function draw(){
  kart.visible=racing&&!r.lap.done&&shown(r)&&distance<125*125
  if(!kart.visible)return
  place(kart,r)
+ awaken(kart,r.driver,r.bag.flash,seconds)
  tagRival(kart,dotColor(j),distance>8*8)
  const fade=state==='run'&&distance<1.4
  kart.material.transparent=fade
@@ -374,7 +388,7 @@ function draw(){
  $('contact').style.opacity=String(shake)
  $('contact').style.transform='scale('+(1.16-.32*shake)+')'
  const ahead=at(i+32)
- $('warning').textContent=personal||state!=='run'||car.wrong?'':ahead.w<4.5&&at(i).w>ahead.w+.5?'⚠ 도로 좁아짐':Math.abs(Math.sin(ahead.yaw-at(i).yaw))>.78?(Math.sin(ahead.yaw-at(i).yaw)>0?'급커브  ❯❯':'❮❮  급커브'):''
+ $('warning').textContent=personal||state!=='run'||car.wrong?'':i>=fork.center-85&&i<fork.center-24?(fork.sign>0?'금빛 지름길  ❯❯':'❮❮  금빛 지름길'):ahead.w<4.5&&at(i).w>ahead.w+.5?'⚠ 도로 좁아짐':Math.abs(Math.sin(ahead.yaw-at(i).yaw))>.78?(Math.sin(ahead.yaw-at(i).yaw)>0?'급커브  ❯❯':'❮❮  급커브'):''
 
  $('stats').innerHTML='<b>LAP '+car.lap.number+' / 3</b><br>'+time()+(net.myTeam?' <span style="color:'+teamColors[net.myTeam]+'">'+net.myTeam+'팀</span>':'')
  $('place').innerHTML='<strong>'+rank()+'</strong><span> / '+(1+bots.length)+'</span>'+teamPlace()

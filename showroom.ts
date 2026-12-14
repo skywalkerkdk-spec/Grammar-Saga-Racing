@@ -1,3 +1,4 @@
+import {rankFor} from './garage'
 import * as T from 'three'
 import {displayGeometry,driverArt,riderLoaded,spriteRiders,faceRiders,faceKarts} from './world'
 import {projectMesh} from './lite'
@@ -44,6 +45,7 @@ function createViewer(){
  }
  riderLoaded.push(()=>{if(canvas.isConnected)draw()})
  return (id:number,name:string)=>{
+ model.userData.paint=rankFor(id).level
  if(driver!==id){
   angle=.3;driver=id;model.geometry=displayGeometry(id)
   model.clear()

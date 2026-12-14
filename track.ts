@@ -53,6 +53,21 @@ export const jumps=[jumpAt,...extraJumps]
 const tunnelStart=course%2?third+52:first+48
 const patches=[first+112,second+125,third+116]
 const inTunnel=(i:number)=>i>=bridgeEnd&&i<bridgeEnd+49||i>=tunnelStart&&i<tunnelStart+tunnelLength
+// Choose an inside line on a sustained bend away from pads and the quiz approach.
+function chooseFork(){
+ let best=-Infinity,center=222,sign=1
+ for(let i=220;i<=first-300;i++){
+ const heading=(offset:number)=>curve.getTangentAt((i+offset)/N)
+ const a=heading(-24),b=heading(24)
+ const turn=Math.atan2(a.x*b.z-a.z*b.x,a.dot(b))
+ let peak=0
+ for(let j=-32;j<=32;j+=4)peak=Math.max(peak,heading(j).angleTo(heading(j+4)))
+ const score=Math.abs(turn)-Math.max(0,peak-.16)*15
+ if(score>best){best=score;center=i;sign=Math.sign(turn)||1}
+ }
+ return {center,sign}
+}
+export const fork=chooseFork()
 export const road=Array.from({length:N},(_,i)=>{
  const p=curve.getPointAt(i/N),t=curve.getTangentAt(i/N)
  const ramp=(a:number)=>.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,a)))
@@ -71,9 +86,13 @@ export const road=Array.from({length:N},(_,i)=>{
  const pinch=ramp((wave-.38)/.52)*(1-start)*(1-openness)
  const base=6.2+.65*Math.cos(phase*5+course)
  const narrow=[4.3,4.1,3.6,3.9,3.45,3.25,3.2,3.3,3.05,3.1][course]
- const w=base+(narrow-base)*pinch+(11-base)*openness+(8-base)*start
+ const normal=base+(narrow-base)*pinch+(11-base)*openness+(8-base)*start
+ const span=Math.abs(i-fork.center)
+ const split=span<=24?fork.sign:0
+ const widen=ramp((52-span)/25)
+ const w=normal+(9.5-normal)*widen
  const shoulder=4-2.65*pinch
- return {p,t,w,terrain,tunnel:inTunnel(i),shoulder,limit:w+shoulder-.96,r:new V(-t.z,0,t.x),yaw:Math.atan2(t.x,-t.z)}
+ return {p,t,w,split,terrain,tunnel:inTunnel(i),shoulder,limit:w+shoulder-.96,r:new V(-t.z,0,t.x),yaw:Math.atan2(t.x,-t.z)}
 })
 export const at=(i:number)=>road[wrap(i)]
 export function nearest(p:V,i:number){

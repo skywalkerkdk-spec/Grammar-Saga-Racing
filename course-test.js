@@ -4,7 +4,7 @@ if(!process.argv[2]){
  for(let i=0;i<10;i++)execFileSync(process.execPath,['course-test.js',String(i)],{stdio:'inherit'})
 }else{
  globalThis.location={search:'?course='+process.argv[2]}
- const {at,jumps,gates,N,road,surface}=await import('./track.ts')
+ const {at,jumps,gates,N,road,surface,fork}=await import('./track.ts')
  const {Race}=await import('./race.ts')
  const {driveBot}=await import('./ai.ts')
  assert.equal(road.filter((q,i)=>q.tunnel&&!at(i-1).tunnel).length,2)
@@ -19,6 +19,17 @@ if(!process.argv[2]){
  assert.equal(r.jump,62)
  for(let k=0;k<62;k++)r.step(0)
  assert.equal(r.height,0)
+ }
+ for(const n of [0,1]){
+  const racer=new Race()
+  let chosen=0
+  for(let j=0;j<1800&&racer.i<fork.center+65;j++){
+   driveBot(racer,n,3)
+   if(racer.i===fork.center)chosen=racer.lane
+  }
+  assert.equal(chosen,n===0?1:-1)
+  assert.equal(racer.used.has(N+fork.center),n===0)
+  assert.equal(racer.lane,0)
  }
  const r=new Race()
  r.equip(35)

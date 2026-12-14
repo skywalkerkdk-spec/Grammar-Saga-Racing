@@ -57,6 +57,11 @@ export class Lite {
  for(const s of [-1,1])poly(i%9?'#464367':tree,point(i,s*left),point(i,s*left,8),point(j,s*right,8),point(j,s*right))
  }
  poly(at(i).terrain?new Color(tint).getStyle():paving,point(i,-a),point(i,a),point(j,b),point(j,-b))
+ const f=at(i).split
+ if(f){
+ poly('#c88722',point(i,f*4.3),point(i,f*8.6),point(j,f*8.6),point(j,f*4.3))
+ poly('#ffe670',point(i,f*2.85,1),point(i,f*4.15,1),point(j,f*4.15,1),point(j,f*2.85,1))
+ }
  const pad=[...pads,...jumps].find(k=>Math.abs(wrap(i)-k)<=1)
  if(pad&&!car.lesson.zone(car.i,car.lap.number))poly(jumps.includes(pad)?'#ff7626':'#10dbee',point(i,-5),point(i,5),point(j,5),point(j,-5))
  for(const s of [-1,1]){

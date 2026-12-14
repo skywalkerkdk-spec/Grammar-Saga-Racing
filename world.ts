@@ -3,7 +3,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {course,title,grass,accent,asphalt} from './courses.ts'
-import {at,N,road,pads,jumps,tint,bridgeEnd,gates} from './track.ts'
+import {at,N,road,pads,jumps,tint,fork,bridgeEnd,gates} from './track.ts'
 export const scene=new T.Scene()
 const vista=panorama()
 scene.background=vista.map
@@ -57,6 +57,23 @@ for(let i=0;i<N;i++){
  const {w,shoulder}=at(i),dw=at(i+1).w-w,bridge=i>=bridgeEnd-238&&i<bridgeEnd,tunnel=at(i).tunnel
  const edge=w+shoulder,de=dw+at(i+1).shoulder-shoulder
  strip(i,-w,w,at(i).terrain?tint:tunnel?0x2b2944:bridge?0x807987:asphalt,0,0,-dw,dw)
+ const f=fork.sign,offset=i-fork.center
+ if(offset===-41){
+ const gate=base(i,5.8*f)
+ sign(gate,f>0?'지름길  ❯❯':'❮❮  지름길',5.5,1.35,3.7,'#99520c')
+ }
+ if(offset>=-35&&offset<34){
+ strip(i,f*4.3,f*8.6,offset%7===0?0xffdf77:0xb26a20,.05)
+ strip(i,f*4.3,f*4.52,0xffed80,.07)
+ strip(i,f*8.4,f*8.6,0xffed80,.07)
+ if(offset%9===0)for(const s of [-1,1])box(base(i,6.45*f+s*.56),0xffffcd,0,.15,0,.32,.09,1.8).rotation.y=s*.7
+ }
+ if(at(i).split){
+ const color=i%6<3?0x172344:0xf7c040
+ strip(i,f*2.85,f*4.15,0xffdb7b,1.05)
+ for(const x of [2.85,4.15])strip(i,f*x,f*x,color,0,1.05)
+ if(offset===-24||offset===24)box(base(i,f*3.5),gold,0,.52,0,1.3,1.06,.32)
+ }
  if(at(i).terrain&&i%5===0)strip(i,-w*.72,w*.72,new T.Color(tint).lerp(new T.Color(0xffffff),.24).getHex(),.02)
  if(jumps.some(j=>i>=j-13&&i<j&&((j-i)%4<2)))strip(i,-w*.84,w*.84,0xff8426,.035,.035,-dw*.84,dw*.84)
  if(i%10<4&&w>4.5)strip(i,-.09,.09,0xfff4cf,.025)
@@ -483,6 +500,28 @@ export function kartSprite(driver:number){
  return g
 }
 // Pick the frame by the angle between the kart's heading and the camera; mirror for the other side.
+// Share the source frame texture, tint only the painted lower body.
+const finishes=new WeakMap<T.MeshBasicMaterial,T.MeshBasicMaterial[]>()
+function finish(base:T.MeshBasicMaterial,level:number){
+ if(!base.visible||!level||level<7)return base
+ const tier=level>=20?2:level>=10?1:0
+ let variants=finishes.get(base)
+ if(!variants){variants=[];finishes.set(base,variants)}
+ if(!variants[tier]){
+  const m=base.clone()
+  m.customProgramCacheKey=()=> 'kart-finish-'+tier
+  m.onBeforeCompile=s=>{
+   s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+    if(vMapUv.y < .45 && diffuseColor.a > .5){
+     float lightness=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b));
+     vec3 paint=${['vec3(.12,.92,.91)','vec3(1.,.61,.08)','mix(vec3(.82,.18,1.),vec3(.15,1.,.95),vMapUv.x)'][tier]};
+     diffuseColor.rgb=mix(diffuseColor.rgb,paint*lightness,.68*smoothstep(.04,.34,lightness));
+    }`)
+  }
+  variants[tier]=m
+ }
+ return variants[tier]
+}
 export function faceKarts(cam:T.Camera){
  for(const g of kartGroups){
   const parent=g.parent
@@ -494,7 +533,7 @@ export function faceKarts(cam:T.Camera){
   tmpV.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(tmpM.copy(parent.matrixWorld).invert())
   const a=Math.atan2(tmpV.x,tmpV.z),k=Math.min(4,Math.round(Math.abs(a)/(Math.PI/4)))
   const mesh=g.children[0] as T.Mesh
-  mesh.material=kartMaterials(g.userData.driver)[k]
+  mesh.material=finish(kartMaterials(g.userData.driver)[k],parent.userData.powerPaint||parent.userData.paint)
   mesh.scale.x=(a<0?-1:1)*KART_S
   g.rotation.y=a
  }
@@ -731,6 +770,7 @@ export function prepareField(driver:number,count:number,ids?:number[]){
  if(!rivals.includes(base))rivals.push(base)
  else{
  const copy=base.clone()
+ copy.getObjectByName("awakening")?.removeFromParent()
  copy.traverse(o=>{if(o.name==='riderSprite'&&!riderGroups.includes(o as T.Group))riderGroups.push(o as T.Group);if(o.name==='kartSprite'&&!kartGroups.includes(o as T.Group))kartGroups.push(o as T.Group)})
  copy.material=base.material.clone()
  scene.add(copy);rivals.push(copy)

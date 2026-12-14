@@ -150,7 +150,7 @@ function snapshot(){
  const ordered=[...field].sort((a,b)=>(a.rank||99)-(b.rank||99)||Number(!!a.withdrawn)-Number(!!b.withdrawn)||b.car.progress-a.car.progress)
  const cars=field.map(p=>{
  const r=p.car
- return [p.no,+r.p.x.toFixed(3),+r.p.y.toFixed(3),+r.p.z.toFixed(3),+r.yaw.toFixed(4),r.i,r.lap.number,+r.speed.toFixed(2),r.drift,r.jump,r.lap.done,(!p.id&&!p.bot)||r.lesson.zone(r.i,r.lap.number),+r.steer.toFixed(2),ordered.indexOf(p)+1,r.bag.slip,r.bag.impactTime]
+ return [p.no,+r.p.x.toFixed(3),+r.p.y.toFixed(3),+r.p.z.toFixed(3),+r.yaw.toFixed(4),r.i,r.lap.number,+r.speed.toFixed(2),r.drift,r.jump,r.lap.done,(!p.id&&!p.bot)||r.lesson.zone(r.i,r.lap.number),+r.steer.toFixed(2),ordered.indexOf(p)+1,r.bag.slip,r.bag.impactTime,r.bag.flash]
  })
  for(const p of field){
  if(!p.id||p.sentFinish)continue

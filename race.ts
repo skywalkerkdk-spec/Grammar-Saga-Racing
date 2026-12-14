@@ -1,5 +1,5 @@
 import {Vector3} from 'three'
-import {N,pads,jumps,surface,at,nearest,wrap} from './track.ts'
+import {N,pads,jumps,surface,fork,at,nearest,wrap} from './track.ts'
 export class Lap{
  number=1
  total=1
@@ -28,6 +28,19 @@ export class Race{
  offline=false
  rewardDue=false
  lesson=new Lesson()
+ // Keep the same lane through contact, including when backing through the fork.
+ lane=0
+ constrainFork(){
+ const q=at(this.i)
+ if(!q.split){this.lane=0;return}
+ const offset=this.side*q.split
+ if(!this.lane)this.lane=offset>3.5?1:-1
+ const shift=this.lane>0?Math.max(0,5-offset):Math.min(0,2-offset)
+ if(!shift)return
+ this.p.addScaledVector(q.r,shift*q.split)
+ const lateral=this.velocity.dot(q.r)
+ if(lateral*shift*q.split<0)this.velocity.addScaledVector(q.r,-lateral)
+ }
  get side(){const q=at(this.i);return this.p.clone().sub(q.p).dot(q.r)}
  lap=new Lap()
  p=at(0).p.clone()
@@ -68,7 +81,7 @@ export class Race{
  get height(){return this.jump?(this.flight===62?3:2)*Math.sin(Math.PI*this.jump/this.flight):0}
  recover(){
  this.cancelSlide();this.turbo=this.boost=this.jump=this.lost=0;this.scraping=this.mini=false
- this.i=this.safe
+ this.lane=0;this.i=this.safe
  this.p.copy(at(this.i).p)
  this.yaw=at(this.i).yaw
  this.velocity.setScalar(0)
@@ -134,6 +147,7 @@ export class Race{
  this.i=nearest(this.p,prev)
  const advance=wrap(this.i-prev)
  if(advance<=12)for(let k=0;k<advance;k++)this.lap.cross(wrap(prev+k),wrap(prev+k+1))
+ this.constrainFork()
  const {p,t,r,w}=at(this.i),delta=this.p.clone().sub(p)
  const side=delta.dot(r),along=delta.dot(t)
  this.p.y=p.y+along*(at(this.i+1).p.y-at(this.i-1).p.y)/2
@@ -145,6 +159,9 @@ export class Race{
  }
  if(this.i===wrap(prev+1)&&!this.grass){
  const id=this.lap.number*N+this.i
+ if(this.lane===1&&this.i===fork.center&&!this.used.has(id)&&t.dot(dir)>.5){
+ this.used.add(id);this.boost=Math.max(180,this.boost);this.bag.say('지름길 · 3초 가속')
+ }
  if(!held&&pads.includes(this.i)&&Math.abs(side)<5&&!this.used.has(id)){
  this.used.add(id);this.charge=Math.min(100,this.charge+(pass==='pad'?25:15))
  if(!this.boost){this.mini=false;this.turbo=45}
@@ -181,7 +198,7 @@ export class Race{
  this.bag.gain(3);this.turbo=45;this.mini=true;this.cancelSlide()
  }else if(--this.pending===0)this.stable=0
  }
- if(!this.grass && t.dot(dir)>.75 && this.speed>5)this.safe=this.i
+ if(!at(this.i).split&&!this.grass && t.dot(dir)>.75 && this.speed>5)this.safe=this.i
  this.stuck=!brake&&this.speed<2?this.stuck+1:0
  if(this.stuck>=180)this.recover()
  }

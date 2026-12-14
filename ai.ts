@@ -1,5 +1,5 @@
 import {Race} from './race.ts'
-import {at} from './track.ts'
+import {at,fork} from './track.ts'
 import {fieldSize} from './lesson.ts'
 export function grid(count=fieldSize-1){
  return Array.from({length:count},(_,n)=>{
@@ -30,6 +30,10 @@ export function driveBot(r:Race,n:number,setting:number,items?:ItemRace){
  const bend=Math.abs(Math.sin(at(r.i+30).yaw-at(r.i).yaw))
  const spread=Math.min(5,target.w-1)
  let lane=(((n*7%11)-5)*.15+Math.sin(r.i/(32+n)+n)*(.26-.05*skill))*spread
+ if(Math.abs(r.i-fork.center)<66&&skill>=2&&n%3===0){
+ const approach=Math.min(1,Math.max(0,(66-Math.abs(r.i-fork.center))/36))
+ lane+=(6.4*fork.sign-lane)*approach
+ }
  if(quiz&&l.gate-r.i<65+skill*6)lane=(index+.5)*22/q!.choices.length-11
  if(items&&!quiz){
  if(r.bag.power>=100&&r.ticks%60===0)items.ultimate(r)

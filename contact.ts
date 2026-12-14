@@ -6,6 +6,7 @@ export const diameter=1.62
 function push(r:Race,x:number,z:number,amount:number){
  r.p.x+=x*amount
  r.p.z+=z*amount
+ r.constrainFork()
  const q=at(r.i),side=(r.p.x-q.p.x)*q.r.x+(r.p.z-q.p.z)*q.r.z
  if(Math.abs(side)>q.limit)r.p.addScaledVector(q.r,Math.sign(side)*q.limit-side)
 }
