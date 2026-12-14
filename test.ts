@@ -115,7 +115,7 @@ wall.yaw=Math.PI/2
 wall.speed=21
 wall.drift=45;wall.charge=65
 wall.step(1,false,true)
-assert.equal(wall.charge,45)
+assert.equal(wall.charge,55)
 assert.equal(wall.drift,0)
 assert.equal(wall.turbo,0)
 const play=new Race(3)

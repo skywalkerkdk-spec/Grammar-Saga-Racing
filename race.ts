@@ -34,6 +34,7 @@ export class Race{
  ticks=0
  stuck=0
  grass=false
+ curb=false
  wrong=false
  drift=0
  driftSign=0
@@ -119,6 +120,7 @@ export class Race{
  const side=delta.dot(r),along=delta.dot(t)
  this.p.y=p.y+along*(at(this.i+1).p.y-at(this.i-1).p.y)/2
  this.grass=Math.abs(side)>w
+ this.curb=Math.abs(side)<=w+.8
  if(this.drift&&advance<=12){
  const deltaYaw=at(this.i).yaw-at(prev).yaw
  this.arc=Math.max(0,this.arc+this.driftSign*Math.atan2(Math.sin(deltaYaw),Math.cos(deltaYaw)))
@@ -136,7 +138,7 @@ export class Race{
  const wall=Math.abs(side)>at(this.i).limit
  if(wall){
  if(!this.scraping&&this.charge>0){
- this.charge=Math.max(0,this.charge-20)
+ this.charge=Math.max(0,this.charge-10)
  this.lost=42
  }
  this.scraping=true

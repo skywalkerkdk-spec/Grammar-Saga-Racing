@@ -39,7 +39,7 @@ export function showReport(data:Report,end:()=>void){
  }`
  sheet=document.createElement('dialog')
  sheet.id='sheet'
- sheet.innerHTML='<header>GRAMMAR SAGA　/　CLASS RACING</header><h2></h2><div></div><p></p><section style="overflow:auto"><table></table></section><footer><button id="saveSheet">CSV 저장</button><button id="printSheet">인쇄 · PDF</button><button id="endRace">경기 종료</button><button id="dismiss">닫기</button></footer>'
+ sheet.innerHTML='<header>GRAMMAR SAGA RACING</header><h2></h2><div></div><p></p><section style="overflow:auto"><table></table></section><footer><button id="saveSheet">CSV 저장</button><button id="printSheet">인쇄 · PDF</button><button id="endRace">경기 종료</button><button id="dismiss">닫기</button></footer>'
  const button=document.createElement('button')
  button.id='openSheet';button.textContent='결과지'
  button.onclick=()=>sheet.showModal()

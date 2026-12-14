@@ -4,6 +4,8 @@ import {ItemRace} from './items'
 import {bindItems,drawItems} from './item-view'
 import {pickTrack} from './playlist'
 import {course} from './courses'
+// Only these courses have real grass beside the road; elsewhere the run-off is a shoulder.
+const lawn=course===0||course===6
 import {teamColors} from './student'
 import * as net from './online'
 import {record,paint} from './trails'
@@ -16,7 +18,7 @@ import * as sound from './sound'
 import portraits,{names} from './portraits'
 import {grid,pilot,driveBot} from './ai'
 import {Race} from './race'
-import {at,nearest,road} from './track'
+import {at,nearest,road,bridgeEnd} from './track'
 import {$,input} from './input'
 const cam=new T.PerspectiveCamera(62,1,.08,222)
 let renderer:T.WebGLRenderer|Lite
@@ -310,7 +312,7 @@ function draw(){
  const charge=Math.floor(car.charge)
  $('speed').innerHTML+='<span style="background:linear-gradient(90deg,#7441ed '+charge+'%,#233969 '+charge+'%)">'+(car.lesson.zone(i,car.lap.number)?'QUIZ · 86 km/h':car.boost?'BOOST '+(car.boost/60).toFixed(1):car.lost?'벽 충돌 · 게이지 감소':car.ready?'탈출 준비':car.drift?'DRIFT '+charge:car.pending?'차체 정렬':car.turbo?(car.mini?'미니 터보!':'가속 패드'):'BOOST '+charge+'%')+'</span>'
  $('fire').classList.toggle('ready',charge===100)
- $('msg').textContent=state==='count'?String(Math.ceil(count/60)):car.ticks<45?'GO!':car.wrong?'⚠ 역주행':car.grass?'잔디 감속':''
+ $('msg').textContent=state==='count'?String(Math.ceil(count/60)):car.ticks<45?'GO!':car.wrong?'⚠ 역주행':car.grass?(lawn&&!car.curb&&(i<bridgeEnd-238||i>=bridgeEnd+49)?'잔디 감속':'갓길 감속'):''
  ctx.clearRect(0,0,240,240);ctx.beginPath()
  for(const {p} of road)ctx.lineTo(mx(p.x),mz(p.z))
  ctx.closePath();ctx.strokeStyle='white';ctx.lineWidth=8;ctx.stroke()

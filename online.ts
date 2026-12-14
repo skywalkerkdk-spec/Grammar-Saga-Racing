@@ -43,7 +43,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  $('multi').hidden=true;$('go').hidden=true;$('net').hidden=false
  $('panel').classList.add('online')
 
- document.querySelector('h1')!.innerHTML='CLASS <em>RACING</em>'
+ document.querySelector('h1')!.innerHTML='GRAMMAR<br>SAGA <em>RACING</em>'
  $('info').textContent='온라인 대전 · 2~26명'
  const team=$('team') as HTMLSelectElement
  const verified=$('verified') as HTMLInputElement

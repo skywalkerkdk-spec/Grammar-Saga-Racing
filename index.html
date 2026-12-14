@@ -198,6 +198,19 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 #selection div{text-align:left;flex:1}#driverName{font-size:16px}#driverCoins{display:block;color:#ffdf74;font-size:14px;margin-top:4px}
 #shopOpen{background:#ffda52;color:#112045;padding:6px 12px;min-height:40px;border-radius:11px;font-size:14px}
 @media(max-width:370px),(max-height:630px){#driverIcon{height:44px;width:44px}#selection:not([hidden]){gap:6px;margin:4px 0}#driverName,#shopOpen{font-size:13px}}
+/* Mobile HUD: speedometer top-left under the buttons, items beside drift/boost on the right */
+@media(pointer:coarse),(max-width:900px){
+ #speed{top:140px;bottom:auto;left:14px;transform:none;font-size:22px;padding:6px 12px}
+ #speed span{font-size:10px}
+ .asking #speed{top:auto;bottom:calc(5% + min(25vw,120px) + 10px);left:3%}
+ #itemTray:not([hidden]){left:auto;right:calc(3% + 88px);bottom:calc(5% + 90px);flex-direction:column-reverse}
+}
+@media(max-height:520px){
+ #speed{top:14px;left:200px;font-size:18px;padding:4px 10px}
+ .asking #speed{top:auto;bottom:4%;left:calc(5% + min(25vw,120px))}
+ #itemTray:not([hidden]){right:calc(3% + 74px);bottom:calc(5% + 65px);left:auto;flex-direction:row}
+ #itemTray button{width:46px;height:46px}
+}
 </style>
 <dialog id="shop" aria-labelledby="shopTitle">
 <header><div id="shopTitle">캐릭터 상점</div><span id="shopCoins"></span><button id="shopExit" aria-label="상점 닫기">×</button></header>

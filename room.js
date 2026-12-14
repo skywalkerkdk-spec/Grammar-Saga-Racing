@@ -151,7 +151,7 @@ function snapshot(){
  for(const p of field){
  if(!p.id||p.sentFinish)continue
  const r=p.car,l=r.lesson,q=l.active
- const self={ticks:r.ticks,boost:r.boost,turbo:r.turbo,charge:r.charge,grass:r.grass,wrong:r.wrong,mini:r.mini,arc:r.arc,pending:r.pending,lost:r.lost,kick:r.kick,bump:r.bump,impact:p.peak||0,effect:l.effect}
+ const self={ticks:r.ticks,boost:r.boost,turbo:r.turbo,charge:r.charge,grass:r.grass,curb:r.curb,wrong:r.wrong,mini:r.mini,arc:r.arc,pending:r.pending,lost:r.lost,kick:r.kick,bump:r.bump,impact:p.peak||0,effect:l.effect}
  const visible=cars.map(a=>a[0]!==p.no&&(a[11]||l.zone(r.i,r.lap.number))?[a[0],0,0,0,0,0,a[6],0,0,0,a[10],true,0,a[13]]:a)
  const hazards=items.hazards.filter(h=>(h.x-r.p.x)**2+(h.z-r.p.z)**2<120**2)
  const msg={op:'state',receipt:p.rank?p.receipt:undefined,bag:r.bag,hazards,ended,remaining,cars:visible,self,ack:p.seq}
