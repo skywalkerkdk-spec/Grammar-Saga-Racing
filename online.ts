@@ -1,3 +1,4 @@
+import qrcode from 'qrcode-generator'
 import {aiLabels} from './ai'
 import type {Bag,Hazard} from './items'
 import {levels} from './levels'
@@ -35,6 +36,9 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  return
  }
  const code=$('code') as HTMLInputElement,mode=$('mode') as HTMLSelectElement
+ // Arrived from the teacher's QR: room code is ready, the student only types a name
+ const invited=new URLSearchParams(location.search).get('room')
+ if(invited&&/^\d{6}$/.test(invited)){code.value=invited;setTimeout(()=>($('student') as HTMLInputElement).focus(),300)}
 
  $('hostEntry').insertBefore($('options'),$('newRoom'))
  const student=$('student') as HTMLInputElement
@@ -78,6 +82,11 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  sessionStorage.setItem('gs-session',JSON.stringify(session))
  history.replaceState(null,'','?course='+course)
  $('room').textContent=m.code
+ // Big QR for the teacher's screen: opens this page with the room code filled in
+ if(me===1){
+  const qr=qrcode(0,'M');qr.addData(location.origin+location.pathname+'?room='+m.code);qr.make()
+  $('roomQR').innerHTML=qr.createSvgTag({cellSize:8,margin:0,scalable:true})
+ }else $('roomQR').innerHTML=''
  $('myNumber').textContent='내 번호 '+me+'번 · '+m.name+(myTeam?' · '+myTeam+'팀':'')
  $('match').textContent=(teams?'팀전 · ':'개인전 · ')+title+' · '+(m.english?'영어 그랑프리 · '+levels[m.level]:'스피드전')+(m.aiCount?' · AI '+m.aiCount+'대 ('+aiLabels[aiSkill]+')':'')
  $('waiting').hidden=false;status('');notify('')

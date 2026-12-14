@@ -17,6 +17,7 @@
   "type": "module",
   "dependencies": {
     "esbuild": "^0.25.10",
+    "qrcode-generator": "^1.5.2",
     "three": "^0.180.0",
     "ws": "^8.23.2"
   },

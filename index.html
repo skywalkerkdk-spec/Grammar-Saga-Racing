@@ -243,6 +243,10 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 #raceMenu::backdrop{background:#050e24b8}#raceMenu h3{margin:0 0 4px}#raceMenu p{font-size:13px;color:#bcd4f5;margin:0 0 12px}
 #raceMenu .menuBtns{display:grid;gap:8px}#raceMenu button{min-height:46px;border-radius:12px;font-size:16px}
 #menuResume{background:#4aedcf;color:#09243c}#menuEnd{background:#af3243}#menuLeave{background:#2b4470}
+#roomQR{margin:1vw auto .4vw;width:min(28vw,38vh);aspect-ratio:1;background:white;border-radius:12px;padding:10px;box-sizing:border-box}
+#roomQR svg{width:100%;height:100%;display:block}#roomQR:empty,#roomQR:empty+#roomQRHint{display:none}
+#roomQRHint{display:block;font-size:max(12px,1vw);color:#cfe0ff;letter-spacing:0}
+@media(max-width:900px){#roomQR{width:min(62vw,260px);margin:10px auto 4px}}
 </style>
 <dialog id="raceMenu" aria-label="경기 메뉴"><h3>경기 메뉴</h3><p id="menuNote"></p><div class="menuBtns"><button id="menuResume">▶ 계속 달리기</button><button id="menuSheet">📋 결과지 보기</button><button id="menuEnd">⏹ 경기 종료 (전원)</button><button id="menuLeave">🚪 나가기</button></div></dialog>
 <dialog id="login" aria-labelledby="loginTitle"><form method="dialog"><h3 id="loginTitle">그래머 사가 계정 로그인</h3><p>그래머 사가와 같은 이름·비밀번호를 쓰면 코인과 캐릭터가 계정에 저장됩니다.</p><input id="loginName" placeholder="이름" autocomplete="username" maxlength="24"><input id="loginPw" type="password" placeholder="비밀번호" autocomplete="current-password"><div id="loginMsg"></div><menu><button id="loginCancel" value="cancel" formnovalidate>닫기</button><button id="loginGo" type="button">로그인</button></menu></form></dialog>
@@ -278,7 +282,7 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 🛡️ 보호막　6초 동안 공격 한 번 방어<br>
 ⚡ 부스터　2.5초 가속
 </details></div>
-<div id="waiting" hidden><aside id="codeBoard">방 코드<b id="room"></b></aside><h2 id="myNumber"></h2><div id="match"></div><div id="musicTitle" style="font-size:14px;color:#72efe4;margin:5px 0"></div><div id="total"></div><div id="members"></div>
+<div id="waiting" hidden><aside id="codeBoard">방 코드<b id="room"></b><div id="roomQR"></div><small id="roomQRHint">휴대폰 카메라로 찍으면 방 코드가 자동으로 들어갑니다</small></aside><h2 id="myNumber"></h2><div id="match"></div><div id="musicTitle" style="font-size:14px;color:#72efe4;margin:5px 0"></div><div id="total"></div><div id="members"></div>
 <label id="checkNames" hidden><input type="checkbox" id="verified"> 학생 명단과 본인 이름을 확인했습니다</label><button id="ready">준비</button> <button id="launch" hidden>출발 ▶</button></div>
 <div id="notice" role="status"></div><button id="leave" hidden>나가기</button>
 </div>
