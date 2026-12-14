@@ -13,7 +13,7 @@ import {contacts} from './contact'
 import {getLevel,begin,quiz,results,mx,mz} from './school'
 import {Lite} from "./lite"
 import * as T from 'three'
-import {scene,models,celebrate,prepareField,rivals} from './world'
+import {scene,models,celebrate,prepareField,rivals,tagRival} from './world'
 import * as sound from './sound'
 import portraits,{names} from './portraits'
 import {grid,pilot,driveBot} from './ai'
@@ -242,6 +242,10 @@ function tick(auto=false){
 
  if(car.lap.done){state='done';results(car);menu('FINISH<br><em>'+time()+'</em>',rank()+'위 / '+(1+bots.length)+'　·　3 LAP 완주','다시 달리기 ↻')}
 }
+// Minimap colours: every rival gets its own hue (gold is kept for the player); in team races everyone wears the team colour.
+const rivalHue=(j:number)=>'hsl('+Math.round((j*137.508+200)%360)+', 88%, 58%)'
+function teamOf(j:number){return net.roster.find(x=>x.no===positions[j]?.[0])?.team||0}
+function dotColor(j:number){return net.myTeam?(teamOf(j+1)?teamColors[teamOf(j+1)]:'#8a94a8'):rivalHue(j)}
 function draw(){
  const {p,yaw,i,speed,steer}=car
  const racing=state==='run'||state==='count'
@@ -276,6 +280,7 @@ function draw(){
  kart.visible=racing&&!r.lap.done&&shown(r)&&distance<125*125
  if(!kart.visible)return
  place(kart,r)
+ tagRival(kart,dotColor(j),distance>8*8)
  const fade=state==='run'&&distance<1.4
  kart.material.transparent=fade
  kart.material.opacity=fade?.26:1
@@ -318,8 +323,8 @@ function draw(){
  for(const {p} of road)ctx.lineTo(mx(p.x),mz(p.z))
  ctx.closePath();ctx.strokeStyle='white';ctx.lineWidth=8;ctx.stroke()
  ctx.fillStyle='#ff5353';ctx.fillRect(mx(0)-12,mz(0)-4,24,8)
- for(const bot of bots){if(!shown(bot))continue;ctx.beginPath();ctx.arc(mx(bot.p.x),mz(bot.p.z),4,0,7);ctx.fillStyle=net.myTeam?teamColors[net.roster.find(x=>x.no===positions[bots.indexOf(bot)+1]?.[0])?.team||0]:'#ff624f';ctx.fill()}
- ctx.beginPath();ctx.arc(mx(p.x),mz(p.z),11,0,7);ctx.fillStyle='#ffdc32';ctx.fill()
+ for(const bot of bots){if(!shown(bot))continue;ctx.beginPath();ctx.arc(mx(bot.p.x),mz(bot.p.z),8,0,7);ctx.fillStyle=dotColor(bots.indexOf(bot));ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#0b1636';ctx.stroke()}
+ ctx.beginPath();ctx.arc(mx(p.x),mz(p.z),11,0,7);ctx.fillStyle=net.myTeam?teamColors[net.myTeam]:'#ffdc32';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='#ffffff';ctx.stroke()
  }
  cam.fov=62+speed*8/28;cam.updateProjectionMatrix()
  if(racing)drawItems(car,cam,items.hazards,!!(car.lesson.active||car.lesson.log.length),personal)

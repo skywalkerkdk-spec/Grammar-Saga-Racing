@@ -208,7 +208,7 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 @media(max-height:520px){
  #speed{top:14px;left:200px;font-size:18px;padding:4px 10px}
  .asking #speed{top:auto;bottom:4%;left:calc(5% + min(25vw,120px))}
- #itemTray:not([hidden]){right:calc(3% + 74px);bottom:calc(5% + 65px);left:auto;flex-direction:row}
+ #itemTray:not([hidden]){right:calc(3% + 86px);bottom:5%;left:auto;flex-direction:column-reverse;gap:5px}
  #itemTray button{width:46px;height:46px}
 }
 /* Touch devices: keyboard legend is PC-only; portrait items sit in the bottom row between wheel and brake */
@@ -217,6 +217,7 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
  #itemTray:not([hidden]){right:auto;left:calc(4% + min(25vw,120px) + 8px);bottom:5%;flex-direction:row;gap:4px}
  #itemTray button{width:46px;height:50px}
 }
+#wheel{white-space:nowrap;padding:0;font-size:clamp(15px,4.6vw,25px);letter-spacing:-1px}
 </style>
 <dialog id="shop" aria-labelledby="shopTitle">
 <header><div id="shopTitle">캐릭터 상점</div><span id="shopCoins"></span><button id="shopExit" aria-label="상점 닫기">×</button></header>

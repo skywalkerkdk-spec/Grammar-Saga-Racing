@@ -554,6 +554,20 @@ export function displayGeometry(driver:number){
  return opponent(driver).geometry
 }
 export const rivals:RivalMesh[]=[]
+// Floating gem above a rival in the same colour as its minimap dot.
+const tagGeometry=new T.OctahedronGeometry(.26)
+export function tagRival(kart:RivalMesh,color:string,show=true){
+ let tag=kart.getObjectByName('tag') as T.Mesh<T.OctahedronGeometry,T.MeshBasicMaterial>|undefined
+ if(!tag){
+  tag=new T.Mesh(tagGeometry,new T.MeshBasicMaterial({color}))
+  tag.name='tag';tag.position.y=3;tag.scale.y=1.5
+  kart.add(tag)
+ }
+ // Cloned rivals share the original's material until given their own.
+ if(tag.userData.owner!==kart.uuid){tag.material=new T.MeshBasicMaterial({color});tag.userData.owner=kart.uuid}
+ tag.material.color.set(color)
+ tag.visible=show
+}
 export function prepareField(driver:number,count:number,ids?:number[]){
  for(const m of rivals)m.visible=false
  rivals.length=0
