@@ -51,6 +51,7 @@ function start(){
  const field=racers()
  field.forEach((p,i)=>{
  const r=p.car=new Race(3)
+ r.equip(p.driver)
  r.team=p.team
  const cols=Math.min(5,field.length),row=Math.floor(i/cols)
  r.i=r.safe=2+row*3
@@ -81,7 +82,9 @@ port.on('message',({id,m})=>{
  if(started&&m.op==='end'&&p.no===1&&!ended)return finish()
  if(ended)return
  if(m.op==='item'&&started&&frame>0&&!p.rank){
- items.use(p.car,m.index);return
+ if(m.index===3)items.ultimate(p.car)
+ else items.use(p.car,m.index)
+ return
  }
  if(!started){
  if(m.op==='ready'){p.ready=!!m.value;lobby()}

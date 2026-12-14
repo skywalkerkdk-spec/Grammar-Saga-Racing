@@ -6,6 +6,8 @@ import {itemCue,targetAlert,kartImpact} from './sound'
 const icons=['','🌠','💦','🍌','🛡️','⚡','🛢️']
 const descriptions=['빈칸','앞선 상대 한 명 추적','30m 앞에 물웅덩이','카트 뒤에 껍질 설치','6초 동안 한 번 방어','2.5초 가속','뒤에 12초간 기름 설치 · 두 바퀴 회전']
 const slots=Array.from({length:3},()=>document.createElement('button'))
+const special=document.createElement('button')
+special.id='ultimate'
 const tray=$('itemTray'),notice=$('itemNotice'),effects=$('itemEffects') as HTMLCanvasElement
 const ctx=effects.getContext('2d')!
 export function bindItems(use:(index:number)=>void){
@@ -13,8 +15,11 @@ export function bindItems(use:(index:number)=>void){
  button.onclick=()=>use(i)
  tray.append(button)
  })
+ special.onclick=()=>use(3)
+ tray.append(special)
  addEventListener('keydown',e=>{
  if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||$('hud').hidden||document.querySelector('dialog[open]'))return
+ if(e.code==='KeyF'&&!(e.target instanceof HTMLInputElement))use(3)
  const digit=/^(?:Digit|Numpad)([123])$/.exec(e.code)
  if(digit)use(Number(digit[1])-1)
  })
@@ -24,7 +29,21 @@ const v=new Vector3()
 export function drawItems(car:Race,cam:PerspectiveCamera,hazards:Hazard[],english:boolean,personal:boolean){
  const b=car.bag
  if(previous!==car){previous=car;lastEvent=alertPhase=0;hit=false}
- tray.hidden=!english
+ tray.hidden=!english&&!b.power
+ const t=car.talent
+ special.hidden=!t
+ if(t){
+ const ready=b.power>=100
+ special.disabled=!ready||b.lock>0||car.lesson.zone(car.i,car.lap.number)
+ const label=t.name+' · '+t.description+' · '+b.power+'%'
+ if(special.title!==label){
+ special.title=label
+ special.setAttribute('aria-label','F 필살기 '+label)
+ special.textContent=ready?t.name:'F '+b.power+'%'
+ special.style.background=ready?'#ffe381':'linear-gradient(to top,#6c42c4 '+b.power+'%,#13244a 0)'
+ special.style.color=ready?'#132447':'white'
+ }
+ }
  slots.forEach((button,i)=>{
  const kind=b.slots[i]
  if(button.dataset.kind!==String(kind)){

@@ -32,6 +32,7 @@ export function driveBot(r:Race,n:number,setting:number,items?:ItemRace){
  let lane=(((n*7%11)-5)*.15+Math.sin(r.i/(32+n)+n)*(.26-.05*skill))*spread
  if(quiz&&l.gate-r.i<65+skill*6)lane=(index+.5)*22/q!.choices.length-11
  if(items&&!quiz){
+ if(r.bag.power>=100&&r.ticks%60===0)items.ultimate(r)
  const b=r.bag
  if(!b.lock&&(r.ticks+n*11)%[1,95,45,15][skill]===0){
  const shield=b.slots.indexOf(4)

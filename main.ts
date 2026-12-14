@@ -71,6 +71,7 @@ let items=new ItemRace([])
 bindItems(index=>{
  if(state!=='run'||paused||document.querySelector('dialog[open]'))return
  if(net.online)net.useItem(index)
+ else if(index===3)items.ultimate(car)
  else items.use(car,index)
 })
 function showDriver(){
@@ -151,6 +152,7 @@ function receive(s:net.Snapshot){
  choose(driver(net.me))
  car=new Race(3);bots=others.map(()=>new Race(3))
  participants=[car,...bots]
+ participants.forEach((r,i)=>r.equip(driver(i?others[i-1][0]:net.me)))
  prepareField(selected,bots.length,others.map(x=>driver(x[0])))
  $('panel').style.display='none';$('hud').hidden=false
  $('pause').textContent='Ⅱ'
@@ -242,7 +244,7 @@ $('go').onclick=async()=>{
  }finally{controls.forEach(b=>b.disabled=false)}
  }
  receipt=crypto.randomUUID?.()||String(Date.now());choose(selected)
- bots=grid(net.aiCount);prepareField(selected,bots.length);car=new Race(3);begin([car,...bots],practice);items=new ItemRace([car,...bots]);count=180;state='count';heading=car.yaw
+ bots=grid(net.aiCount);prepareField(selected,bots.length);car=new Race(3);car.equip(selected);bots.forEach((r,i)=>r.equip((selected+(i+1)*17)%44));begin([car,...bots],practice);items=new ItemRace([car,...bots]);count=180;state='count';heading=car.yaw
  }
  sound.themeMusic();document.querySelectorAll("body>.finishConfetti").forEach(e=>e.remove())
  paused=false;input.clear();last=acc=0

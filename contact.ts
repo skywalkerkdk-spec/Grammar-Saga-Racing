@@ -24,7 +24,7 @@ function impulse(r:Race,x:number,z:number,imp:number,hit:number){
  r.velocity.setLength(Math.abs(r.speed))
 }
 export function contacts(field:Race[]){
- const active=field.filter(r=>!r.lap.done&&!r.lesson.zone(r.i,r.lap.number))
+ const active=field.filter(r=>!r.bag.phase&&!r.lap.done&&!r.lesson.zone(r.i,r.lap.number))
  let hits=0
  for(let pass=0;pass<4;pass++){
  let overlap=false
@@ -41,7 +41,7 @@ export function contacts(field:Race[]){
  const hit=(a.velocity.x-b.velocity.x)*x+(a.velocity.z-b.velocity.z)*z
  if(hit<=0)continue
  const imp=hit*.64
- impulse(a,-x,-z,imp,hit);impulse(b,x,z,imp,hit)
+ impulse(a,-x,-z,imp/a.weight,hit/a.weight);impulse(b,x,z,imp/b.weight,hit/b.weight)
  if(hit>.85)hits++
  }
  if(!overlap)break

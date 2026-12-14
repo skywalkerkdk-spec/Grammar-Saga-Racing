@@ -1,3 +1,4 @@
+import {talents} from './talents'
 import {showKart} from './showroom'
 import {buy,price,wallet,temporary,account,dev} from './garage'
 import portraits,{names} from './portraits'
@@ -17,6 +18,8 @@ export function openShop(current:number,choose:(id:number)=>void){
  action.disabled=focus===current||(!owned&&cost>w.coins)
  action.textContent=owned?focus===current?'탑승 중':'탑승하기':cost>w.coins?(cost-w.coins)+' C 부족':confirming?cost+' C 구매 확정':'구매하기'
  $('shopCancel').hidden=!confirming
+ const t=talents[focus]
+ $('shopTalent').textContent=t.stats.map((v,i)=>['속도','가속','조향','드리프트','무게','마력'][i]+' '+v).join(' · ')+'\n'+t.passive+'  /  F '+t.name+' · '+t.description
  $('shopHelp').textContent='완주 +50 C  ·  정답당 +10 C  ·  '+(dev?'🛠️ 개발자 모드 · 저장 안 함':account?'☁ '+account.n+' 계정에 저장':temporary?'임시 저장 중':'이 브라우저에 저장 · 로비에서 계정 로그인')
  for(const b of list.querySelectorAll('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.id)===focus))
  }
