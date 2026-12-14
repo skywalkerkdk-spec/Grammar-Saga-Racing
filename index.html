@@ -144,8 +144,10 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 @media(max-width:950px){#controls{gap:4px 9px;font-size:12px;padding:5px 3px max(5px,env(safe-area-inset-bottom))}#controls kbd{padding:0 3px;border-bottom-width:2px}#controls span,#controls label{gap:3px}}
 @media(max-width:520px){#controls{font-size:11px;gap:4px 7px}#controls input{width:60px}}
 @media(max-height:450px){#itemTray:not([hidden]){bottom:4%;left:calc(5% + min(25vw,120px))}#controls{font-size:11px;gap:3px 6px}#controls input{width:50px}}
+@media(orientation:portrait){#panel.celebrating{bottom:44%;padding-top:2vh;justify-content:flex-start;overflow:auto;background:linear-gradient(#101d46dd,#101d4655)}}
 </style>
 <aside id="controls" aria-label="키보드 조작 및 배기음">
+<button id="themeSound" style="font:inherit;padding:4px 9px;background:#24446e;color:white">♫ 소리 켜기</button>
 <span>자동 가속</span><span><kbd>← → / A D</kbd>조향</span><span><kbd>↓ / S</kbd>감속 · 계속 누르면 후진</span>
 <span><kbd>Shift</kbd>드리프트</span><span><kbd>Space</kbd>부스터</span>
 <span><kbd>1 2 3</kbd>아이템</span><span><kbd>C</kbd>후방</span><span><kbd>R</kbd>복귀</span>

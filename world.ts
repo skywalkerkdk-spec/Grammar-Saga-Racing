@@ -225,8 +225,8 @@ function rider(id:number){
  orb(c,0,1.11,0,.49,1,.92,.84)
  orb(face,0,1.75,0,.56,id===41?.92:1)
  for(const s of [-1,1]){
- orb(c,s*.4,1.23,-.25,.17,1,1,1.6)
- orb(animal?c:gold,s*.34,1.15,-.51,.13)
+ orb(c,s*.4,1.23,-.25,.17,1,1,1.6).name='drivingArm'
+ orb(animal?c:gold,s*.34,1.15,-.51,.13).name='drivingArm'
  orb(ink,s*.202,1.76,-.49,.063,1.32)
  orb(0xffffff,s*.19,1.79,-.548,.02)
  }
@@ -335,8 +335,8 @@ for(const s of [-1,1]){
  box(hub,stone,s*.226,0,0,.02,.36,.055)
  }
  ball(kart,gold,.39*s,1.22,0,.23)
- box(kart,blue,.41*s,1.13,-.25,.23,.24,.58)
- ball(kart,stone,.31*s,1.14,-.56,.15)
+ box(kart,blue,.41*s,1.13,-.25,.23,.24,.58).name='drivingArm'
+ ball(kart,stone,.31*s,1.14,-.56,.15).name='drivingArm'
 }
 const handle=shape(kart,new T.TorusGeometry(.32,.05,6,16),ink,0,1.13,-.57)
 const bodyStart=kart.children.length
@@ -384,7 +384,9 @@ for(const s of [-1,1])ball(kart,ink,.175*s,1.61,-.48,.055)
 }
 const upper=kart.children.slice(bodyStart)
 const wardrobe=new Map<number,T.Group>()
+let costume=id
 function dress(driver:number){
+ costume=driver
  for(const o of upper)o.visible=driver<4
  for(const g of wardrobe.values())g.visible=false
  if(driver<4)return
@@ -397,7 +399,35 @@ const jets=new T.Group()
 kart.add(jets)
 for(const s of [-1,1])shape(jets,new T.ConeGeometry(.19,1.35,7),0x2beaff,.48*s,.49,1.83).rotation.x=Math.PI/2
 jets.visible=false
-return {kart,wheels,rims,handle,jets,dress}
+const smile=shape(kart,new T.CircleGeometry(.115,20,Math.PI,Math.PI),0x722339,0,1.61,-.56)
+smile.rotation.y=Math.PI
+smile.visible=false
+let cheering=false
+const arms=[-1,1].map(side=>{
+ const arm=new T.Group()
+ arm.position.set(side*.4,1.23,-.14)
+ box(arm,blue,0,.42,0,.225,.85,.24)
+ ball(arm,gold,0,.76,0,.17)
+ ball(arm,stone,0,.97,0,.225)
+ ball(arm,stone,-side*.16,.91,-.08,.105)
+ kart.add(arm);arm.visible=false
+ return arm
+})
+function cheer(active:boolean,t:number){
+ if(active!==cheering||active){
+ cheering=active
+ handle.position.y=active?.94:1.13
+ smile.visible=active&&costume!==1
+ smile.position.set(0,costume===0?1.49:costume===3?1.52:1.61,costume===3?-.69:costume===2?-.65:-.56)
+ kart.traverse(o=>{if(o.name==='drivingArm')o.visible=!active})
+ arms.forEach((arm,k)=>{
+ arm.visible=active
+ arm.rotation.z=(k? -1:1)*(.51+.24*Math.sin(t*7.75+k*.45))
+ arm.rotation.x=-.19+.14*Math.cos(t*7.75)
+ })
+ }
+}
+return {kart,wheels,rims,handle,jets,dress,cheer}
 }
 export const models=[0,1,2,3].map(makeKart)
 
@@ -440,4 +470,20 @@ export function prepareField(driver:number,count:number,ids?:number[]){
  scene.add(copy);rivals.push(copy)
  }
  }
+}
+
+const friends:ReturnType<typeof makeKart>[]=[]
+export function celebrate(active:boolean,driver:number,t:number){
+ if(active&&!friends.length)friends.push(makeKart(1),makeKart(3))
+ const leader=models[driver%4].kart
+ friends.forEach((m,i)=>{
+ m.kart.visible=active
+ if(!active)return
+ const side=i?1:-1
+ m.dress((driver+1+i)%driverColors.length)
+ m.cheer(true,t+.33*side)
+ m.kart.position.set(side*1.91,.12*Math.abs(Math.sin(t*7.75+i)),1.15).applyQuaternion(leader.quaternion).add(leader.position)
+ m.kart.rotation.copy(leader.rotation);m.kart.rotation.y+=side*.28
+ m.kart.scale.setScalar(.76)
+ })
 }
