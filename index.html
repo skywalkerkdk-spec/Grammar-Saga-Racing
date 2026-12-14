@@ -239,7 +239,12 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 #loginMsg{min-height:20px;font-size:13px;color:#ffd27a}
 #login menu{display:flex;gap:8px;justify-content:flex-end;padding:0;margin:8px 0 0}
 #login menu button{padding:8px 16px;border-radius:10px}#loginGo{background:#ffda52;color:#112045}
+#raceMenu{border:1px solid #5875a2;border-radius:18px;background:#0f2448;color:#f5f8ff;width:min(320px,90vw);padding:18px;text-align:center}
+#raceMenu::backdrop{background:#050e24b8}#raceMenu h3{margin:0 0 4px}#raceMenu p{font-size:13px;color:#bcd4f5;margin:0 0 12px}
+#raceMenu .menuBtns{display:grid;gap:8px}#raceMenu button{min-height:46px;border-radius:12px;font-size:16px}
+#menuResume{background:#4aedcf;color:#09243c}#menuEnd{background:#af3243}#menuLeave{background:#2b4470}
 </style>
+<dialog id="raceMenu" aria-label="경기 메뉴"><h3>경기 메뉴</h3><p id="menuNote"></p><div class="menuBtns"><button id="menuResume">▶ 계속 달리기</button><button id="menuSheet">📋 결과지 보기</button><button id="menuEnd">⏹ 경기 종료 (전원)</button><button id="menuLeave">🚪 나가기</button></div></dialog>
 <dialog id="login" aria-labelledby="loginTitle"><form method="dialog"><h3 id="loginTitle">그래머 사가 계정 로그인</h3><p>그래머 사가와 같은 이름·비밀번호를 쓰면 코인과 캐릭터가 계정에 저장됩니다.</p><input id="loginName" placeholder="이름" autocomplete="username" maxlength="24"><input id="loginPw" type="password" placeholder="비밀번호" autocomplete="current-password"><div id="loginMsg"></div><menu><button id="loginCancel" value="cancel" formnovalidate>닫기</button><button id="loginGo" type="button">로그인</button></menu></form></dialog>
 <dialog id="shop" aria-labelledby="shopTitle">
 <header><div id="shopTitle">캐릭터 상점</div><span id="shopCoins"></span><button id="shopExit" aria-label="상점 닫기">×</button></header>

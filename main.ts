@@ -153,7 +153,7 @@ function receive(s:net.Snapshot){
  participants=[car,...bots]
  prepareField(selected,bots.length,others.map(x=>driver(x[0])))
  $('panel').style.display='none';$('hud').hidden=false
- $('pause').textContent='나가기'
+ $('pause').textContent='Ⅱ'
  input.clear();heading=mine[4];acc=last=0
  }
  const initial=positions.length===0
@@ -249,8 +249,25 @@ $('go').onclick=async()=>{
  $('msg').textContent=state==='count'?String(Math.ceil(count/60)):''
  $('panel').style.display='none';$('hud').hidden=false
 }
+// Online race menu: everyone can leave; the room's first creator (no. 1, the teacher) can also open the sheet or end the race.
+function openRaceMenu(){
+ const d=$('raceMenu') as HTMLDialogElement,host=net.me===1
+ $('menuSheet').hidden=$('menuEnd').hidden=!host
+ $('menuNote').textContent=host?'선생님 메뉴 · 다른 참가자는 계속 달립니다.':'나가면 이번 경기는 미완주로 기록됩니다.'
+ d.showModal()
+}
+$('menuResume').onclick=()=>($('raceMenu') as HTMLDialogElement).close()
+$('menuLeave').onclick=()=>{($('raceMenu') as HTMLDialogElement).close();if(confirm('경기에서 나갈까요? 미완주로 기록됩니다.'))net.leave()}
+$('menuSheet').onclick=()=>{
+ ($('raceMenu') as HTMLDialogElement).close()
+ const open=document.getElementById('openSheet');if(open)open.click();else alert('결과지를 준비하는 중입니다. 잠시 뒤 다시 눌러 주세요.')
+}
+$('menuEnd').onclick=()=>{
+ ($('raceMenu') as HTMLDialogElement).close()
+ const end=document.getElementById('endRace');if(end?.hidden)alert('이미 종료된 경기입니다.');else if(end)end.click();else alert('결과지를 준비하는 중입니다. 잠시 뒤 다시 눌러 주세요.')
+}
 $('pause').onclick=()=>{
- if(net.online){if(participants.length&&confirm('경기에서 나갈까요?'))net.leave();return}
+ if(net.online){if(participants.length)openRaceMenu();return}
  if(paused){$('go').click();return}
  if(state==='run'||state==='count'){
  paused=true;input.clear();menu('PAUSED',time(),'계속 달리기 ▶')
