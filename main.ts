@@ -29,11 +29,27 @@ try{renderer=new T.WebGLRenderer({antialias:true})}catch{
 }
 document.body.prepend(renderer.domElement)
 if(pixelLook)renderer.domElement.style.imageRendering='pixelated'
-onresize=()=>{
- renderer.setPixelRatio(pixelLook&&!(renderer instanceof Lite)?Math.min(1,Math.max(.5,520/Math.min(innerWidth,innerHeight))):Math.min(devicePixelRatio,1.5,Math.sqrt(1250000/(innerWidth*innerHeight))))
- renderer.setSize(innerWidth,innerHeight)
- cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
+// Phones report stale sizes while rotating: CSS keeps the canvas filling the screen,
+// and the drawing size is measured again a few times after each turn.
+Object.assign(renderer.domElement.style,{position:'fixed',left:'0',top:'0',width:'100%',height:'100%'})
+let screenW=innerWidth,screenH=innerHeight
+function fitScreen(){
+ const w=document.documentElement.clientWidth||innerWidth,h=document.documentElement.clientHeight||innerHeight
+ if(!w||!h)return
+ screenW=w;screenH=h
+ renderer.setPixelRatio(pixelLook&&!(renderer instanceof Lite)?Math.min(1,Math.max(.5,520/Math.min(w,h))):Math.min(devicePixelRatio,1.5,Math.sqrt(1250000/(w*h))))
+ if(renderer instanceof Lite)renderer.setSize(w,h)
+ else renderer.setSize(w,h,false)
+ cam.aspect=w/h;cam.updateProjectionMatrix()
 }
+let refits:ReturnType<typeof setTimeout>[]=[]
+onresize=()=>{
+ fitScreen()
+ refits.forEach(clearTimeout)
+ refits=[150,450,1000].map(ms=>setTimeout(fitScreen,ms))
+}
+addEventListener('orientationchange',()=>dispatchEvent(new Event('resize')))
+visualViewport?.addEventListener('resize',()=>dispatchEvent(new Event('resize')))
 dispatchEvent(new Event('resize'))
 const keysBar=$('controls')
 const reserveSpace=()=>document.documentElement.style.setProperty('--controls-height',keysBar.offsetHeight+'px')
@@ -311,13 +327,13 @@ function draw(){
  kart.material.opacity=fade?.26:1
  kart.material.depthWrite=!fade
  })
- cam.setViewOffset(innerWidth,innerHeight,0,0,innerWidth,innerHeight)
+ cam.setViewOffset(screenW,screenH,0,0,screenW,screenH)
  if((state==='lobby'||state==='done')){
  const portrait=cam.aspect<1,d=victory?Math.max(5.7,5.8/cam.aspect):portrait?6:5
  const angle=victory?at(i).yaw+Math.PI+.12*Math.sin(seconds*1.5):orbit+2.35
  cam.position.copy(p).add(new T.Vector3(Math.sin(angle)*d,2.05,Math.cos(angle)*d))
  cam.lookAt(p.clone().add(new T.Vector3(0,1,0)))
- cam.setViewOffset(innerWidth,innerHeight,portrait?0:-innerWidth*.217,portrait?-innerHeight*(victory?.18:.21):0,innerWidth,innerHeight)
+ cam.setViewOffset(screenW,screenH,portrait?0:-screenW*.217,portrait?-screenH*(victory?.18:.21):0,screenW,screenH)
  }else{
  const dir=new T.Vector3(Math.sin(heading),0,-Math.cos(heading)).multiplyScalar(input.mirror?-1:1)
  const wide=state==='count'?T.MathUtils.smoothstep(count,0,70):0
