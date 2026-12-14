@@ -1,3 +1,4 @@
+import {openShop} from './shop'
 import {wallet,price,buy,reward,temporary} from './garage'
 import {ItemRace} from './items'
 import {bindItems,drawItems} from './item-view'
@@ -69,6 +70,10 @@ function showPage(){
  div.replaceChildren()
  const balance=document.createElement('span')
  balance.textContent='🪙 '+w.coins+' C　·　'+names[selected]+' 탑승　·　'+(page+1)+'/11'
+ const shop=document.createElement('button')
+ shop.id='shopOpen';shop.textContent='캐릭터 상점'
+ shop.onclick=()=>openShop(selected,preview,choose)
+ balance.append(shop)
  div.append(balance)
  const detail=document.createElement('div')
  detail.textContent='완주 +50 C · 정답당 +10 C　|　'+(temporary?'임시 저장 중':'이 브라우저에 저장')
