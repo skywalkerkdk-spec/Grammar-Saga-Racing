@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {displayGeometry,riderSprites,riderLoaded,spriteRiders,faceRiders} from './world'
+import {displayGeometry,driverArt,riderLoaded,spriteRiders,faceRiders,faceKarts} from './world'
 import {projectMesh} from './lite'
 import {$} from './input'
 
@@ -23,7 +23,7 @@ function createViewer(){
  model.rotation.y=angle
  const front=Math.cos(angle)>=0
  button.textContent=front?'↻ 뒷모습':'↻ 앞모습'
- if(renderer){model.updateMatrixWorld(true);faceRiders(camera);renderer.render(scene,camera);return}
+ if(renderer){model.updateMatrixWorld(true);faceRiders(camera);faceKarts(camera);renderer.render(scene,camera);return}
  const ctx=canvas.getContext('2d')!,size=canvas.width
  ctx.clearRect(0,0,size,size)
  model.updateMatrixWorld()
@@ -47,7 +47,7 @@ function createViewer(){
  if(driver!==id){
   angle=.3;driver=id;model.geometry=displayGeometry(id)
   model.clear()
-  if(renderer&&spriteRiders)model.add(riderSprites(id))
+  if(renderer&&spriteRiders)model.add(driverArt(id))
  }
  canvas.setAttribute('aria-label',name+' 카트 탑승 모습 · 좌우로 끌어 회전')
  draw()

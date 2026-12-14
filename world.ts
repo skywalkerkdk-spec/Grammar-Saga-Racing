@@ -443,6 +443,52 @@ export function faceRiders(cam:T.Camera){
   g.rotation.y=behind?a:a+Math.PI
  }
 }
+// ---- 2D karts (pilot): whole kart + rider drawn in 5 angles, other side mirrored ----
+export const kart2d=new Set([0,1,3])
+const kartGroups:T.Group[]=[]
+const KART_S=2.8
+const kartFrames=new Map<number,T.MeshBasicMaterial[]>()
+function kartMaterials(driver:number){
+ let mats=kartFrames.get(driver)
+ if(!mats){
+  mats=[0,1,2,3,4].map(k=>{
+   const m=new T.MeshBasicMaterial({alphaTest:.5,side:T.DoubleSide,visible:false})
+   riderLoader.load('./karts/'+String(driver).padStart(2,'0')+'_'+k+'.webp',tex=>{
+    tex.colorSpace=T.SRGBColorSpace;if(pixelLook)tex.magFilter=T.NearestFilter
+    m.map=tex;m.visible=true;m.needsUpdate=true;riderLoaded.forEach(f=>f())
+   })
+   return m
+  })
+  kartFrames.set(driver,mats)
+ }
+ return mats
+}
+export function kartSprite(driver:number){
+ const g=new T.Group();g.name='kartSprite';g.userData.sprite=true;g.userData.driver=driver
+ const mesh=new T.Mesh(unitPlane,kartMaterials(driver)[0])
+ mesh.userData.sprite=true
+ mesh.scale.set(KART_S,KART_S,1);mesh.position.y=-.08*KART_S
+ g.add(mesh);kartGroups.push(g)
+ return g
+}
+// Pick the frame by the angle between the kart's heading and the camera; mirror for the other side.
+export function faceKarts(cam:T.Camera){
+ for(const g of kartGroups){
+  const parent=g.parent
+  if(!parent)continue
+  let shown=true
+  for(let o:T.Object3D|null=parent;o;o=o.parent)if(!o.visible){shown=false;break}
+  if(!shown)continue
+  parent.updateWorldMatrix(true,false)
+  tmpV.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(tmpM.copy(parent.matrixWorld).invert())
+  const a=Math.atan2(tmpV.x,tmpV.z),k=Math.min(4,Math.round(Math.abs(a)/(Math.PI/4)))
+  const mesh=g.children[0] as T.Mesh
+  mesh.material=kartMaterials(g.userData.driver)[k]
+  mesh.scale.x=(a<0?-1:1)*KART_S
+  g.rotation.y=a
+ }
+}
+export function driverArt(driver:number){return kart2d.has(driver)?kartSprite(driver):riderSprites(driver)}
 export function riderSprites(driver:number){
  const g=new T.Group();g.name='riderSprite';g.userData.sprite=true
  riderGroups.push(g)
@@ -566,8 +612,15 @@ function dress(driver:number){
   gear.get(driver)!.visible=false
   kart.traverse(o=>{if(o.name==='drivingArm')o.visible=false})
   handle.visible=false // the art already holds the wheel; a 3D ring would cover the face
-  const old=kart.getObjectByName('riderSprite');if(old){old.removeFromParent();riderGroups.splice(riderGroups.indexOf(old as T.Group),1)}
-  kart.add(riderSprites(driver))
+  // 2D karts replace the whole 3D body; only the ground shadow stays
+  const flat=kart2d.has(driver)
+  kart.children.slice(0,bodyStart).forEach(o=>{if(o.name!=='drivingArm')o.visible=!flat||o===shadow})
+  shadow.scale.set(flat?.6:.82,flat?.62:1,1)
+  for(const name of ['riderSprite','kartSprite']){
+   const old=kart.getObjectByName(name) as T.Group|undefined
+   if(old){old.removeFromParent();for(const list of [riderGroups,kartGroups]){const at=list.indexOf(old);if(at>=0)list.splice(at,1)}}
+  }
+  kart.add(driverArt(driver))
   return
  }
  if(driver<4)return
@@ -636,7 +689,7 @@ function opponent(driver:number){
  const mesh=new T.Mesh(mergeGeometries(pieces),new T.MeshLambertMaterial({vertexColors:true}))
  mesh.userData.driver=driver
  mesh.visible=false;mesh.scale.setScalar(2/3)
- if(spriteRiders)mesh.add(riderSprites(driver))
+ if(spriteRiders)mesh.add(driverArt(driver))
  if(pixelLook&&spriteRiders)outline(mesh)
  scene.add(mesh);garage.set(driver,mesh)
  return mesh
@@ -667,7 +720,7 @@ export function prepareField(driver:number,count:number,ids?:number[]){
  if(!rivals.includes(base))rivals.push(base)
  else{
  const copy=base.clone()
- copy.traverse(o=>{if(o.name==='riderSprite'&&!riderGroups.includes(o as T.Group))riderGroups.push(o as T.Group)})
+ copy.traverse(o=>{if(o.name==='riderSprite'&&!riderGroups.includes(o as T.Group))riderGroups.push(o as T.Group);if(o.name==='kartSprite'&&!kartGroups.includes(o as T.Group))kartGroups.push(o as T.Group)})
  copy.material=base.material.clone()
  scene.add(copy);rivals.push(copy)
  }
