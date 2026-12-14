@@ -1,3 +1,4 @@
+import {studentName} from './student'
 import {showReport} from './sheet'
 import {$,input} from './input'
 import {course,title} from './courses'
@@ -7,7 +8,7 @@ export const online=location.pathname.endsWith('/online.html')
 let ws:WebSocket,seq=0,closed=false,ready=false,retries=0
 let session:{code:string,token:string}|null=null
 export let me=0
-export let roster:{no:number,driver:number,ready:boolean,connected:boolean}[]=[]
+export let roster:{name?:string,no:number,driver:number,ready:boolean,connected:boolean}[]=[]
 export type Snapshot={
  ended:boolean,remaining:number,cars:number[][],self:Record<string,number>,log?:any[],question?:any
 }
@@ -28,7 +29,9 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  const code=$('code') as HTMLInputElement,mode=$('mode') as HTMLSelectElement
  mode.onchange=()=>{}
  $('hostEntry').insertBefore($('options'),$('newRoom'))
- code.onkeydown=e=>{if(e.key==='Enter')$('join').click()}
+ const student=$('student') as HTMLInputElement
+ student.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)code.focus()}
+ code.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('join').click()}
  $('multi').hidden=true;$('go').hidden=true;$('net').hidden=false
  $('panel').classList.add('online')
  $('panel').querySelector('p')!.textContent='캐릭터를 고르세요. 두 명 이상 모두 준비하면 출발합니다.'
@@ -57,7 +60,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  sessionStorage.setItem('gs-session',JSON.stringify(session))
  history.replaceState(null,'','?course='+course)
  $('room').textContent=m.code
- $('myNumber').textContent='내 번호 '+me+'번'
+ $('myNumber').textContent='내 번호 '+me+'번 · '+m.name
  $('match').textContent=title+' · '+(m.english?'영어 그랑프리':'스피드전')
  $('waiting').hidden=false;status('');notify('')
  for(const id of ['options','selection','roster','info'])$(id).style.display='none'
@@ -70,7 +73,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  ;($('launch') as HTMLButtonElement).disabled=roster.length<2||!roster.every(x=>x.ready&&x.connected)
  $('members').replaceChildren(...roster.map(x=>{
  const b=document.createElement('span')
- b.textContent=(x.no===m.host?'★ ':'')+x.no+'번 '+names[x.driver]+(!x.connected?' · 재접속':x.ready?' ✓':'')
+ b.textContent=(x.no===m.host?'★ ':'')+x.no+'번 '+(x.name||names[x.driver])+(!x.connected?' · 재접속':x.ready?' ✓':'')
  b.className=x.ready&&x.connected?'yes':''
  return b
  }))
@@ -89,10 +92,12 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  }
  $('newRoom').onclick=()=>connect({create:true,course,english:mode.value==='english'})
  $('join').onclick=()=>{
+ const name=studentName(student.value)
+ if(!name){notify('이름 또는 별명을 1~12자로 입력하세요. 첫 글자는 문자나 숫자로 시작하세요.');student.focus();return}
  const value=code.value.trim()
  if(!/^\d{6}$/.test(value)){notify('6자리 방 코드를 입력하세요.');return}
- if(Number(value[0])!==course){location.search='?course='+value[0]+'&join='+value;return}
- connect({code:value})
+ if(Number(value[0])!==course){sessionStorage.setItem('gs-transfer',JSON.stringify({name,code:value}));location.search='?course='+value[0]+'&join='+value;return}
+ connect({code:value,name})
  }
  $('leave').onclick=leave
  $('ready').onclick=()=>{sound.enable();send({op:'ready',value:!ready})}
@@ -100,7 +105,14 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  $('solo').onclick=()=>{location.href='./?course='+course}
  const join=new URLSearchParams(location.search).get('join')
  try{session=JSON.parse(sessionStorage.getItem('gs-session')||'null')}catch{}
- if(join){session=null;code.value=join;$('join').click()}
+ const transfer=sessionStorage.getItem('gs-transfer')
+ sessionStorage.removeItem('gs-transfer')
+ if(join){
+ session=null;code.value=join
+ const pending=transfer&&JSON.parse(transfer)
+ if(pending?.code===join){student.value=pending.name;$('join').click()}
+ else student.focus()
+ }
  else if(session){
  if(Number(session.code[0])!==course)location.search='?course='+session.code[0]
  else connect(session)

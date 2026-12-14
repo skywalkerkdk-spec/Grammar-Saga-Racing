@@ -1,7 +1,7 @@
 import {names} from './portraits'
 import {title} from './courses'
 
-type Row={no:number,driver:number,rank:number,status:string,ticks:number,scores:number[][]}
+type Row={name?:string,no:number,driver:number,rank:number,status:string,ticks:number,scores:number[][]}
 type Report={code:string,ended:boolean,english:boolean,rows:Row[]}
 let sheet:HTMLDialogElement,final=false
 const rate=(n:number,d:number)=>d?Math.round(100*n/d)+'%':'—'
@@ -22,6 +22,7 @@ export function showReport(data:Report,end:()=>void){
  #sheet th{background:#142950;color:white}
  #sheet tbody tr:nth-child(even){background:#f5f8fc}
  #sheet td:first-child{font-weight:bold;color:#1259c5}
+ #sheet td:nth-child(3){white-space:normal;overflow-wrap:anywhere;max-width:9em}
  #sheet footer{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
  #sheet button{font-size:14px;padding:0 12px;min-height:38px;border-radius:9px}
  #endRace{background:#af3243}
@@ -47,11 +48,11 @@ export function showReport(data:Report,end:()=>void){
  }
  const {code,rows,ended,english}=data
  let correct=0,total=0
- const cols=['순위','번호','캐릭터','상태','완주 기록',...english?['문법','어휘','OX','정답/응답','정답률']:[]]
+ const cols=['순위','번호','이름','캐릭터','상태','완주 기록',...english?['문법','어휘','OX','정답/응답','정답률']:[]]
  const body=rows.map(r=>{
  const [n,d]=r.scores.reduce(([a,b],[x,y])=>[a+x,b+y],[0,0])
  correct+=n;total+=d
- return [r.rank||'—',r.no+'번',names[r.driver],r.status,r.rank?clock(r.ticks):'—',...english?[...r.scores.map(([x,y])=>y?x+' / '+y:'—'),n+' / '+d,rate(n,d)]:[]]
+ return [r.rank||'—',r.no+'번',r.name||'—',names[r.driver],r.status,r.rank?clock(r.ticks):'—',...english?[...r.scores.map(([x,y])=>y?x+' / '+y:'—'),n+' / '+d,rate(n,d)]:[]]
  })
  const heading=title+' · 방 '+code+' · '+(ended?'최종':'진행 중')
  sheet.querySelector('h2')!.textContent=(english?'영어 그랑프리':'스피드전')+' 결과지'

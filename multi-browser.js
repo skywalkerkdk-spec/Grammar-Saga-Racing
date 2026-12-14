@@ -29,11 +29,16 @@ async function checkLayout(stage){
  }
 }
 await checkLayout('entry')
+await a.selectOption('#course','2')
+await a.waitForURL('**/*course=2*')
 await a.click('#newRoom')
 await a.waitForSelector('#room')
 await checkLayout('waiting')
 const code=(await a.innerText('#room')).match(/\d{6}/)[0]
 await c.fill('#code',code);await c.click('#join')
+assert.match(await c.innerText('#notice'),/이름/)
+await c.fill('#student','별빛이');await c.click('#join')
+await a.waitForSelector('#members span:has-text("별빛이")')
 await c.waitForSelector('#ready')
 await c.click('#ready');await a.click('#ready')
 await a.waitForSelector('#launch:enabled')
@@ -53,6 +58,7 @@ console.log('reconnected',await c.innerText('#stats'))
  await a.click('#endRace')
  await a.waitForSelector('#endRace',{state:'hidden'})
  await c.waitForSelector('#go')
- const download=a.waitForEvent('download');await a.click('#saveSheet');console.log((await download).suggestedFilename())
+ const download=a.waitForEvent('download');await a.click('#saveSheet');assert.match(await (await import('node:fs/promises')).readFile(await (await download).path(),'utf8'),/별빛이/)
+ assert.match(await a.innerText('#sheet'),/별빛이/)
 assert.deepEqual(errors,[])
 }finally{await b.close()}

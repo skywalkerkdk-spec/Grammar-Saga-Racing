@@ -10,6 +10,7 @@ export const input={
  clear(){keys.clear();drag=0;$('wheel').style.transform=''}
 }
 onkeydown=e=>{
+ if(e.target instanceof HTMLInputElement)return
  if(e.code==='Space'&&!$('hud').hidden)e.preventDefault()
  keys.add(e.code)
  if(!e.repeat){

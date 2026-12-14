@@ -27,7 +27,7 @@ async function join(options){
 try{
  const host=await join({create:true,course:3,english:true})
  const code=host.code
- for(let i=1;i<26;i++)await join({code,driver:i})
+ for(let i=1;i<26;i++)await join({code,driver:i,name:'학생'+i})
  await until(()=>host.room.roster.length===26)
  const racers=clients.slice()
  assert.match((await join({code})).error,/26/)
@@ -60,6 +60,9 @@ try{
  await until(()=>host.report)
  await sleep(200)
  assert.equal(host.report.rows.length,26)
+ assert.equal(host.report.rows.find(r=>r.no===back.no).name,'학생12')
+ assert.equal(host.room.roster[1].name,'학생1')
+ assert(!racers[2].room.roster[1].name)
  assert(!host.state.ended)
  host.send({op:'end'})
  await until(()=>host.report.ended&&back.state.ended)

@@ -1,3 +1,4 @@
+import {studentName} from './student.ts'
 import {parentPort as port,workerData} from 'node:worker_threads'
 import {randomUUID,randomInt} from 'node:crypto'
 const {code,english}=workerData
@@ -12,8 +13,8 @@ let host,started=0,frame=0,serial=0,expires=Date.now()+1200000,place=0
 const list=()=>Array.from(players.values())
 function send(id,msg){if(id)port.postMessage({id,body:JSON.stringify(msg)})}
 function lobby(){
- const roster=list().map(p=>({no:p.no,driver:p.driver,ready:p.ready,connected:!!p.id}))
- for(const p of players.values())send(p.id,{op:'lobby',code,english,host,roster})
+ const field=list(),roster=field.map(p=>({no:p.no,driver:p.driver,ready:p.ready,connected:!!p.id}))
+ for(const p of players.values())send(p.id,{op:'lobby',code,english,host,roster:roster.map((row,i)=>p.no===1||p.no===row.no?{...row,name:field[i].name}:row)})
 }
 function join(id,m){
  let p=players.get(m.token)
@@ -24,12 +25,14 @@ function join(id,m){
  if(started)return send(id,{error:'이미 시작된 경기입니다.'})
  if(players.size>=26)return send(id,{error:'정원 26명이 모두 찼습니다.'})
  const driver=Number.isInteger(m.driver)&&m.driver>=0&&m.driver<44?m.driver:0
- p={no:++serial,token:randomUUID(),driver,ready:false,seq:0,rank:0}
+ const name=m.create?'선생님':studentName(m.name)
+ if(!name)return send(id,{error:'이름 또는 별명을 입력해 주세요.'})
+ p={name,no:++serial,token:randomUUID(),driver,ready:false,seq:0,rank:0}
  players.set(p.token,p)
  if(!host)host=p.no
  }
  if(!list().some(x=>x.id))host=p.no;nextReport=0;p.sentFinish=false;p.id=id;p.last=0;p.input={};p.answered=-1
- send(id,{op:'joined',code,token:p.token,no:p.no,seq:p.seq,english})
+ send(id,{op:'joined',code,token:p.token,name:p.name,no:p.no,seq:p.seq,english})
  lobby()
 }
 function start(){
@@ -105,7 +108,7 @@ function report(field){
  const answers=log.filter(x=>x.q.type===type)
  return [answers.filter(x=>x.ok).length,answers.length]
  })
- return {no:p.no,driver:p.driver,rank:p.rank,ticks:p.car.ticks,scores,
+ return {name:p.name,no:p.no,driver:p.driver,rank:p.rank,ticks:p.car.ticks,scores,
  status:p.rank?'완주':p.withdrawn?'퇴장':ended?'미완주':p.id?'주행 중':'연결 끊김'}
  })
  send(teacher.id,{op:'report',code,ended,english,rows})
