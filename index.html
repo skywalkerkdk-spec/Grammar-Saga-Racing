@@ -211,6 +211,12 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
  #itemTray:not([hidden]){right:calc(3% + 74px);bottom:calc(5% + 65px);left:auto;flex-direction:row}
  #itemTray button{width:46px;height:46px}
 }
+/* Touch devices: keyboard legend is PC-only; portrait items sit in the bottom row between wheel and brake */
+@media(pointer:coarse){#controls{display:none}}
+@media(pointer:coarse) and (orientation:portrait),(max-width:600px) and (orientation:portrait){
+ #itemTray:not([hidden]){right:auto;left:calc(4% + min(25vw,120px) + 8px);bottom:5%;flex-direction:row;gap:4px}
+ #itemTray button{width:46px;height:50px}
+}
 </style>
 <dialog id="shop" aria-labelledby="shopTitle">
 <header><div id="shopTitle">캐릭터 상점</div><span id="shopCoins"></span><button id="shopExit" aria-label="상점 닫기">×</button></header>
