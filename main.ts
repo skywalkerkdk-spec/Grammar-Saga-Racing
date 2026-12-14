@@ -1,3 +1,4 @@
+import {wallet,price,buy,reward,temporary} from './garage'
 import {ItemRace} from './items'
 import {bindItems,drawItems} from './item-view'
 import {pickTrack} from './playlist'
@@ -52,26 +53,52 @@ bindItems(index=>{
  if(net.online)net.useItem(index)
  else items.use(car,index)
 })
-let page=0
+let page=0,preview=0
 function showPage(){
+ const w=wallet()
  $('choices').replaceChildren()
  names.slice(page*4,page*4+4).forEach((name,j)=>{
  const i=page*4+j,b=document.createElement('button')
- b.innerHTML='<img alt="" src="'+portraits[i]+'">'+name
- b.setAttribute('aria-pressed',String(i===selected))
+ const owned=w.owned.includes(i)
+ b.innerHTML='<img alt="" src="'+portraits[i]+'">'+name+'<strong>'+(owned?i===selected?'탑승 중':'보유':'🔒 '+price(i)+' C')+'</strong>'
+ b.setAttribute('aria-pressed',String(i===preview))
  b.onclick=()=>choose(i)
  $('choices').append(b)
  })
- $('selection').textContent=names[selected]+' 선택　·　'+(page+1)+' / '+Math.ceil(names.length/4)+' 쪽　·　총 '+names.length+'종'
+ const div=$('selection')
+ div.replaceChildren()
+ const balance=document.createElement('span')
+ balance.textContent='🪙 '+w.coins+' C　·　'+names[selected]+' 탑승　·　'+(page+1)+'/11'
+ div.append(balance)
+ const detail=document.createElement('div')
+ detail.textContent='완주 +50 C · 정답당 +10 C　|　'+(temporary?'임시 저장 중':'이 브라우저에 저장')
+ if(!w.owned.includes(preview)){
+ const id=preview,cost=price(id)
+ detail.textContent=names[id]+' 미리보기　'
+ const btn=document.createElement('button')
+ btn.disabled=w.coins<cost
+ btn.textContent=btn.disabled?(cost-w.coins)+' C 부족':cost+' C로 구매'
+ btn.onclick=()=>{
+ if(confirm(names[id]+' 캐릭터를 '+cost+' C로 구매하고 탑승하시겠습니까?')){
+ if(buy(id))sound.itemCue(false)
+ choose(id)
+ }
+ }
+ detail.append(btn)
+ }
+ div.append(detail)
 }
 function choose(id:number){
- selected=id;page=Math.floor(id/4)
+ preview=id;page=Math.floor(id/4)
+ if(wallet().owned.includes(id)){
+ selected=id
+ try{localStorage.setItem('gsr-driver',String(id))}catch{}
+ }
  models.forEach((m,j)=>m.dress(page*4+j))
  showPage()
- try{localStorage.setItem('gsr-driver',String(id))}catch{}
 }
 for(const [id,dir] of [['prev',-1],['next',1]] as const){
- $(id).onclick=()=>choose((selected+dir*4+names.length)%names.length)
+ $(id).onclick=()=>choose((preview+dir*4+names.length)%names.length)
 }
 let activated=false
 function syncMusic(){
@@ -102,7 +129,9 @@ function confetti(){
  }
 }
 try{selected=Number(localStorage.getItem('gsr-driver'))}catch{}
-choose(names[selected]?selected:0)
+if(!names[selected]||!wallet().owned.includes(selected))selected=0
+choose(selected)
+let receipt=''
 let onlineRank=1
 let participants:Race[]=[]
 let positions:number[][]=[]
@@ -125,7 +154,7 @@ function receive(s:net.Snapshot){
  }
  const initial=positions.length===0
  positions=[mine,...others]
- onlineRank=mine[13]
+ onlineRank=mine[13];receipt=s.receipt||receipt
  positions.forEach((a,index)=>{
  const r=participants[index]
  if(initial||Math.hypot(a[1]-r.p.x,a[3]-r.p.z)>5){r.p.set(a[1],a[2],a[3]);r.yaw=a[4]}
@@ -163,6 +192,11 @@ function time(){
 }
 function menu(title:string,caption:string,action:string){
  sound.stop();sound.pauseMusic()
+ if(state==='done'&&car.lap.done){
+ const earned=reward(receipt,car.lesson.log.filter(x=>x.ok).length)
+ caption+='　🪙 +'+earned+' C · 잔액 '+wallet().coins+' C'
+ showPage()
+ }
  $('panel').classList.toggle('celebrating',state==='done'&&car.lap.done)
  if(state==='done'&&car.lap.done&&!document.hidden){sound.finish();confetti()}
  $('roster').style.display=paused?'none':'flex'
@@ -197,6 +231,7 @@ $('go').onclick=async()=>{
  return
  }finally{controls.forEach(b=>b.disabled=false)}
  }
+ receipt=crypto.randomUUID?.()||String(Date.now());choose(selected)
  bots=grid(net.aiCount);prepareField(selected,bots.length);car=new Race(3);begin([car,...bots],practice);items=new ItemRace([car,...bots]);count=180;state='count';heading=car.yaw
  }
  sound.themeMusic();document.querySelectorAll("body>.finishConfetti").forEach(e=>e.remove())
@@ -258,10 +293,11 @@ function draw(){
  kart.rotation.set(slope+recoil*.45,spin-r.yaw-(r.drift?r.steer*.22:0),-r.steer*.055,'YXZ')
  }
  const victory=state==='done'&&car.lap.done
+ const display=racing?selected:preview
  const seconds=performance.now()/1000
  models.forEach(({kart,wheels,rims,handle,jets,cheer},id)=>{
- cheer(victory&&id===selected%4,seconds)
- kart.visible=id===selected%4
+ cheer(victory&&id===display%4,seconds)
+ kart.visible=id===display%4
  if(!kart.visible)return
  kart.scale.setScalar(racing?2/3:1)
  place(kart,car)
@@ -271,7 +307,7 @@ function draw(){
  handle.rotation.z=-steer
  jets.visible=racing&&!car.bag.slow&&!car.bag.slip&&speed>=0&&(car.lesson.effect>0||(!personal&&!car.lesson.effect&&!!(car.boost||car.turbo)))
  })
- celebrate(victory,selected,seconds)
+ celebrate(victory,display,seconds)
  rivals.forEach((kart,j)=>{
  const r=bots[j],distance=p.distanceToSquared(r.p)
  kart.visible=racing&&!r.lap.done&&shown(r)&&distance<125*125
@@ -285,7 +321,7 @@ function draw(){
  cam.setViewOffset(innerWidth,innerHeight,0,0,innerWidth,innerHeight)
  if((state==='lobby'||state==='done')){
  const portrait=cam.aspect<1,d=victory?Math.max(5.7,5.8/cam.aspect):portrait?6:5
- const angle=victory?at(i).yaw+Math.PI+.12*Math.sin(seconds*1.5):orbit+2.35
+ const angle=!victory&&preview!==selected?yaw+.3*Math.sin(seconds):victory?at(i).yaw+Math.PI+.12*Math.sin(seconds*1.5):orbit+2.35
  cam.position.copy(p).add(new T.Vector3(Math.sin(angle)*d,2.05,Math.cos(angle)*d))
  cam.lookAt(p.clone().add(new T.Vector3(0,1,0)))
  cam.setViewOffset(innerWidth,innerHeight,portrait?0:-innerWidth*.217,portrait?-innerHeight*(victory?.18:.21):0,innerWidth,innerHeight)

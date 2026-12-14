@@ -146,6 +146,8 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 @media(max-height:450px){#itemTray:not([hidden]){bottom:4%;left:calc(5% + min(25vw,120px))}#controls{font-size:11px;gap:3px 6px}#controls input{width:50px}}
 @media(orientation:portrait){#panel.celebrating{bottom:44%;padding-top:2vh;justify-content:flex-start;overflow:auto;background:linear-gradient(#101d46dd,#101d4655)}}
 #quiz:has(span:nth-child(5)){width:min(660px,56vw)}#quiz span{min-width:0;overflow-wrap:anywhere}#quiz:has(span:nth-child(5)) span{font-size:clamp(12px,1.4vw,18px)}@media(max-width:620px){#quiz:has(span:nth-child(5)){width:96vw}}
+#choices strong{display:block;font-size:11px;color:#ffdf74;margin-top:2px}#choices [aria-pressed=true] strong{color:#192d54}#selection{background:#0c1939e8;padding:6px 12px;border-radius:12px;line-height:1.6}#selection span{font-weight:800}#selection div{color:#dbe6ff;font-size:12px}#selection button{background:#ffdb5e;color:#112045;font-size:13px;padding:5px 10px;margin:0}#selection button:disabled{background:#485173;color:white}
+@media(min-width:901px) and (max-height:820px){#panel.online:has(#net:not([hidden])){padding:8px 3vw}#panel.online:has(#enter:not([hidden]))>small{display:none}#panel.online h1{margin:3px 0;font-size:32px}#enter section{padding:8px 12px;gap:5px}#guestEntry{margin-top:6px}#selection{padding:4px 10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}#roster{margin-top:4px}}
 </style>
 <aside id="controls" aria-label="키보드 조작 및 배기음">
 <button id="themeSound" style="font:inherit;padding:4px 9px;background:#24446e;color:white">♫ 소리 켜기</button>

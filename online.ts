@@ -16,7 +16,7 @@ export let me=0
 export let myTeam=0
 export let roster:{team:number,name?:string,no:number,driver:number,ready:boolean,connected:boolean}[]=[]
 export type Snapshot={
- bag:Bag,hazards:Hazard[],ended:boolean,remaining:number,cars:number[][],self:Record<string,number>,log?:any[],question?:any
+ receipt?:string,bag:Bag,hazards:Hazard[],ended:boolean,remaining:number,cars:number[][],self:Record<string,number>,log?:any[],question?:any
 }
 function send(m:object){if(ws?.readyState===1)ws.send(JSON.stringify(m))}
 export function useItem(index:number){send({op:'item',index})}

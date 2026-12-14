@@ -34,7 +34,7 @@ function join(id,m){
  if(!name)return send(id,{error:'본인 이름을 입력해 주세요.'})
  const team=teams&&!m.create?m.team:0
  if(teams&&!m.create&&(!Number.isInteger(team)||team<1||team>6))return send(id,{error:'1~6팀 중 소속 팀을 선택하세요.'})
- p={team,name,no:++serial,token:randomUUID(),driver,ready:false,seq:0,rank:0}
+ p={team,name,no:++serial,token:randomUUID(),receipt:randomUUID(),driver,ready:false,seq:0,rank:0}
  players.set(p.token,p)
  if(!host)host=p.no
  }
@@ -142,7 +142,7 @@ function snapshot(){
  const self={ticks:r.ticks,boost:r.boost,turbo:r.turbo,charge:r.charge,grass:r.grass,wrong:r.wrong,mini:r.mini,arc:r.arc,pending:r.pending,lost:r.lost,kick:r.kick,bump:r.bump,impact:p.peak||0,effect:l.effect}
  const visible=cars.map(a=>a[0]!==p.no&&(a[11]||l.zone(r.i,r.lap.number))?[a[0],0,0,0,0,0,a[6],0,0,0,a[10],true,0,a[13]]:a)
  const hazards=items.hazards.filter(h=>(h.x-r.p.x)**2+(h.z-r.p.z)**2<120**2)
- const msg={op:'state',bag:r.bag,hazards,ended,remaining,cars:visible,self,ack:p.seq}
+ const msg={op:'state',receipt:p.rank?p.receipt:undefined,bag:r.bag,hazards,ended,remaining,cars:visible,self,ack:p.seq}
  if(p.answered!==l.log.length||p.rank||ended){
  msg.log=l.log
  if(q)msg.question={type:q.type,prompt:q.prompt,grade:q.grade,choices:q.choices}

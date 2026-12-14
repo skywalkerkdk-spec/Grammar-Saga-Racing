@@ -293,6 +293,94 @@ function rider(id:number){
  }
  return g
 }
+// Decorative back pieces, shared by the garage, the player and the rival meshes.
+function backPiece(id:number){
+ const g=new T.Group(),silver=0xd5ecff,cyan=0x34e8ff
+ g.position.set(0,[1,4,13].includes(id)?1.29:1.62,.69)
+ function jewel(group:T.Group,x:number,y:number,z:number,c:number,size=.16){
+ return shape(group,new T.OctahedronGeometry(size),c,x,y,z)
+ }
+ function disc(radius:number,depth:number,z:number,c:number,n=16){
+ const m=shape(g,new T.CylinderGeometry(radius,radius,depth,n),c,0,0,z)
+ m.rotation.x=Math.PI/2;return m
+ }
+ function crest(c:number){
+ box(g,c,0,0,.19,.13,.65,.07)
+ box(g,c,0,.09,.19,.53,.12,.07)
+ }
+ function wings(c:number){
+ for(const s of [-1,1])for(let i=0;i<3;i++){
+ const f=jewel(g,s*(.49+i*.18),.04+i*.13,.02,c,.21)
+ f.scale.set(.63,1.9,.45);f.rotation.z=-s*(.38+i*.18)
+ }
+ }
+ function pole(angle:number){
+ const pole=new T.Group();g.add(pole);pole.rotation.z=angle
+ box(pole,0x693520,0,0,0,.098,2.42,.098)
+ for(const y of [-1.13,.89,1.14])box(pole,gold,0,y,0,.15,.1,.15)
+ return pole
+ }
+ if([1,4,13].includes(id)){
+ const n=id===13?6:id===4?12:8
+ disc(.59,.14,0,ink,n);disc(.56,.08,.09,gold,n);disc(.48,.06,.14,id===4?0xc42440:blue,n)
+ if(id===4){
+ for(let i=0;i<8;i++)ball(g,silver,.515*Math.sin(i*Math.PI/4),.515*Math.cos(i*Math.PI/4),.135,.04)
+ disc(.28,.08,.19,gold,8);jewel(g,0,0,.24,cyan,.21)
+ }else{crest(silver);if(id===13)wings(gold)}
+ }else if(id===10){
+ const p=pole(-.56)
+ jewel(p,0,1.48,0,silver,.195).scale.y=2.17
+ jewel(p,0,1.43,.085,cyan,.095).scale.y=2.45
+ box(p,red,-.24,1.01,0,.56,.19,.035).rotation.z=.15
+ box(p,red,-.59,1.01,0,.25,.12,.03).rotation.z=-.27
+ }else if([0,7,17].includes(id)){
+ for(const s of id===7?[1]:[-1,1]){
+ const h=new T.Group();g.add(h);h.rotation.z=s*.79;h.position.z=s*.06
+ box(h,ink,0,-.79,0,.115,.45,.12)
+ box(h,gold,0,-.55,0,.55,.105,.14)
+ box(h,id===17?cyan:silver,0,.19,0,.16,1.42,.09)
+ shape(h,new T.ConeGeometry(.119,.28,4),silver,0,1.03,0)
+ jewel(h,0,-.54,.1,red,.095)
+ }
+ }else if([11,14].includes(id)){
+ const h=pole(.72)
+ if(id===14){
+ box(h,ink,0,.88,0,.98,.46,.39)
+ for(const s of [-1,1])box(h,gold,s*.42,.88,0,.16,.55,.46)
+ }else for(const s of [-1,1])jewel(h,.24*s,.88,0,silver,.35).scale.set(1,1.27,.46)
+ jewel(h,0,.88,.21,cyan)
+ }else if(id===6){
+ shape(g,new T.TorusGeometry(.78,.057,6,20,Math.PI),gold,0,0,0).rotation.z=-.9
+ box(g,stone,0,0,0,1.56,.025,.025).rotation.z=-.9
+ for(let i=-1;i<=1;i++)box(g,red,.55+i*.12,.6-i*.08,.1,.075,.61,.08).rotation.z=-.6
+ box(g,0x773423,.07,-.12,.14,.48,1.1,.28).rotation.z=-.62
+ }else if(id===9){
+ box(g,0x854628,0,0,0,.95,.84,.46)
+ for(const s of [-1,1])box(g,gold,s*.32,0,.24,.08,.82,.05)
+ box(g,gold,0,.08,.24,.95,.08,.06)
+ jewel(g,0,.08,.3,cyan)
+ }else if([5,12,15].includes(id)){
+ if(id===12)wings(silver)
+ if(id===15)box(g,0x7a3435,0,0,0,1,.79,.19)
+ else disc(.43,.12,0,id===5?0x8853d1:blue)
+ crest(gold)
+ }else if([2,8,16,18,19,22].includes(id)){
+ const h=pole(id%2?.58:-.58)
+ shape(h,new T.TorusGeometry(.275,.06,6,12),gold,0,1.17,0)
+ jewel(h,0,1.17,0,[2,19].includes(id)?0x3df58d:id===18?red:cyan,.22)
+ if(id===16||id===22)wings(driverColors[id])
+ }else if([26,28,30,35,40,42,43].includes(id)){
+ wings(id===43?0xff741c:driverColors[id]);jewel(g,0,0,.12,gold,.24)
+ }else if(id===34){
+ disc(.55,.29,0,0x226541,8);disc(.39,.15,.17,0x7fd948,6)
+ }else{
+ // Paw-print medallions for animal companions.
+ disc(.38,.11,0,gold,8);disc(.32,.08,.08,driverColors[id],8)
+ ball(g,ink,0,-.077,.12,.125)
+ for(let j=-1;j<=1;j++)ball(g,ink,j*.147,.14-.06*Math.abs(j),.12,.067)
+ }
+ return g
+}
 function makeKart(id:number){
 const blue=[0x124ed0,0xf5f8ff,0x82442c,0xff7118][id]
 const red=[0xed3048,0x1f46cd,0x16b99a,0x285dc9][id]
@@ -385,8 +473,13 @@ for(const s of [-1,1])ball(kart,ink,.175*s,1.61,-.48,.055)
 const upper=kart.children.slice(bodyStart)
 const wardrobe=new Map<number,T.Group>()
 let costume=id
+const gear=new Map<number,T.Group>()
 function dress(driver:number){
+ if(costume===driver&&gear.has(driver))return
+ gear.get(costume)?.removeFromParent()
  costume=driver
+ if(!gear.has(driver))gear.set(driver,backPiece(driver))
+ kart.add(gear.get(driver)!)
  for(const o of upper)o.visible=driver<4
  for(const g of wardrobe.values())g.visible=false
  if(driver<4)return
