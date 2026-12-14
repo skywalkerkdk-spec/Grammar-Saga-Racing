@@ -145,6 +145,7 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 @media(max-width:520px){#controls{font-size:11px;gap:4px 7px}#controls input{width:60px}}
 @media(max-height:450px){#itemTray:not([hidden]){bottom:4%;left:calc(5% + min(25vw,120px))}#controls{font-size:11px;gap:3px 6px}#controls input{width:50px}}
 @media(orientation:portrait){#panel.celebrating{bottom:44%;padding-top:2vh;justify-content:flex-start;overflow:auto;background:linear-gradient(#101d46dd,#101d4655)}}
+#quiz:has(span:nth-child(5)){width:min(660px,56vw)}#quiz span{min-width:0;overflow-wrap:anywhere}#quiz:has(span:nth-child(5)) span{font-size:clamp(12px,1.4vw,18px)}@media(max-width:620px){#quiz:has(span:nth-child(5)){width:96vw}}
 </style>
 <aside id="controls" aria-label="키보드 조작 및 배기음">
 <button id="themeSound" style="font:inherit;padding:4px 9px;background:#24446e;color:white">♫ 소리 켜기</button>

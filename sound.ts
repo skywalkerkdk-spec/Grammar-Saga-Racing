@@ -91,7 +91,7 @@ export function startSignal(go:boolean){
  if(go){chime([659,988,1318],.055);note(84,250,.48,.31,0,'triangle')}
  else{note(493,493,.18,.26);note(986,986,.13,.08)}
 }
-export function finish(){themeMusic('victory');chime([523,659,784,1047,784,1047,1318,1568],.105)}
+export function finish(){themeMusic('victory')}
 export function update(r:Race,brake=false){
  if(!motor)return
  const t=ctx.currentTime,s=sample(r),p=prev||s
@@ -195,54 +195,17 @@ export function kartImpact(){
  note(185,45,.42,.32,0,'triangle')
 }
 
-// Eight bars rendered once per tune. Playback loops on the audio clock.
-type Theme='lobby'|'victory'
-const tunes=new Map<Theme,Promise<AudioBuffer>>()
-async function compose(theme:Theme){
- const win=theme==='victory',beat=60/(win?148:108)
- const ac=new OfflineAudioContext(1,Math.round(32*beat*32000),32000)
- const hz=(n:number)=>440*2**((n-69)/12)
- function play(pos:number,n:number,len:number,vol:number,type:OscillatorType='sine',drop=0){
- const o=ac.createOscillator(),g=ac.createGain(),t=pos*beat
- o.type=type;o.frequency.setValueAtTime(hz(n),t)
- if(drop)o.frequency.exponentialRampToValueAtTime(drop,t+.09)
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.007)
- g.gain.exponentialRampToValueAtTime(.0001,t+len*beat)
- o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len*beat)
+// Chrono Village lobby. Reserve victory for the upcoming Suno recording.
+let lobby:HTMLAudioElement|undefined
+export function themeMusic(next?:'lobby'|'victory'){
+ if(next!=='lobby'){lobby?.pause();return}
+ if(!master||location.protocol==='file:')return
+ if(!lobby){
+ lobby=new Audio('./music/1.mp3')
+ lobby.loop=true
+ const volume=gain(master)
+ volume.gain.value=.21
+ ctx.createMediaElementSource(lobby).connect(volume)
  }
- const chords=win?[[48,64,67,72],[43,62,67,71],[45,60,64,69],[41,60,65,69],[48,64,67,72],[41,60,65,69],[43,62,67,71],[48,64,67,72]]:
- [[41,60,64,69],[43,62,67,71],[40,59,62,67],[45,60,64,67],[41,60,64,69],[43,62,65,71],[48,64,67,71],[48,62,67,72]]
- const melody=win?[[72,76,79,0,79,81,79,76],[74,0,79,83,81,79,74,0],[76,76,81,0,84,83,81,76],[77,0,76,74,72,0,67,71],[72,76,79,84,0,79,76,72],[77,81,84,0,81,79,77,0],[74,79,83,86,84,83,79,71],[84,0,79,0,84,0,0,0]]:
- [[69,0,72,0,76,0,72,0],[0,71,74,0,0,67,0,0],[67,0,71,0,74,0,76,0],[72,0,0,69,0,0,0,0],[69,0,72,0,76,0,79,0],[77,0,74,0,0,71,0,67],[72,0,0,76,0,74,0,0],[72,0,0,0,0,67,0,0]]
- chords.forEach(([bass,...triad],bar)=>{
- const t=bar*4
- for(let j=0;j<4;j++){
- if(win||j%2===0)play(t+j,51,.55,.23,'sine',46)
- if(j%2)play(t+j,68,.24,.07,'triangle',125)
- play(t+j+.5,103,.12,.016,'triangle')
- play(t+j,bass+(j===3?7:0),.87,.145,'triangle')
- if(win||!(j%2))triad.forEach(n=>play(t+j+.5,n,win?.45:1.35,.048,'triangle'))
- }
- melody[bar].forEach((n,j)=>{
- if(!n)return
- play(t+j/2,n,win?.76:1.35,win?.16:.11,'triangle')
- play(t+j/2,n+12,.38,.034)
- })
- })
- return ac.startRendering()
-}
-let theme:Theme|undefined,loop:AudioBufferSourceNode|undefined,level:GainNode,revision=0
-export function themeMusic(next?:Theme){
- if(!master||next===theme)return
- theme=next
- const id=++revision
- if(loop){target(level.gain,0,.04);loop.stop(ctx.currentTime+.22);loop=undefined}
- if(!next)return
- if(!tunes.has(next))tunes.set(next,compose(next))
- tunes.get(next)!.then(buffer=>{
- if(id!==revision)return
- loop=ctx.createBufferSource();loop.buffer=buffer;loop.loop=true
- level=gain(master);loop.connect(level);target(level.gain,next==='victory'?.8:.48,.08)
- loop.start()
- }).catch(()=>{if(id===revision)theme=undefined;tunes.delete(next)})
+ lobby.play().catch(()=>{})
 }

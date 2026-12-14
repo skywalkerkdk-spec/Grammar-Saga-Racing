@@ -16,33 +16,28 @@ try{
 const p=await b.newPage({viewport:{width:1180,height:680}})
 const errors=[]
 p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)})
-await p.setContent(readFileSync('index.html','utf8').split('<script type="module"')[0])
-await p.evaluate(()=>{window.requestAnimationFrame=()=>1})
- 
+await p.route('http://game.test/**',route=>{
+ const path=new URL(route.request().url()).pathname
+ if(path==='/')return route.fulfill({contentType:'text/html',body:readFileSync('index.html','utf8').split('<script type="module"')[0]})
+ if(path==='/music/1.mp3')return route.fulfill({path:'public/music/1.mp3',contentType:'audio/mpeg'})
+ return route.abort()
+})
+await p.goto('http://game.test/')
 await p.evaluate(()=>{
- window.songs=[]
- const start=AudioBufferSourceNode.prototype.start
- AudioBufferSourceNode.prototype.start=function(...args){
- if(this.loop&&this.buffer.duration>10)window.songs.push(this)
- return start.apply(this,args)
- }
+ window.requestAnimationFrame=()=>1
+ const Original=Audio
+ window.Audio=function(url){const a=new Original(url);if(url.endsWith('/1.mp3')&&!window.theme)window.theme=a;return a}
 })
 await p.addScriptTag({content:bundle.text})
 await p.click('#themeSound')
-await p.waitForFunction(()=>window.songs.length===1,null,{polling:100})
+await p.waitForFunction(()=>window.theme?.loop&&window.theme.currentTime>0,null,{polling:100})
 await p.click('#go')
 await p.evaluate(()=>window.fixture())
-await p.waitForFunction(()=>window.songs.length===2,null,{polling:100})
+await p.waitForFunction(()=>window.theme.paused,null,{polling:100})
 await p.screenshot({path:'../shared/finish-party.jpg'})
 await p.setViewportSize({width:390,height:844})
 await p.evaluate(()=>window.refresh())
 await p.screenshot({path:'/tmp/party-phone.jpg'})
-for(let i=0;i<2;i++){
- const samples=await p.evaluate(i=>Array.from(window.songs[i].buffer.getChannelData(0)),i)
- assert(samples.some(x=>x>.1))
- const {writeFileSync}=await import('node:fs')
- writeFileSync('/tmp/song'+i+'.raw',Buffer.from(new Float32Array(samples).buffer))
-}
 await p.click('#go')
 await p.evaluate(()=>window.refresh())
 assert.deepEqual(errors,[])

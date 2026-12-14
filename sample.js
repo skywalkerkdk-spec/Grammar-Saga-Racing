@@ -9,7 +9,7 @@ try{
  await p.evaluate(()=>{
  const rows=Array.from({length:26},(_,i)=>({
  name:i===0?'선생님':'학생 '+i,team:i?(i-1)%6+1:0,no:i+1,driver:(i*7+2)%44,rank:i<24?i+1:0,status:i<24?'완주':'미완주',ticks:9971+i*131,
- scores:[3,2,1,1,2].map((n,j)=>{const d=i<24?n:n-1;return [d-(i*(j+1)+j)%(d+1),d]})
+ scores:[2,2,1,1,2,1].map((n,j)=>{const d=i<24?n:n-1;return [d-(i*(j+1)+j)%(d+1),d]})
  }))
  demo.showReport({english:true,level:2,code:'062345',ended:true,rows},()=>{})
  document.querySelector('header').textContent+='　·　모의 경기 예시'

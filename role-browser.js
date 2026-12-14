@@ -5,11 +5,11 @@ import assert from 'node:assert/strict'
 const {outputFiles:[bundle]}=await build({
  entryPoints:['main.ts'],bundle:true,write:false,format:'iife',define:{'import.meta.env.DEV':'false'},
  plugins:[{name:'item-fixture',setup(b){b.onLoad({filter:/main\.ts$/},()=>({loader:'ts',contents:readFileSync('main.ts','utf8')+`
- import questions from "./bank.json"
+ import {dealField} from "./learning.ts"
  Object.assign(window,{fixture:()=>{
  state='run';car.bag.slots=[4,0,0]
  car.lesson.grade(-7)
- car.lesson.deck[1]=questions.find(q=>q.grade===2&&q.type==='role'&&q.answer==='목적어'&&q.prompt.length<46)!
+ car.lesson.deck[1]=dealField(33,1,3)[0].find(q=>q.type==='edit'&&q.answer==='swam')!
  car.i=car.lesson.gate-23;car.p.copy(at(car.i).p);heading=car.yaw=at(car.i).yaw;car.ticks=3500;car.speed=24
  draw()
  },bag:()=>car.bag})
@@ -25,8 +25,8 @@ await p.evaluate(()=>{window.requestAnimationFrame=()=>1})
 await p.addScriptTag({content:bundle.text})
 await p.click('#go',{timeout:40000})
 await p.evaluate(()=>window.fixture())
-assert.match(await p.innerText('#quiz'),/Intermediate · .*문장 성분/)
-assert.equal(await p.locator('#quiz span').count(),3)
-await p.screenshot({path:'../shared/role-question.jpg',timeout:60000})
+assert.match(await p.innerText('#quiz'),/Expert · .*틀린 단어/)
+assert.equal(await p.locator('#quiz span').count(),5)
+await p.screenshot({path:'../shared/edit-question.jpg',timeout:60000})
 assert.deepEqual(errors,[])
 }finally{await b.close()}

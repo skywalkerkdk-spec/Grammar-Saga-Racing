@@ -149,8 +149,8 @@ sign(arch,title,20,2.9,7)
 for(let i=-10;i<10;i++)for(let j=0;j<3;j++)
  box(base(0),(i+j)%2?ink:0xffffff,(i+.5)*.8,.04,j*.8,.8,.04,.8)
 if(!course)for(let i=0;i<5;i++)tower(base(75,-35),i*7-14,22-4*Math.abs(i-2))
-const portals=gates.map((i,k)=>{
- const g=base(i),n=k===2?2:3
+const portals=gates.flatMap((i,k)=>[3,4,5].map(n=>{
+ const g=base(i)
  land.remove(g);scene.add(g);g.visible=false
  for(let j=0;j<=n;j++){
  const x=j*22/n-11
@@ -163,12 +163,12 @@ const portals=gates.map((i,k)=>{
  }
  }
  box(g,0xffce3b,0,.065,0,22,.04,.75)
- return g
-})
+ return {g,k,n}
+}))
 export function showGate(index:number,choices:string[],selected:number){
  for(const pad of padModels)pad.visible=index<0
- portals.forEach((g,k)=>{
- g.visible=k===index
+ portals.forEach(({g,k,n})=>{
+ g.visible=k===index&&n===choices.length
  if(!g.visible)return
  let j=0
  for(const panel of g.children)if(panel instanceof T.Group){
