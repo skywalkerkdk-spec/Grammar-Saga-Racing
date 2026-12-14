@@ -3,7 +3,18 @@ type Wallet={coins:number,owned:number[],receipts:string[]}
 const key='gsr-garage-v1'
 let current:Wallet={coins:0,owned:[0],receipts:[]}
 export let temporary=false
+// ---- Developer mode (name "Zx" in the login box, as in Grammar Saga): everything owned, coins unlimited, nothing saved ----
+export let dev=false
+try{dev=localStorage.getItem('gsr-dev')==='1'}catch{}
+const allKarts=()=>({coins:99999,owned:Array.from({length:44},(_,i)=>i),receipts:[] as string[]})
+let devWallet=allKarts()
+export function setDev(on:boolean){
+ dev=on;devWallet=allKarts()
+ try{on?localStorage.setItem('gsr-dev','1'):localStorage.removeItem('gsr-dev')}catch{}
+ notify()
+}
 export function wallet(){
+ if(dev)return devWallet
  try{
  const data=JSON.parse(localStorage.getItem(key)||'null')
  if(!temporary&&data&&Number.isSafeInteger(data.coins)&&data.coins>=0&&Array.isArray(data.owned)&&data.owned.includes(0)&&Array.isArray(data.receipts))current=data
@@ -11,6 +22,7 @@ export function wallet(){
  return current
 }
 function save(next:Wallet){
+ if(dev){devWallet={...next,coins:99999};return}
  current=next
  try{localStorage.setItem(key,JSON.stringify(next))}catch{temporary=true}
  if(account)queueSync()
@@ -34,10 +46,11 @@ async function cpost(o:object){
 }
 const valid=(w:any):w is Wallet=>w&&Number.isSafeInteger(w.coins)&&w.coins>=0&&Array.isArray(w.owned)&&w.owned.includes(0)&&Array.isArray(w.receipts)
 export let syncState:'off'|'ok'|'saving'|'error'='off'
-export const listeners:(()=>void)[]=[]
-const notify=()=>listeners.forEach(f=>f())
+export var listeners:(()=>void)[]=[]
+function notify(){listeners.forEach(f=>f())}
 export async function login(name:string,password:string):Promise<string>{
  const n=name.trim()
+ if(n==='Zx'){setDev(true);return ''}
  if(!n||password.length<3)return '이름과 비밀번호(3글자 이상)를 입력하세요.'
  const h=await pwHash(n,password)
  let r:any

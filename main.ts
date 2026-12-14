@@ -1,5 +1,5 @@
 import {openShop} from './shop'
-import {wallet,reward,account,login,logout,refresh,listeners,syncState} from './garage'
+import {wallet,reward,account,login,logout,refresh,listeners,syncState,dev,setDev} from './garage'
 import {ItemRace} from './items'
 import {bindItems,drawItems} from './item-view'
 import {pickTrack} from './playlist'
@@ -78,10 +78,11 @@ function showDriver(){
  ;($('driverIcon') as HTMLImageElement).src=portraits[selected]
  $('driverName').textContent=names[selected]
  $('driverCoins').textContent='🪙 '+wallet().coins+' C'
- $('accountBtn').textContent=account?'☁ '+account.n+(syncState==='saving'?' · 저장 중':syncState==='error'?' · 저장 실패':' · 계정 저장')+' (로그아웃)':'🔑 계정 로그인 (그래머 사가)'
+ $('accountBtn').textContent=dev?'🛠️ 개발자 모드 · 전부 보유 (끄기)':account?'☁ '+account.n+(syncState==='saving'?' · 저장 중':syncState==='error'?' · 저장 실패':' · 계정 저장')+' (로그아웃)':'🔑 계정 로그인 (그래머 사가)'
 }
 listeners.push(()=>{if(!wallet().owned.includes(selected))choose(0);showDriver()})
 $('accountBtn').onclick=()=>{
+ if(dev){setDev(false);return}
  if(account){if(confirm(account.n+' 계정에서 로그아웃할까요? 이 기기의 코인 표시는 비워집니다.'))logout();return}
  const d=$('login') as HTMLDialogElement;$('loginMsg').textContent='';d.showModal()
 }
@@ -91,7 +92,7 @@ $('loginGo').onclick=async()=>{
  go.disabled=false
  if(err){$('loginMsg').textContent=err;return}
  ;($('loginPw') as HTMLInputElement).value='';($('login') as HTMLDialogElement).close()
- const box=$('student') as HTMLInputElement|null;if(box&&!box.value)box.value=account!.n
+ const box=$('student') as HTMLInputElement|null;if(box&&!box.value&&account)box.value=account.n
 }
 refresh()
 if(account){const s=document.getElementById('student') as HTMLInputElement|null;if(s&&!s.value)s.value=account.n}
