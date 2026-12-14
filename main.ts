@@ -292,6 +292,8 @@ function draw(){
  const racing=state==='run'||state==='count'
  quiz(car,racing)
  const personal=car.lesson.zone(i,car.lap.number)
+ // While the teacher is still driving, the results-sheet button stays out of the way
+ document.body.classList.toggle('racing',(state==='run'||state==='count')&&!car.lap.done)
  const shown=(bot:Race)=>!personal&&(net.online?!positions[bots.indexOf(bot)+1]?.[11]:!bot.lesson.zone(bot.i,bot.lap.number))
  function place(kart:T.Object3D,r:Race){
  kart.position.copy(r.p);kart.position.y+=r.height+(racing?.024:0)
