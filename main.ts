@@ -13,7 +13,7 @@ import {contacts} from './contact'
 import {getLevel,begin,quiz,results,mx,mz} from './school'
 import {Lite} from "./lite"
 import * as T from 'three'
-import {scene,models,celebrate,prepareField,rivals,tagRival} from './world'
+import {scene,models,celebrate,prepareField,rivals,tagRival,setSpriteRiders} from './world'
 import * as sound from './sound'
 import portraits,{names} from './portraits'
 import {grid,pilot,driveBot} from './ai'
@@ -23,6 +23,7 @@ import {$,input} from './input'
 const cam=new T.PerspectiveCamera(62,1,.08,222)
 let renderer:T.WebGLRenderer|Lite
 try{renderer=new T.WebGLRenderer({antialias:true})}catch{
+ setSpriteRiders(false)
  renderer=new Lite()
  document.querySelector('small')!.textContent='경량 모드 · WebGL 2 비활성'
 }

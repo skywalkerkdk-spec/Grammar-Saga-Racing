@@ -79,7 +79,7 @@ export class Lite {
 
 export function projectMesh(mesh:Group|Mesh,view:Matrix4,w:number,h:number,faces:{p:Vector3[],d:number,color:string}[]){
  mesh.traverseVisible(obj=>{
- if(!(obj instanceof Mesh))return
+ if(!(obj instanceof Mesh)||obj.userData.sprite)return
  const mat=new Matrix4().multiplyMatrices(view,obj.matrixWorld)
  const {attributes,index}=obj.geometry,position=attributes.position
  const vertices=Array.from({length:position.count},(_,i)=>{

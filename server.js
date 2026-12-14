@@ -35,6 +35,11 @@ const http=createServer(async(req,res)=>{
  return
  }
  if(path==='/healthz')return res.writeHead(200).end('ok')
+ if(/^\/riders\/\d\d_(?:back|front)\.webp$/.test(path)){
+  const data=await readFile(new URL('./dist'+path,import.meta.url)).catch(()=>null)
+  if(!data)return res.writeHead(404).end()
+  return res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'public, max-age=86400'}).end(data)
+ }
  if(process.env.ONLINE_ONLY==='1'){
  if(path==='/'||path==='/index.html')return res.writeHead(302,{Location:'/online.html'}).end()
  if(path!=='/online.html')return res.writeHead(404).end()

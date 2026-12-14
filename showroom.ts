@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {displayGeometry} from './world'
+import {displayGeometry,riderSprites,riderLoaded,spriteRiders} from './world'
 import {projectMesh} from './lite'
 import {$} from './input'
 
@@ -18,7 +18,7 @@ function createViewer(){
  scene.add(model)
  let renderer:T.WebGLRenderer|undefined
  try{renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true})}catch{}
- let driver=-1,angle=.55,drag:number|undefined
+ let driver=-1,angle=.3,drag:number|undefined
  function draw(){
  model.rotation.y=angle
  const front=Math.cos(angle)>=0
@@ -34,7 +34,7 @@ function createViewer(){
  ctx.fillStyle=ctx.strokeStyle=color;ctx.fill();ctx.stroke()
  }
  }
- button.onclick=()=>{angle=Math.cos(angle)>=0?Math.PI+.35:.55;draw()}
+ button.onclick=()=>{angle=Math.cos(angle)>=0?Math.PI+.3:.3;draw()}
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e.clientX}
  canvas.onlostpointercapture=()=>{drag=undefined}
  canvas.onpointermove=e=>{
@@ -42,8 +42,13 @@ function createViewer(){
  angle+=(e.clientX-drag)*Math.PI*2/canvas.clientWidth
  drag=e.clientX;draw()
  }
+ riderLoaded.push(()=>{if(canvas.isConnected)draw()})
  return (id:number,name:string)=>{
- if(driver!==id){angle=.55;driver=id;model.geometry=displayGeometry(id)}
+ if(driver!==id){
+  angle=.3;driver=id;model.geometry=displayGeometry(id)
+  model.clear()
+  if(renderer&&spriteRiders)model.add(riderSprites(id))
+ }
  canvas.setAttribute('aria-label',name+' 카트 탑승 모습 · 좌우로 끌어 회전')
  draw()
  }

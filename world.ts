@@ -381,6 +381,54 @@ function backPiece(id:number){
  }
  return g
 }
+// ---- 2D rider art (public/riders/NN_back|front.webp) seated in the kart ----
+// Off when the WebGL renderer is unavailable: the Canvas fallback keeps the block drivers.
+export let spriteRiders=true
+export function setSpriteRiders(on:boolean){spriteRiders=on}
+const riderLoader=new T.TextureLoader()
+const riderMaterials=new Map<string,T.MeshBasicMaterial>()
+const unitPlane=new T.PlaneGeometry(1,1).translate(0,.5,0)
+function riderMaterial(driver:number,view:'back'|'front'){
+ const key=driver+view
+ let m=riderMaterials.get(key)
+ if(!m){
+  m=new T.MeshBasicMaterial({alphaTest:.5,transparent:false,fog:true,visible:false})
+  riderLoader.load('./riders/'+String(driver).padStart(2,'0')+'_'+view+'.webp',tex=>{
+   tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
+   m!.map=tex;m!.visible=true;m!.needsUpdate=true
+   const img=tex.image as {width:number,height:number}
+   for(const mesh of riderMeshes.get(key)??[])fit(mesh,img.width/img.height)
+   scene.traverse(o=>{if(o instanceof T.Mesh&&o.material===m)fit(o,img.width/img.height)})
+   riderLoaded.forEach(f=>f())
+  })
+  riderMaterials.set(key,m)
+ }
+ return m
+}
+const riderMeshes=new Map<string,T.Mesh[]>()
+export const riderLoaded:(()=>void)[]=[]
+const RIDER_H=1.6,RIDER_MAX_W=2.2
+function fit(mesh:T.Mesh,aspect:number){
+ const h=Math.min(RIDER_H,RIDER_MAX_W/aspect)
+ mesh.scale.set(h*aspect,h,1)
+}
+// Back view faces the chase camera (+z), front view faces forward (-z); y=.72 is the seat.
+export function riderSprites(driver:number){
+ const g=new T.Group();g.name='riderSprite';g.userData.sprite=true
+ for(const view of ['back','front'] as const){
+  const key=driver+view,mat=riderMaterial(driver,view)
+  const mesh=new T.Mesh(unitPlane,mat)
+  mesh.userData.sprite=true
+  mesh.position.set(0,.8,view==='back'?.2:.16)
+  if(view==='front')mesh.rotation.y=Math.PI
+  const img=mat.map?.image as {width:number,height:number}|undefined
+  fit(mesh,img?img.width/img.height:1)
+  if(!riderMeshes.has(key))riderMeshes.set(key,[])
+  riderMeshes.get(key)!.push(mesh)
+  g.add(mesh)
+ }
+ return g
+}
 function makeKart(id:number){
 const blue=[0x124ed0,0xf5f8ff,0x82442c,0xff7118][id]
 const red=[0xed3048,0x1f46cd,0x16b99a,0x285dc9][id]
@@ -482,6 +530,15 @@ function dress(driver:number){
  kart.add(gear.get(driver)!)
  for(const o of upper)o.visible=driver<4
  for(const g of wardrobe.values())g.visible=false
+ if(spriteRiders){
+  for(const o of upper)o.visible=false
+  gear.get(driver)!.visible=false
+  kart.traverse(o=>{if(o.name==='drivingArm')o.visible=false})
+  handle.visible=false // the art already holds the wheel; a 3D ring would cover the face
+  kart.getObjectByName('riderSprite')?.removeFromParent()
+  kart.add(riderSprites(driver))
+  return
+ }
  if(driver<4)return
  if(!wardrobe.has(driver)){
  const g=rider(driver);wardrobe.set(driver,g);kart.add(g)
@@ -510,11 +567,11 @@ function cheer(active:boolean,t:number){
  if(active!==cheering||active){
  cheering=active
  handle.position.y=active?.94:1.13
- smile.visible=active&&costume!==1
+ smile.visible=active&&costume!==1&&!spriteRiders
  smile.position.set(0,costume===0?1.49:costume===3?1.52:1.61,costume===3?-.69:costume===2?-.65:-.56)
- kart.traverse(o=>{if(o.name==='drivingArm')o.visible=!active})
+ kart.traverse(o=>{if(o.name==='drivingArm')o.visible=!active&&!spriteRiders})
  arms.forEach((arm,k)=>{
- arm.visible=active
+ arm.visible=active&&!spriteRiders
  arm.rotation.z=(k? -1:1)*(.51+.24*Math.sin(t*7.75+k*.45))
  arm.rotation.x=-.19+.14*Math.cos(t*7.75)
  })
@@ -535,7 +592,7 @@ function opponent(driver:number){
  source.kart.updateMatrixWorld()
  const pieces:T.BufferGeometry[]=[]
  source.kart.traverseVisible(o=>{
- if(!(o instanceof T.Mesh))return
+ if(!(o instanceof T.Mesh)||o.userData.sprite)return
  const part=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()
  part.applyMatrix4(o.matrixWorld)
  const rgb=new Float32Array(part.attributes.position.count*3)
@@ -547,6 +604,7 @@ function opponent(driver:number){
  const mesh=new T.Mesh(mergeGeometries(pieces),new T.MeshLambertMaterial({vertexColors:true}))
  mesh.userData.driver=driver
  mesh.visible=false;mesh.scale.setScalar(2/3)
+ if(spriteRiders)mesh.add(riderSprites(driver))
  scene.add(mesh);garage.set(driver,mesh)
  return mesh
 }
