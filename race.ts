@@ -1,5 +1,5 @@
 import {Vector3} from 'three'
-import {N,pads,jumpAt,at,nearest,wrap} from './track.ts'
+import {N,pads,jumps,surface,at,nearest,wrap} from './track.ts'
 export class Lap{
  number=1
  total=1
@@ -99,8 +99,12 @@ export class Race{
  this.pending=this.ready&&!this.boost&&!this.turbo?39:0
  this.drift=this.driftSign=this.arc=0
  }
+ const ground=!this.jump&&!zone&&!this.grass&&at(this.i).terrain?surface:''
+ const ice=ground==='빙판'&&pass!=='ice'
+ const drag=ground==='물길'&&pass!=='water'||(ground==='모래'||ground==='흙길'||ground==='자갈')&&pass!=='grip'
+ const fast=ground==='마력로'||ground==='용암석'||ground==='돌길'||ground==='물길'&&pass==='water'||ground==='빙판'&&pass==='ice'
  const bonus=pass==='straight'&&Math.abs(this.steer)<.08?1:this.bag.drafting?1.5:0
- const cruise=28+((stats?.[0]??6)-6)*.25+bonus
+ const cruise=28+((stats?.[0]??6)-6)*.25+bonus+(fast?2:drag?-3:0)
  const cap=zone?24:this.bag.slow?10:this.bag.slip?15:l.effect>0?36:l.effect<0?18:this.boost?36:this.turbo?32:cruise
  // Replace auto-throttle with drag during the slide. Prolonged slides lose more grip.
  const loss=.12+.18*Math.min(1,Math.max(0,(this.drift-60)/90))
@@ -114,7 +118,7 @@ export class Race{
  this.yaw+=handling*(this.drift?1.32:1)*this.steer*Math.min(this.speed/9,1)*(1.95-.033*this.speed)/60
  const dir=new Vector3(Math.sin(this.yaw),0,-Math.cos(this.yaw))
  if(this.speed<0||wasReverse)this.velocity.copy(dir).multiplyScalar(this.speed)
- else this.velocity.normalize().lerp(dir,this.drift?.065:.24).normalize().multiplyScalar(this.speed)
+ else this.velocity.normalize().lerp(dir,ice?.055:this.drift?.065:.24).normalize().multiplyScalar(this.speed)
  if(l.effect)l.effect-=Math.sign(l.effect)
  if(zone){
  const q=at(l.gate),distance=this.p.clone().sub(q.p).dot(q.t)
@@ -145,7 +149,11 @@ export class Race{
  this.used.add(id);this.charge=Math.min(100,this.charge+(pass==='pad'?25:15))
  if(!this.boost){this.mini=false;this.turbo=45}
  }
- if(!held&&this.i===jumpAt&&Math.abs(side)<5)this.jump=this.flight
+ const launch=jumps.includes(this.i)||(surface==='슬라임'&&at(this.i).terrain&&!at(prev).terrain)
+ if(!held&&!this.jump&&launch&&this.speed>=10&&Math.abs(side)<Math.min(5,w)&&!this.used.has(id)){
+ this.used.add(id);this.jump=this.flight
+ this.bag.gain(5)
+ }
  }
  this.wrong=t.dot(dir)<-.2
  if(this.grass||this.wrong||this.jump||this.speed<12)this.cancelSlide()

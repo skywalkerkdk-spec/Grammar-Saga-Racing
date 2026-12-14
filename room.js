@@ -82,7 +82,8 @@ port.on('message',({id,m})=>{
  if(started&&m.op==='end'&&p.no===1&&!ended)return finish()
  if(ended)return
  if(m.op==='item'&&started&&frame>0&&!p.rank){
- if(m.index===3)items.ultimate(p.car)
+ if(m.index===4)items.combine(p.car)
+ else if(m.index===3)items.ultimate(p.car)
  else items.use(p.car,m.index)
  return
  }

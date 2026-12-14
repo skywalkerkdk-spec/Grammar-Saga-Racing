@@ -3,7 +3,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {course,title,grass,accent,asphalt} from './courses.ts'
-import {at,N,road,pads,jumpAt,bridgeEnd,gates} from './track.ts'
+import {at,N,road,pads,jumps,tint,bridgeEnd,gates} from './track.ts'
 export const scene=new T.Scene()
 const vista=panorama()
 scene.background=vista.map
@@ -54,9 +54,11 @@ function strip(i:number,a:number,b:number,c:number,y=0,h=y,shift=0,rightShift=sh
  for(const j of [0,1,2,2,1,3]){uv.push((j%2?b:a)/6,(i+(j>>1))/6);strips.push(...points[j].toArray());colors.push(...color.toArray())}
 }
 for(let i=0;i<N;i++){
- const {w,shoulder}=at(i),dw=at(i+1).w-w,bridge=i>=bridgeEnd-238&&i<bridgeEnd,tunnel=i>=bridgeEnd&&i<bridgeEnd+49
+ const {w,shoulder}=at(i),dw=at(i+1).w-w,bridge=i>=bridgeEnd-238&&i<bridgeEnd,tunnel=at(i).tunnel
  const edge=w+shoulder,de=dw+at(i+1).shoulder-shoulder
- strip(i,-w,w,bridge?0x807987:asphalt,0,0,-dw,dw)
+ strip(i,-w,w,at(i).terrain?tint:tunnel?0x2b2944:bridge?0x807987:asphalt,0,0,-dw,dw)
+ if(at(i).terrain&&i%5===0)strip(i,-w*.72,w*.72,new T.Color(tint).lerp(new T.Color(0xffffff),.24).getHex(),.02)
+ if(jumps.some(j=>i>=j-13&&i<j&&((j-i)%4<2)))strip(i,-w*.84,w*.84,0xff8426,.035,.035,-dw*.84,dw*.84)
  if(i%10<4&&w>4.5)strip(i,-.09,.09,0xfff4cf,.025)
  for(const s of [-1,1]){
  const x=w*s,y=edge*s
@@ -67,7 +69,7 @@ for(let i=0;i<N;i++){
  strip(i,x-s*.25,x,0xfff9dc,.03,.03,s*dw)
  strip(i,x,x+s*.8,i%6<3?red:0xffffff,.04,.04,s*dw)
  strip(i,x+s*.8,y,bridge?0xc5ad9c:grass,.02,.02,s*dw,s*de)
- strip(i,y,y,tunnel?0x715780:w<4.8?(i%4<2?ink:gold):i%12<6?0xffdfad:0xe0aa89,-1,tunnel?9:1.15,s*de)
+ strip(i,y,y,tunnel?0x282943:w<4.8?(i%4<2?ink:gold):i%12<6?0xffdfad:0xe0aa89,-1,tunnel?9:1.15,s*de)
  strip(i,y,y+s*.6,0xfff0c3,1.16,1.16,s*de)
  if(!bridge)strip(i,y,y+s*15,grass,-.12,-.55,s*de)
  else strip(i,y,y+s*25,course===5?accent:0x27bef3,-6,-6,s*de)
@@ -111,7 +113,17 @@ for(let i=0;i<N;i++){
  if(!course&&i%55===0&&(i<430||i>1600))tower(base(i,33*s),0,12+6*Math.sin(i)**2)
  if(bridge&&i%6===0)box(base(i,s*edge),gold,0,1.3,0,.6,3,.6)
  }
- if(tunnel){strip(i,-13,13,0x45395d,8);if(i%6===0)box(base(i),0xffd75d,0,7.8,0,24,.3,.5)}
+ if(tunnel){
+ const rib=i%9===0||!at(i-1).tunnel||!at(i+1).tunnel
+ strip(i,-edge,edge,rib?accent:0x181a35,8,8,-de,de)
+ for(const s of [-1,1]){
+ const x=s*(edge-.08)
+ strip(i,x,x,rib?accent:0x454667,1.15,6,s*de)
+ strip(i,x,x-s*2,rib?0xffe797:0x313657,6,7.97,s*de)
+ strip(i,x-s*.03,x-s*.03,i%8<6?accent:0xfaf6cc,1.35,1.55,s*de)
+ strip(i,s*1.5,s*1.8,i%9<6?0xfff6cb:ink,7.94)
+ }
+ }
  if(i%10===0){
  const bend=Math.sin(at(i+22).yaw-at(i).yaw)
  if(Math.abs(bend)>.28){
@@ -202,12 +214,12 @@ land.traverse(o=>{if(o instanceof T.Mesh&&o.material.map)labels.push(o)})
 labels.forEach(o=>scene.attach(o))
 for(const batch of parts.values())scene.add(new T.Mesh(mergeGeometries(batch),new T.MeshLambertMaterial({vertexColors:true,flatShading:true})))
 const padModels:T.Group[]=[]
-for(const i of [...pads,jumpAt]){
+for(const i of [...pads,...jumps]){
  const g=base(i)
  scene.add(g);padModels.push(g)
  g.scale.x=Math.min(1,(at(i).w-.25)/5)
  g.rotateX(Math.atan((at(i+1).p.y-at(i-1).p.y)/2))
- box(g,i===jumpAt?0xf55718:0x05bdeb,0,.065,0,10,.04,3)
+ box(g,jumps.includes(i)?0xf55718:0x05bdeb,0,.065,0,10,.04,3)
  for(const x of [-3,0,3])for(const side of [-1,1])
  box(g,0xfffcd7,x+side*.54,.1,0,.38,.025,1.8).rotation.y=side*.73
 }

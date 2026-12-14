@@ -71,6 +71,7 @@ let items=new ItemRace([])
 bindItems(index=>{
  if(state!=='run'||paused||document.querySelector('dialog[open]'))return
  if(net.online)net.useItem(index)
+ else if(index===4)items.combine(car)
  else if(index===3)items.ultimate(car)
  else items.use(car,index)
 })
@@ -363,9 +364,9 @@ function draw(){
  const q=at(nearest(cam.position,i))
  const x=cam.position.clone().sub(q.p).dot(q.r)
  cam.position.addScaledVector(q.r,T.MathUtils.clamp(x,-q.limit,q.limit)-x)
- cam.position.y=q.p.y+2.85+wide*(8+extra*7)
+ cam.position.y=q.p.y+2.85+car.height*.63+wide*(8+extra*7)
  const target=p.clone().addScaledVector(dir,8-wide*2)
- target.y=at(nearest(target,i)).p.y+.75
+ target.y=at(nearest(target,i)).p.y+.75+car.height*.38
  const shake=car.kick*car.bump/17
  cam.position.y+=shake*.11*Math.sin(car.ticks*2)
  cam.lookAt(target)

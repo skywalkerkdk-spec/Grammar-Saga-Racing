@@ -1,7 +1,7 @@
 import {models,rivals} from './world'
 import {Mesh,Matrix4,Color,Group,BoxGeometry,MeshBasicMaterial,IcosahedronGeometry} from 'three'
 import {grass,sky as skyColor,asphalt,accent} from './courses'
-import {at,pads,jumpAt,wrap} from './track'
+import {at,pads,jumps,tint,wrap} from './track'
 import {Vector3,PerspectiveCamera} from 'three'
 import type {Race} from './race'
 
@@ -51,9 +51,14 @@ export class Lite {
  const sign=(Math.cos(car.yaw-at(car.i).yaw)<0?-1:1)*(mirror?-1:1)
  for(let n=145;n>=-7;n--){
  const i=car.i+n*sign,j=i+sign,a=at(i).w,b=at(j).w
- poly(paving,point(i,-a),point(i,a),point(j,b),point(j,-b))
- const pad=[...pads,jumpAt].find(k=>Math.abs(wrap(i)-k)<=1)
- if(pad&&!car.lesson.zone(car.i,car.lap.number))poly(pad===jumpAt?'#ff7626':'#10dbee',point(i,-5),point(i,5),point(j,5),point(j,-5))
+ if(at(i).tunnel){
+ const left=a+at(i).shoulder,right=b+at(j).shoulder
+ poly(i%9?'#242137':tree,point(i,-left,8),point(i,left,8),point(j,right,8),point(j,-right,8))
+ for(const s of [-1,1])poly(i%9?'#464367':tree,point(i,s*left),point(i,s*left,8),point(j,s*right,8),point(j,s*right))
+ }
+ poly(at(i).terrain?new Color(tint).getStyle():paving,point(i,-a),point(i,a),point(j,b),point(j,-b))
+ const pad=[...pads,...jumps].find(k=>Math.abs(wrap(i)-k)<=1)
+ if(pad&&!car.lesson.zone(car.i,car.lap.number))poly(jumps.includes(pad)?'#ff7626':'#10dbee',point(i,-5),point(i,5),point(j,5),point(j,-5))
  for(const s of [-1,1]){
  poly(Math.floor(i/3)%2?'#fff':'#ff4952',point(i,s*a),point(i,s*(a+1)),point(j,s*(b+1)),point(j,s*b))
  poly('#dfac76',point(i,s*(a+at(i).shoulder)),point(i,s*(a+at(i).shoulder),1),point(j,s*(b+at(j).shoulder),1),point(j,s*(b+at(j).shoulder)))

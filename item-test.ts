@@ -66,3 +66,20 @@ assert.equal(a.speed,28)
 match.tick()
 assert.equal(a.speed,5);assert.equal(a.boost,0);assert.equal(a.bag.impactTime,72)
 console.log('reverse, oil, warning and hit OK')
+for(const [source,target] of [[1,10],[2,12],[3,12],[4,11],[5,13],[6,10],[7,11],[8,9],[9,11]]){
+ const r=new Race(),other=new Race(),ally=new Race()
+ r.team=ally.team=1;other.team=2;other.i=4
+ const g=new ItemRace([r,ally,other])
+ r.bag.slots=[source,4,source]
+ g.combine(r)
+ assert.deepEqual(r.bag.slots,source===4?[target,0,4]:[target,4,0])
+ for(let n=0;n<12;n++)g.tick()
+ g.use(r,0)
+ assert.equal(r.bag.slots[0],0)
+ assert.equal(ally.bag.slow,0)
+ if(target===11)assert.equal(ally.bag.safe,240)
+ if(target===10||target===12)assert(other.bag.slow)
+ if(target===13)assert.equal(r.boost,300)
+ if(target===9)assert.equal(r.bag.phase,180)
+}
+console.log('Fusion recipes and team effects OK')

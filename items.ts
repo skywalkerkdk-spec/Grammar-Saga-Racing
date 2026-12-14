@@ -1,8 +1,16 @@
 import type {Race} from './race.ts'
 import {at,wrap} from './track.ts'
-export const labels=['','별 유도탄','물폭탄','바나나','보호막','부스터','기름']
+export const labels=['','별 유도탄','물폭탄','바나나','보호막','부스터','기름','정화','자석','날개','번개','결계','충격파','초가속']
+const recipes=[0,10,12,12,11,13,10,11,9,11]
+export function fusion(slots:number[]){
+ for(let i=0;i<slots.length;i++){
+ const result=recipes[slots[i]],j=slots.indexOf(slots[i],i+1)
+ if(result&&j>=0)return {i,j,result}
+ }
+}
 export type Hazard={kind:number,x:number,y:number,z:number,ttl:number,owner:number}
 export class Bag{
+ flash=0
  power=0
  phase=0
  drafting=false
@@ -30,6 +38,12 @@ export class ItemRace{
  hazards:Hazard[]=[]
  cars:Race[]
  constructor(cars:Race[]){this.cars=cars}
+ combine(r:Race){
+ const b=r.bag,pair=fusion(b.slots)
+ if(!pair||b.lock||r.lap.done||r.offline)return
+ b.slots[pair.i]=pair.result;b.slots[pair.j]=0
+ b.lock=12;b.say(labels[pair.result]+' 합성 완료 · '+(pair.i+1)+'번')
+ }
  ultimate(r:Race){
  const b=r.bag,t=r.talent
  if(!t||r.offline||r.lap.done||b.power<100||protectedZone(r)||b.lock)return
@@ -69,13 +83,15 @@ export class ItemRace{
  boost(r)
  if(kind==='chase'&&ahead.some(x=>x.progress>r.progress&&x.progress-r.progress<45))r.boost+=90
  }
- b.power=0;b.lock=15;b.say(t.name+' · '+t.description)
+ b.flash=75;b.power=0;b.lock=15;b.say(t.name+' · '+t.description)
  }
  reward(r:Race){
  const b=r.bag,i=b.slots.indexOf(0)
  if(i<0){b.say('3칸 가득 · 정답 가속만 적용');return}
  const opponents=this.cars.filter(x=>rivals(r,x))
- const pool=!opponents.length?[5]:opponents.some(x=>x.progress>r.progress)?[1,1,2,3,4,5,6]:[3,4,5,6]
+ const ahead=opponents.filter(x=>x.progress>r.progress).length
+ const pool=!opponents.length?[5]:!ahead?[3,4,4,5,6,7]:ahead/opponents.length>=.65?
+ [1,2,4,5,5,7,8,8,9,10]:[1,1,2,3,4,5,6,7,8,9]
  const item=pool[Math.floor(Math.random()*pool.length)]
  b.slots[i]=item;b.say(labels[item]+' 획득 · '+(i+1)+'번')
  }
@@ -84,7 +100,31 @@ export class ItemRace{
  if(!Number.isInteger(index)||index<0||index>2||r.lap.done||r.offline||b.lock)return
  const kind=b.slots[index]
  if(!kind)return
- if(kind===1){
+ if(kind===7){
+ b.incoming=b.slip=b.slow=b.impactTime=0;b.safe=Math.max(b.safe,120)
+ }else if(kind===8){
+ const target=this.cars.some(x=>rivals(r,x)&&!protectedZone(x)&&x.progress>r.progress)
+ if(!target){b.say('앞에 대상 없음 · 자석 유지');return}
+ r.boost=Math.max(r.boost,210);r.cancelSlide()
+ }else if(kind===9){
+ b.phase=Math.max(b.phase,180);b.safe=Math.max(b.safe,180)
+ r.boost=Math.max(r.boost,180);r.cancelSlide()
+ }else if(kind===10||kind===12){
+ if(protectedZone(r)){b.say('문제 구간 이후 사용 가능');return}
+ const targets=this.cars.filter(x=>rivals(r,x)&&!protectedZone(x)&&!x.bag.safe&&
+ (kind===10?x.progress>r.progress:x.p.distanceTo(r.p)<28)).sort((a,b)=>b.progress-a.progress).slice(0,3)
+ if(!targets.length){b.say('대상 없음 · 아이템 유지');return}
+ for(const x of targets){
+ x.bag.safe=120
+ if(x.bag.shield){x.bag.shield=0;x.bag.say('보호막으로 방어!');continue}
+ x.bag.slow=x.talent?.pass==='clean'?30:48
+ x.bag.say(labels[kind]+' · 감속')
+ }
+ }else if(kind===11){
+ for(const x of this.cars)if(x===r||r.team&&x.team===r.team&&!x.offline&&!x.lap.done){
+ x.bag.safe=Math.max(x.bag.safe,240);x.bag.say('결계 · 4초 보호')
+ }
+ }else if(kind===1){
  const target=this.cars.filter(x=>rivals(r,x)&&x.progress>r.progress&&!protectedZone(x)&&!x.bag.safe&&!x.bag.incoming).sort((a,b)=>a.progress-b.progress)[0]
  if(!target){b.say('앞에 대상 없음 · 아이템 유지');return}
  target.bag.incoming=90;target.bag.say('별 유도탄 접근! 보호막 사용')
@@ -97,7 +137,7 @@ export class ItemRace{
  b.shield=r.talent?.pass==='shell'?480:360
  }else{
  if(r.boost){b.say('가속 종료 후 사용 가능');return}
- r.boost=r.talent?.pass==='boost'?180:150;r.turbo=0;r.cancelSlide()
+ r.boost=kind===13?300:r.talent?.pass==='boost'?180:150;r.turbo=0;r.cancelSlide()
  }
  b.slots[index]=0;b.lock=15;b.say(labels[kind]+(kind===2?' · 30m 앞':kind===3||kind===6?' · 뒤에 설치':' 사용'))
  }
@@ -126,6 +166,7 @@ export class ItemRace{
  for(const r of this.cars){
  const b=r.bag
  const t=r.talent
+ if(b.flash)b.flash--
  if(b.phase)b.phase--
  if(t?.pass==='draft')b.drafting=this.cars.some(x=>rivals(r,x)&&x.progress>r.progress&&x.progress-r.progress<12&&Math.abs(x.side-r.side)<2)
  if(b.shield)b.shield--

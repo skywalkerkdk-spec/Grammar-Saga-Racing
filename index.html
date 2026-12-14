@@ -183,6 +183,8 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 #shopFeature #shopAction{background:#ffda52;color:#0c2142;font-size:17px;min-height:43px}
 #shopFeature #shopAction:disabled{background:#344d71;color:#d6e2f4;cursor:default}
 #shopTalent{text-align:center;color:#ffe49b;font-size:clamp(11px,1.5vw,14px);white-space:pre-line;line-height:1.45;margin-bottom:4px}
+#itemTray #combine{position:absolute;bottom:100%;left:0;width:96px;height:36px;min-height:36px;margin-bottom:4px;border-radius:12px;color:#ffec92;font-size:13px}
+@media(max-height:500px){#itemTray #combine{width:76px;font-size:11px}}
 #itemTray #ultimate{border-color:#c69aff;opacity:1;word-break:keep-all;line-height:1.15}
 #shopHelp{font-size:13px;color:#bcd4f5;text-align:center}
 @media(max-width:680px){
@@ -213,13 +215,22 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
  #itemTray:not([hidden]){right:calc(3% + 86px);bottom:5%;left:auto;flex-direction:column-reverse;gap:5px}
  #itemTray button{width:46px;height:46px}
 }
+@media(min-width:901px) and (min-height:521px) and (pointer:fine){
+ #speed{right:3%;left:auto;bottom:6%;transform:none}
+}
 /* Touch devices: keyboard legend is PC-only; portrait items sit in the bottom row between wheel and brake */
 @media(pointer:coarse){#controls{display:none}}
 @media(pointer:coarse) and (orientation:portrait),(max-width:600px) and (orientation:portrait){
- #itemTray:not([hidden]){right:auto;left:calc(4% + min(25vw,120px) + 8px);bottom:5%;flex-direction:row;gap:4px}
+ #itemTray:not([hidden]){right:auto;left:50%;transform:translateX(-50%);bottom:5%;display:grid;grid-template-columns:repeat(2,46px);gap:4px}
  #itemTray button{width:46px;height:50px}
 }
 #wheel{white-space:nowrap;padding:0;font-size:clamp(15px,4.6vw,25px);letter-spacing:-1px}
+@media(orientation:portrait) and (max-width:600px), (pointer:coarse) and (orientation:portrait){
+ #itemTray #combine{left:auto;right:calc(100% + 9px);bottom:calc(min(25vw,120px) + 8px);width:80px;font-size:11px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #itemTray #combine{left:auto;right:calc(100% + 5px);bottom:0}
+}
 /* Landscape phones: give the kart preview half the shop instead of a thin side column */
 @media(max-height:500px) and (orientation:landscape){
  #shopFeature{width:46%;display:grid;grid-template-columns:55% 1fr;grid-template-rows:1fr auto auto auto auto;align-items:center;padding:8px;gap:4px 8px}
@@ -261,7 +272,7 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 <aside id="controls" aria-label="키보드 조작 및 배기음">
 <button id="themeSound" style="font:inherit;padding:4px 9px;background:#24446e;color:white">♫ 소리 켜기</button>
 <span>자동 가속</span><span><kbd>← → / A D</kbd>조향</span><span><kbd>↓ / S</kbd>감속 · 계속 누르면 후진</span>
-<span><kbd>Shift</kbd>드리프트</span><span><kbd>Space</kbd>부스터</span><span><kbd>F</kbd>필살기 · 정답 충전</span>
+<span><kbd>Shift</kbd>드리프트</span><span><kbd>Space</kbd>부스터</span><span><kbd>F</kbd>필살기 · 정답 충전</span><span><kbd>G</kbd>합성</span>
 <span><kbd>1 2 3</kbd>아이템</span><span><kbd>C</kbd>후방</span><span><kbd>R</kbd>복귀</span>
 <span><kbd>Esc</kbd><span id="escAction">일시정지</span></span>
 <label>배기음<input type="range" id="engineVolume" min="0" max="100" step="5" value="25" aria-label="배기음 크기"><output id="engineValue" for="engineVolume">25%</output></label>

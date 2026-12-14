@@ -12,7 +12,7 @@ export function grid(count=fieldSize-1){
  return r
  })
 }
-import type {ItemRace} from './items.ts'
+import {fusion,type ItemRace} from './items.ts'
 export const aiLabels=['혼합','하','중','상']
 export function skillFor(setting:number,n:number){
  return setting===0?[3,1,2][n%3]:setting
@@ -35,10 +35,11 @@ export function driveBot(r:Race,n:number,setting:number,items?:ItemRace){
  if(r.bag.power>=100&&r.ticks%60===0)items.ultimate(r)
  const b=r.bag
  if(!b.lock&&(r.ticks+n*11)%[1,95,45,15][skill]===0){
+ if(skill>1&&fusion(b.slots))items.combine(r)
  const shield=b.slots.indexOf(4)
  if(b.incoming&&shield>=0&&!b.shield)items.use(r,shield)
  else{
- const slot=b.slots.findIndex(k=>k&&!(k===4&&b.shield)&&!(k===5&&(r.boost||skill>1&&bend>.45))&&
+ const slot=b.slots.findIndex(k=>k&&(!(k===8||k===10)||items.cars.some(x=>x.progress>r.progress&&!x.offline&&!x.lap.done&&(!r.team||x.team!==r.team)))&&!(k===4&&b.shield)&&!(k===5&&(r.boost||skill>1&&bend>.45))&&
  (k!==1||items.cars.some(x=>x!==r&&!x.offline&&!x.lap.done&&x.progress>r.progress&&(!r.team||x.team!==r.team)&&!x.bag.incoming&&!x.bag.safe&&!x.lesson.zone(x.i,x.lap.number))))
  if(slot>=0)items.use(r,slot)
  }

@@ -47,6 +47,12 @@ for(const keyboard of [true,false]){
  else await p.locator('#ultimate').click()
  assert.equal(await p.evaluate(()=>window.bag().power),0)
 }
+for(const keyboard of [true,false]){
+ await p.evaluate(()=>{Object.assign(window.bag(),{slots:[5,1,5],lock:0});window.refresh()})
+ if(keyboard)await p.keyboard.press('KeyG')
+ else await p.locator('#combine').click()
+ assert.deepEqual(await p.evaluate(()=>window.bag().slots),[13,1,0])
+}
 assert.deepEqual(errors,[])
 console.log('Item buttons + keyboard OK')
 }finally{await b.close()}
