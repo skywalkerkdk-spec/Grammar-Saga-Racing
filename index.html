@@ -146,13 +146,13 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 @media(max-height:450px){#itemTray:not([hidden]){bottom:4%;left:calc(5% + min(25vw,120px))}#controls{font-size:11px;gap:3px 6px}#controls input{width:50px}}
 </style>
 <aside id="controls" aria-label="키보드 조작 및 배기음">
-<span>자동 가속</span><span><kbd>← → / A D</kbd>조향</span><span><kbd>↓ / S</kbd>감속</span>
+<span>자동 가속</span><span><kbd>← → / A D</kbd>조향</span><span><kbd>↓ / S</kbd>감속 · 계속 누르면 후진</span>
 <span><kbd>Shift</kbd>드리프트</span><span><kbd>Space</kbd>부스터</span>
 <span><kbd>1 2 3</kbd>아이템</span><span><kbd>C</kbd>후방</span><span><kbd>R</kbd>복귀</span>
 <span><kbd>Esc</kbd><span id="escAction">일시정지</span></span>
 <label>배기음<input type="range" id="engineVolume" min="0" max="100" step="5" value="25" aria-label="배기음 크기"><output id="engineValue" for="engineVolume">25%</output></label>
 </aside>
-<div id="hud" hidden><canvas id="itemEffects"></canvas><div id="itemTray" hidden></div><div id="itemNotice" hidden></div><div id="contact"></div><div id="warning"></div><div id="quiz"></div><div id="linkstate"></div><div id="stats"></div><canvas id="map" width="240" height="240"></canvas><div id="speed"></div><button id="pause">Ⅱ</button><button id="reset">복귀</button><button id="audio">소리 켬</button><button id="mirror">미러</button><button id="wheel">◀ ⊕ ▶</button><button id="brake">감속</button><button id="slide">드리프트</button><button id="fire">BOOST</button><div id="msg"></div></div>
+<div id="hud" hidden><canvas id="itemEffects"></canvas><div id="itemTray" hidden></div><div id="itemNotice" hidden></div><div id="contact"></div><div id="warning"></div><div id="quiz"></div><div id="linkstate"></div><div id="stats"></div><canvas id="map" width="240" height="240"></canvas><div id="speed"></div><button id="pause">Ⅱ</button><button id="reset">복귀</button><button id="audio">소리 켬</button><button id="mirror">미러</button><button id="wheel">◀ ⊕ ▶</button><button id="brake">감속<br>후진</button><button id="slide">드리프트</button><button id="fire">BOOST</button><div id="msg"></div></div>
 <div id="panel"><small>GRAMMAR SAGA　 /　 RACING</small><h1>GRAMMAR<br>SAGA <em>RACING</em></h1><div id="info">크로노 마을　·　25대 스피드전 · 3 LAP</div><div id="options"><canvas id="route" width="240" height="240" aria-label="선택한 코스 경로"></canvas><select aria-label="코스" id="course"></select><select aria-label="경기 모드" id="mode"><option value="english">영어 그랑프리</option><option value="speed">스피드전</option></select><label id="difficulty">문제 난이도 <select id="level" aria-label="문제 난이도"><option value="1">Beginner</option><option value="2">Intermediate</option><option value="3">Expert</option></select></label></div><div hidden id="teamResult"></div><div hidden id="review"></div><section id="roster"><button id="prev" aria-label="이전 캐릭터">‹</button><div id="choices"></div><button id="next" aria-label="다음 캐릭터">›</button></section><div id="selection"></div><button id="multi">온라인 대전　2~26명</button>
 <div id="net" hidden>
 <div id="enter">
@@ -164,9 +164,9 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 <input id="code" placeholder="방 코드 6자리" aria-label="방 코드" inputmode="numeric" maxlength="6"> <button id="join">방 참가</button></section>
 <details id="itemGuide"><summary>영어 그랑프리 · 정답 아이템 사용법</summary>
 정답마다 가속과 아이템 1개를 얻습니다. 최대 3개까지 보관하며 숫자 1·2·3 또는 해당 칸을 눌러 사용하세요. 문제 구간에서는 사용과 공격이 잠시 멈춥니다.<br>
-🌠 별 유도탄　앞선 상대를 추적해 감속<br>
+🌠 별 유도탄　앞선 상대에게 1.5초 경고 후 급감속<br>
 💦 물폭탄　30m 앞에 감속 웅덩이 설치<br>
-🍌 바나나　뒤에 미끄러운 껍질 설치<br>
+🍌 바나나　뒤에 껍질 설치 · 밟으면 두 바퀴 회전<br>🛢️ 기름　뒤에 넓은 기름 웅덩이 · 여러 카트 회전<br>
 🛡️ 보호막　6초 동안 공격 한 번 방어<br>
 ⚡ 부스터　2.5초 가속
 </details></div>

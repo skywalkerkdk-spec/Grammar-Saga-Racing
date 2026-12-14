@@ -13,7 +13,7 @@ function impulse(r:Race,x:number,z:number,imp:number,hit:number){
  const lateral=x*Math.cos(r.yaw)+z*Math.sin(r.yaw)
  r.velocity.x+=x*imp
  r.velocity.z+=z*imp
- r.speed=Math.min(36,r.velocity.length())
+ r.speed=(r.speed<0?-1:1)*Math.min(36,r.velocity.length())
  if(hit<.85||r.bump>0)return
  r.bump=17
  r.kick=Math.min(1,.21+hit/14)
@@ -21,7 +21,7 @@ function impulse(r:Race,x:number,z:number,imp:number,hit:number){
  r.yaw+=lateral*.16*r.kick
  r.speed*=1-.12*r.kick
  if(hit>5){r.cancelSlide();r.turbo=0}
- r.velocity.setLength(r.speed)
+ r.velocity.setLength(Math.abs(r.speed))
 }
 export function contacts(field:Race[]){
  const active=field.filter(r=>!r.lap.done&&!r.lesson.zone(r.i,r.lap.number))

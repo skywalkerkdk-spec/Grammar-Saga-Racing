@@ -58,6 +58,8 @@ try{
  assert.deepEqual(host.state.bag.slots,[0,0,0])
  assert.equal(host.state.cars[0][12],0)
  assert(host.state.cars[0][7]>0)
+ host.send({op:"input",seq:5,turn:0,brake:true,reverse:true})
+ await until(()=>host.state.ack===5&&host.state.cars[0][7]<0)
  racers[12].ws.close()
  await until(()=>!host.room.roster[12].connected)
  const back=await join({code,token:racers[12].token})

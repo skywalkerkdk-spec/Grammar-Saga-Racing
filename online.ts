@@ -192,6 +192,6 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  }
  setInterval(()=>{
  if(!closed&&!$('hud').hidden&&ws?.readyState===1&&ws.bufferedAmount<8192)
- send({op:'input',seq:++seq,turn:input.turn,brake:input.brake||document.hidden||!!document.querySelector('dialog[open]'),slide:input.slide,fire:input.fire})
+ send({op:'input',seq:++seq,turn:input.turn,reverse:input.brake&&!document.hidden&&!document.querySelector('dialog[open]'),brake:input.brake||document.hidden||!!document.querySelector('dialog[open]'),slide:input.slide,fire:input.fire})
  },33)
 }

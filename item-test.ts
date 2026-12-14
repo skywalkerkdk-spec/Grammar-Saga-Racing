@@ -38,3 +38,31 @@ for(const ok of [true,false]){
  assert.deepEqual(r.bag.slots,ok?[5,0,0]:[0,0,0])
 }
 console.log('items, grades, capacity, targeting, shield, zones, teammates OK')
+const driver=new Race()
+const start=driver.p.clone()
+for(let i=0;i<60;i++)driver.step(0,true,false,false,true)
+assert(driver.speed< -7&&driver.p.distanceTo(start)>3)
+const angle=driver.yaw
+driver.step(1,true,false,false,true)
+assert(driver.yaw<angle)
+for(let i=0;i<45;i++)driver.step(0)
+assert(driver.speed>0)
+const a=new Race(),b=new Race(),c=new Race()
+const match=new ItemRace([a,b,c])
+place(a,20);place(b,17);place(c,12)
+a.bag.slots=[6,0,0]
+match.use(a,0);match.tick()
+assert.equal(b.bag.slip,72)
+place(c,17);match.tick()
+assert.equal(c.bag.slip,72)
+assert.equal(match.hazards.length,1)
+place(c,10);c.bag.slots[0]=1
+for(let i=0;i<125;i++)match.tick()
+match.use(c,0)
+assert.equal(a.bag.incoming,90)
+a.speed=28;a.boost=90
+for(let i=0;i<89;i++)match.tick()
+assert.equal(a.speed,28)
+match.tick()
+assert.equal(a.speed,5);assert.equal(a.boost,0);assert.equal(a.bag.impactTime,72)
+console.log('reverse, oil, warning and hit OK')

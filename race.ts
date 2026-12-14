@@ -64,7 +64,7 @@ export class Race{
  this.velocity.setScalar(0)
  this.speed=this.steer=this.stuck=0
  }
- step(turn:number,brake=false,slide=false,fire=false){
+ step(turn:number,brake=false,slide=false,fire=false,reverse=false){
  if(this.lap.done)return
  this.ticks++
  if(this.bump>0)this.bump--
@@ -77,7 +77,7 @@ export class Race{
  if(this.jump)this.jump--
  if(!held&&fire&&this.charge>=100&&!this.boost){this.charge=0;this.boost=150;this.turbo=0}
  if(this.lost)this.lost--
- const eligible=!held&&!this.grass&&!this.jump&&!this.wrong&&this.speed>=12
+ const eligible=!this.bag.slip&&!held&&!this.grass&&!this.jump&&!this.wrong&&this.speed>=12
  if(!eligible)this.cancelSlide()
  if(eligible&&slide&&Math.abs(turn)>.08){
  if(this.driftSign!==Math.sign(turn))this.cancelSlide()
@@ -91,12 +91,15 @@ export class Race{
  const cap=zone?24:this.bag.slow?10:this.bag.slip?15:l.effect>0?36:l.effect<0?18:this.boost?36:this.turbo?32:28
  // Replace auto-throttle with drag during the slide. Prolonged slides lose more grip.
  const loss=.12+.18*Math.min(1,Math.max(0,(this.drift-60)/90))
- const drive=this.drift?this.speed*(Math.pow(1-loss,1/60)-1)*60:brake?0:cap>28?18:7
- this.speed=Math.min(cap,Math.max(0,this.speed+(drive-(brake?14:0)-(this.grass?this.speed*.92:0))/60))
- if(this.bag.slip&&!zone)this.yaw+=.034*Math.sin(this.bag.slip*.43)
+ const drive=brake?0:this.drift?this.speed*(Math.pow(1-loss,1/60)-1)*60:cap>28?18:7
+ const backing=reverse&&brake&&!this.jump
+ const wasReverse=this.speed<0
+ this.speed=Math.min(cap,Math.max(backing||(!brake&&wasReverse)?-8:0,this.speed+(drive-(brake?(this.speed>0?14:8):wasReverse?-9:0)-(this.grass?this.speed*.92:0))/60))
+ if(this.bag.slip&&!zone)this.steer=0
  this.yaw+=(this.drift?1.32:1)*this.steer*Math.min(this.speed/9,1)*(1.95-.033*this.speed)/60
  const dir=new Vector3(Math.sin(this.yaw),0,-Math.cos(this.yaw))
- this.velocity.normalize().lerp(dir,this.drift?.065:.24).normalize().multiplyScalar(this.speed)
+ if(this.speed<0||wasReverse)this.velocity.copy(dir).multiplyScalar(this.speed)
+ else this.velocity.normalize().lerp(dir,this.drift?.065:.24).normalize().multiplyScalar(this.speed)
  if(l.effect)l.effect-=Math.sign(l.effect)
  if(zone){
  const q=at(l.gate),distance=this.p.clone().sub(q.p).dot(q.t)
@@ -142,7 +145,7 @@ export class Race{
  const out=this.velocity.dot(r)
  if(out*side>0)this.impact=Math.abs(out)
  if(out*side>0)this.velocity.addScaledVector(r,-out)
- this.speed=this.velocity.length()
+ this.speed=(this.speed<0?-1:1)*this.velocity.length()
  }
  if(Math.abs(side)<at(this.i).limit-.45)this.scraping=false
  if(this.pending){

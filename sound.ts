@@ -183,3 +183,14 @@ export function itemCue(hit:boolean){
  if(hit)chime([330,247,165],.055)
  else chime([784,1175],.06)
 }
+
+export function targetAlert(urgent:boolean){
+ const hz=urgent?1040:780
+ note(hz,hz*1.22,.105,.21,0,'triangle')
+ note(hz,hz*1.22,.085,.16,.125,'triangle')
+}
+export function kartImpact(){
+ if(!master||muted)return
+ burst(1400,90,.32,.45)
+ note(185,45,.42,.32,0,'triangle')
+}

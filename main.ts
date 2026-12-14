@@ -102,7 +102,7 @@ function receive(s:net.Snapshot){
  const r=participants[index]
  if(initial||Math.hypot(a[1]-r.p.x,a[3]-r.p.z)>5){r.p.set(a[1],a[2],a[3]);r.yaw=a[4]}
  r.i=a[5];r.lap.number=a[6];r.speed=a[7];r.drift=a[8];r.jump=a[9]
- r.lap.done=!!a[10];r.steer=a[12]
+ r.lap.done=!!a[10];r.steer=a[12];r.bag.slip=a[14]||0;r.bag.impactTime=a[15]||0
  })
  const {effect,...own}=s.self
  Object.assign(car,own)
@@ -198,7 +198,7 @@ function tick(auto=false){
  if(state==='count'){if(count%60===0)sound.startSignal(false);if(--count===0){state='run';sound.playMusic(0);sound.startSignal(true)};return}
  if(state!=='run')return
  if(import.meta.env.DEV&&auto)pilot(car,0)
- else car.step(input.turn,input.brake,input.slide,input.fire)
+ else car.step(input.turn,input.brake,input.slide,input.fire,true)
  bots.forEach(pilot)
  contacts(items.cars)
  items.tick()
@@ -222,7 +222,10 @@ function draw(){
  function place(kart:T.Object3D,r:Race){
  kart.position.copy(r.p);kart.position.y+=r.height+(racing?.024:0)
  const slope=Math.atan((at(r.i+2).p.y-at(r.i-2).p.y)/4)*Math.cos(r.yaw-at(r.i).yaw)
- kart.rotation.set(slope,-r.yaw-(r.drift?r.steer*.22:0),-r.steer*.055,'YXZ')
+ const spin=r.bag.slip*4*Math.PI/72
+ const recoil=Math.max(0,(r.bag.impactTime-45)/27)
+ kart.position.y+=.48*Math.sin(Math.PI*recoil)
+ kart.rotation.set(slope+recoil*.45,spin-r.yaw-(r.drift?r.steer*.22:0),-r.steer*.055,'YXZ')
  }
  models.forEach(({kart,wheels,rims,handle,jets},id)=>{
  kart.visible=id===selected%4
@@ -232,7 +235,7 @@ function draw(){
  wheels.forEach(w=>w.rotation.y=w.position.z<0?-steer*.46:0)
  rims.forEach(w=>w.rotation.x=-car.ticks*speed/22)
  handle.rotation.z=-steer
- jets.visible=car.lesson.effect>0||(!personal&&!car.lesson.effect&&!!(car.boost||car.turbo))
+ jets.visible=!car.bag.slow&&!car.bag.slip&&speed>=0&&(car.lesson.effect>0||(!personal&&!car.lesson.effect&&!!(car.boost||car.turbo)))
  })
  rivals.forEach((kart,j)=>{
  const r=bots[j],distance=p.distanceToSquared(r.p)
@@ -271,7 +274,7 @@ function draw(){
  $('warning').textContent=personal||state!=='run'||car.wrong?'':ahead.w<4.5&&at(i).w>ahead.w+.5?'⚠ 도로 좁아짐':Math.abs(Math.sin(ahead.yaw-at(i).yaw))>.78?(Math.sin(ahead.yaw-at(i).yaw)>0?'급커브  ❯❯':'❮❮  급커브'):''
 
  $('stats').innerHTML='<b>'+rank()+'위 / '+(1+bots.length)+'　LAP '+car.lap.number+' / 3</b><br>'+time()+(net.myTeam?' <span style="color:'+teamColors[net.myTeam]+'">'+net.myTeam+'팀</span>':'')
- $('speed').innerHTML=Math.round(speed*3.6)+' <b>KM/H</b>'
+ $('speed').innerHTML=(speed<0?'R ◀ ':'')+Math.round(Math.abs(speed)*3.6)+' <b>KM/H</b>'
  const charge=Math.floor(car.charge)
  $('speed').innerHTML+='<span style="background:linear-gradient(90deg,#7441ed '+charge+'%,#233969 '+charge+'%)">'+(car.lesson.zone(i,car.lap.number)?'QUIZ · 86 km/h':car.boost?'BOOST '+(car.boost/60).toFixed(1):car.lost?'벽 충돌 · 게이지 감소':car.ready?'탈출 준비':car.drift?'DRIFT '+charge:car.pending?'차체 정렬':car.turbo?(car.mini?'미니 터보!':'가속 패드'):'BOOST '+charge+'%')+'</span>'
  $('fire').classList.toggle('ready',charge===100)

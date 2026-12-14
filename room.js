@@ -86,7 +86,7 @@ port.on('message',({id,m})=>{
  }
  }else if(m.op==='input'&&Number.isSafeInteger(m.seq)&&m.seq>p.seq&&Number.isFinite(m.turn)){
  p.seq=m.seq;p.last=Date.now()
- p.input={turn:Math.min(1,Math.max(-1,m.turn)),brake:!!m.brake,fire:!!m.fire,slide:!!m.slide}
+ p.input={turn:Math.min(1,Math.max(-1,m.turn)),reverse:!!m.reverse,brake:!!m.brake,fire:!!m.fire,slide:!!m.slide}
  }else if(m.op==='recover'&&frame>0&&!p.rank&&frame-(p.recovered??-180)>120){
  p.car.recover();p.recovered=frame
  }
@@ -100,7 +100,7 @@ function step(){
  const r=p.car
  if(!p.id){r.ticks++;continue}
  const u=Date.now()-p.last<400?p.input:{brake:true}
- r.step(u.turn||0,u.brake,u.slide,u.fire)
+ r.step(u.turn||0,u.brake,u.slide,u.fire,u.reverse)
  playing.push(r)
  if(r.lap.done)p.rank=++place
  }
@@ -134,7 +134,7 @@ function snapshot(){
  const ordered=[...field].sort((a,b)=>(a.rank||99)-(b.rank||99)||Number(!!a.withdrawn)-Number(!!b.withdrawn)||b.car.progress-a.car.progress)
  const cars=field.map(p=>{
  const r=p.car
- return [p.no,+r.p.x.toFixed(3),+r.p.y.toFixed(3),+r.p.z.toFixed(3),+r.yaw.toFixed(4),r.i,r.lap.number,+r.speed.toFixed(2),r.drift,r.jump,r.lap.done,!p.id||r.lesson.zone(r.i,r.lap.number),+r.steer.toFixed(2),ordered.indexOf(p)+1]
+ return [p.no,+r.p.x.toFixed(3),+r.p.y.toFixed(3),+r.p.z.toFixed(3),+r.yaw.toFixed(4),r.i,r.lap.number,+r.speed.toFixed(2),r.drift,r.jump,r.lap.done,!p.id||r.lesson.zone(r.i,r.lap.number),+r.steer.toFixed(2),ordered.indexOf(p)+1,r.bag.slip,r.bag.impactTime]
  })
  for(const p of field){
  if(!p.id||p.sentFinish)continue
