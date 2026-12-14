@@ -13,7 +13,7 @@ import {contacts} from './contact'
 import {getLevel,begin,quiz,results,mx,mz} from './school'
 import {Lite} from "./lite"
 import * as T from 'three'
-import {scene,models,celebrate,prepareField,rivals,tagRival,setSpriteRiders,pixelLook} from './world'
+import {scene,models,celebrate,prepareField,rivals,tagRival,setSpriteRiders,pixelLook,faceRiders} from './world'
 import * as sound from './sound'
 import portraits,{names} from './portraits'
 import {grid,pilot,driveBot} from './ai'
@@ -355,7 +355,7 @@ function draw(){
  cam.fov=62+speed*8/28;cam.updateProjectionMatrix()
  if(racing)drawItems(car,cam,items.hazards,!!(car.lesson.active||car.lesson.log.length),personal)
  if(renderer instanceof Lite)renderer.draw(cam,car,input.mirror)
- else renderer.render(scene,cam)
+ else{cam.updateMatrixWorld();faceRiders(cam);renderer.render(scene,cam)}
  paint(cam,car,racing&&!input.mirror)
 }
 function frame(now:number){

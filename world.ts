@@ -424,8 +424,28 @@ function fit(mesh:T.Mesh,aspect:number){
  mesh.scale.set(h*aspect,h,1)
 }
 // Back view faces the chase camera (+z), front view faces forward (-z); y=.72 is the seat.
+const riderGroups:T.Group[]=[]
+const tmpM=new T.Matrix4(),tmpV=new T.Vector3()
+// Billboard: turn each rider toward the camera every frame (never seen edge-on);
+// back art when the camera is behind the kart, front art when it is ahead.
+export function faceRiders(cam:T.Camera){
+ for(const g of riderGroups){
+  const parent=g.parent
+  if(!parent)continue
+  let shown=true
+  for(let o:T.Object3D|null=parent;o;o=o.parent)if(!o.visible){shown=false;break}
+  if(!shown)continue
+  parent.updateWorldMatrix(true,false)
+  tmpV.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(tmpM.copy(parent.matrixWorld).invert())
+  const a=Math.atan2(tmpV.x,tmpV.z),behind=Math.abs(a)<=Math.PI/2
+  const [back,front]=g.children
+  back.visible=behind;front.visible=!behind
+  g.rotation.y=behind?a:a+Math.PI
+ }
+}
 export function riderSprites(driver:number){
  const g=new T.Group();g.name='riderSprite';g.userData.sprite=true
+ riderGroups.push(g)
  for(const view of ['back','front'] as const){
   const key=driver+view,mat=riderMaterial(driver,view)
   const mesh=new T.Mesh(unitPlane,mat)
@@ -546,7 +566,7 @@ function dress(driver:number){
   gear.get(driver)!.visible=false
   kart.traverse(o=>{if(o.name==='drivingArm')o.visible=false})
   handle.visible=false // the art already holds the wheel; a 3D ring would cover the face
-  kart.getObjectByName('riderSprite')?.removeFromParent()
+  const old=kart.getObjectByName('riderSprite');if(old){old.removeFromParent();riderGroups.splice(riderGroups.indexOf(old as T.Group),1)}
   kart.add(riderSprites(driver))
   return
  }
@@ -647,6 +667,7 @@ export function prepareField(driver:number,count:number,ids?:number[]){
  if(!rivals.includes(base))rivals.push(base)
  else{
  const copy=base.clone()
+ copy.traverse(o=>{if(o.name==='riderSprite'&&!riderGroups.includes(o as T.Group))riderGroups.push(o as T.Group)})
  copy.material=base.material.clone()
  scene.add(copy);rivals.push(copy)
  }

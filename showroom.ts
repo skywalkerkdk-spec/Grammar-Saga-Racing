@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {displayGeometry,riderSprites,riderLoaded,spriteRiders} from './world'
+import {displayGeometry,riderSprites,riderLoaded,spriteRiders,faceRiders} from './world'
 import {projectMesh} from './lite'
 import {$} from './input'
 
@@ -23,7 +23,7 @@ function createViewer(){
  model.rotation.y=angle
  const front=Math.cos(angle)>=0
  button.textContent=front?'↻ 뒷모습':'↻ 앞모습'
- if(renderer){renderer.render(scene,camera);return}
+ if(renderer){model.updateMatrixWorld(true);faceRiders(camera);renderer.render(scene,camera);return}
  const ctx=canvas.getContext('2d')!,size=canvas.width
  ctx.clearRect(0,0,size,size)
  model.updateMatrixWorld()
