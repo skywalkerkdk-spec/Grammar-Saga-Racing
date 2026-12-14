@@ -12,7 +12,7 @@ import {WebSocketServer} from 'ws'
 const rooms=new Map(),clients=new Map()
 const http=createServer(async(req,res)=>{
  const path=req.url.split('?')[0]
- if(/^\/music\/[124569]\.mp3$/.test(path)){
+ if(/^\/music\/(?:[124569]|victory)\.mp3$/.test(path)){
  const file=new URL('./dist'+path,import.meta.url)
  const info=await stat(file).catch(()=>null)
  if(!info)return res.writeHead(404).end()

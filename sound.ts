@@ -91,7 +91,10 @@ export function startSignal(go:boolean){
  if(go){chime([659,988,1318],.055);note(84,250,.48,.31,0,'triangle')}
  else{note(493,493,.18,.26);note(986,986,.13,.08)}
 }
-export function finish(){themeMusic('victory')}
+export function finish(){
+ if(victory)victory.currentTime=0
+ themeMusic('victory')
+}
 export function update(r:Race,brake=false){
  if(!motor)return
  const t=ctx.currentTime,s=sample(r),p=prev||s
@@ -140,6 +143,10 @@ let player:HTMLAudioElement|undefined,musicGain:GainNode,track=0
 let running=false,offset=0
 export function prepareMusic(id:number){
  if(track===id||location.protocol==='file:')return
+ if(!victory){
+ victory=new Audio('./music/victory.mp3')
+ victory.preload='auto'
+ }
  track=id
  player?.pause()
  player=new Audio('./music/'+id+'.mp3')
@@ -159,6 +166,13 @@ function attachMusic(){
 export function unlockMusic(){
  if(!player)return
  attachMusic()
+ if(victory&&master&&!victoryGain){
+ victoryGain=gain(master)
+ ctx.createMediaElementSource(victory).connect(victoryGain)
+ // Prime playback during the start/ready gesture, with the gain at zero.
+ const cue=victory
+ cue.play().then(()=>{if(!celebrating){cue.pause();cue.currentTime=0}}).catch(()=>{})
+ }
  const current=player
  current.play().then(()=>{if(!running||current!==player)current.pause()}).catch(()=>{})
 }
@@ -195,9 +209,20 @@ export function kartImpact(){
  note(185,45,.42,.32,0,'triangle')
 }
 
-// Chrono Village lobby. Reserve victory for the upcoming Suno recording.
+// Victory Lap Fanfare plays once. Keep its position when switching tabs.
+let victory:HTMLAudioElement|undefined,victoryGain:GainNode|undefined,celebrating=false
 let lobby:HTMLAudioElement|undefined
 export function themeMusic(next?:'lobby'|'victory'){
+ celebrating=next==='victory'
+ if(!celebrating)victory?.pause()
+ else if(victory&&master&&!victory.ended){
+ if(!victoryGain){
+ victoryGain=gain(master)
+ ctx.createMediaElementSource(victory).connect(victoryGain)
+ }
+ victoryGain.gain.value=.32
+ victory.play().catch(()=>{})
+ }
  if(next!=='lobby'){lobby?.pause();return}
  if(!master||location.protocol==='file:')return
  if(!lobby){
