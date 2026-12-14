@@ -71,6 +71,13 @@ export class Lite {
  mesh.matrixAutoUpdate=false
  mesh.matrix.copy(kart.matrixWorld);mesh.updateMatrixWorld(true)
  }
+ projectMesh(mesh,view,w,h,faces)
+ }
+ for(const face of faces.sort((a,b)=>b.d-a.d))poly(face.color,...face.p)
+ }
+}
+
+export function projectMesh(mesh:Group|Mesh,view:Matrix4,w:number,h:number,faces:{p:Vector3[],d:number,color:string}[]){
  mesh.traverseVisible(obj=>{
  if(!(obj instanceof Mesh))return
  const mat=new Matrix4().multiplyMatrices(view,obj.matrixWorld)
@@ -90,7 +97,4 @@ export class Lite {
  faces.push({p:pts,d:a.z+b.z+d.z,color})
  }
  })
- }
- for(const face of faces.sort((a,b)=>b.d-a.d))poly(face.color,...face.p)
- }
 }

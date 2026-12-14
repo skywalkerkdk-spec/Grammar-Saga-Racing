@@ -170,7 +170,10 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 #catalog strong{font-size:13px;color:#ffda52}
 #catalog .owned strong{color:#51efd1}
 #shopFeature{width:29%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center 36%,#345787,#122544 70%);border:1px solid #3a567d;border-radius:18px;padding:14px;gap:10px}
-#shopPortrait{width:90%;min-height:0;max-height:52%;object-fit:contain;filter:drop-shadow(0 9px 7px #0006)}
+#showroom{min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;max-height:66%}
+#shop #shopPortrait{width:100%;min-height:0;object-fit:contain;cursor:grab;touch-action:none;filter:drop-shadow(0 9px 7px #0006)}
+#shop #shopPortrait:active{cursor:grabbing}
+#shop #turnKart{width:auto;min-height:30px;padding:4px 12px;background:#091932aa;color:#8effed;font-size:13px}
 #shopName{font-size:23px}
 #shopPrice{color:#ffdf74}
 #shopFeature button{width:100%;flex-shrink:0}
@@ -182,8 +185,8 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
  #shopTabs{gap:4px}#shopTabs button{padding:5px;font-size:12px;flex:auto;white-space:nowrap}
  #shopBody{flex-direction:column;gap:8px}#catalog{grid-auto-rows:132px;grid-template-columns:repeat(3,1fr);gap:5px;padding:0}
  #catalog button{font-size:12px;padding:4px}#catalog img{max-height:76px}
- #shopFeature{width:100%;display:grid;grid-template-columns:66px 1fr auto;gap:5px;padding:8px;flex-shrink:0}
- #shopPortrait{grid-row:1/3;max-height:66px}#shopName{font-size:16px}#shopPrice{font-size:12px;grid-column:2}
+ #shopFeature{width:100%;display:grid;grid-template-columns:35% 1fr auto;gap:5px;padding:8px;flex-shrink:0}
+ #showroom{grid-row:1/3;max-height:156px}#shop #shopPortrait{max-height:125px}#shop #turnKart{font-size:12px;padding:3px 6px}#shopName{font-size:15px;align-self:end}#shopPrice{font-size:12px;grid-column:2;align-self:start}
  #shopFeature #shopAction{grid-column:3;grid-row:1/3;font-size:13px;padding:6px}#shopCancel{grid-column:1/-1}#shopHelp{font-size:11px}
 }
 @media(max-height:500px){#shop[open]{padding:8px;gap:5px;overflow:auto;grid-template-rows:auto auto minmax(190px,1fr) auto}#shopFeature{gap:4px}#shopName{font-size:16px}#shopPrice{font-size:12px}}
@@ -191,7 +194,7 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 <dialog id="shop" aria-labelledby="shopTitle">
 <header><div id="shopTitle">캐릭터 상점</div><span id="shopCoins"></span><button id="shopExit" aria-label="상점 닫기">×</button></header>
 <div id="shopTabs"></div>
-<div id="shopBody"><div id="catalog"></div><div id="shopFeature"><img id="shopPortrait" alt=""><div id="shopName"></div><div id="shopPrice"></div><button id="shopAction"></button><button id="shopCancel">취소</button></div></div>
+<div id="shopBody"><div id="catalog"></div><div id="shopFeature"><div id="showroom"><canvas id="shopPortrait" width="512" height="512"></canvas><button id="turnKart" type="button">↻ 뒷모습</button></div><div id="shopName"></div><div id="shopPrice"></div><button id="shopAction"></button><button id="shopCancel">취소</button></div></div>
 <div id="shopHelp"></div>
 </dialog>
 <aside id="controls" aria-label="키보드 조작 및 배기음">

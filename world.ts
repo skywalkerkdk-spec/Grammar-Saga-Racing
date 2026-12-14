@@ -550,6 +550,9 @@ function opponent(driver:number){
  scene.add(mesh);garage.set(driver,mesh)
  return mesh
 }
+export function displayGeometry(driver:number){
+ return opponent(driver).geometry
+}
 export const rivals:RivalMesh[]=[]
 export function prepareField(driver:number,count:number,ids?:number[]){
  for(const m of rivals)m.visible=false

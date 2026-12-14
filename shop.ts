@@ -1,3 +1,4 @@
+import {showKart} from './showroom'
 import {buy,price,wallet,temporary} from './garage'
 import portraits,{names} from './portraits'
 import {itemCue} from './sound'
@@ -11,7 +12,7 @@ export function openShop(current:number,preview:number,choose:(id:number)=>void)
  const w=wallet(),cost=price(focus),owned=w.owned.includes(focus)
  $('shopCoins').textContent='🪙 '+w.coins+' C'
  $('shopName').textContent=names[focus]
- ;($('shopPortrait') as HTMLImageElement).src=portraits[focus]
+ showKart(focus,names[focus])
  $('shopPrice').textContent=owned?focus===current?'현재 탑승 중':'보유 캐릭터':confirming?'구매 후 잔액 '+(w.coins-cost)+' C':'가격 '+cost+' C'
  action.disabled=focus===current||(!owned&&cost>w.coins)
  action.textContent=owned?focus===current?'탑승 중':'탑승하기':cost>w.coins?(cost-w.coins)+' C 부족':confirming?cost+' C 구매 확정':'구매하기'
