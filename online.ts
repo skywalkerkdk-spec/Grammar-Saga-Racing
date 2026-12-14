@@ -1,4 +1,4 @@
-import {studentName} from './student'
+import {studentName,teamColors} from './student'
 import {showReport} from './sheet'
 import {$,input} from './input'
 import {course,title} from './courses'
@@ -8,7 +8,8 @@ export const online=location.pathname.endsWith('/online.html')
 let ws:WebSocket,seq=0,closed=false,ready=false,retries=0
 let session:{code:string,token:string}|null=null
 export let me=0
-export let roster:{name?:string,no:number,driver:number,ready:boolean,connected:boolean}[]=[]
+export let myTeam=0
+export let roster:{team:number,name?:string,no:number,driver:number,ready:boolean,connected:boolean}[]=[]
 export type Snapshot={
  ended:boolean,remaining:number,cars:number[][],self:Record<string,number>,log?:any[],question?:any
 }
@@ -37,6 +38,11 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  $('panel').querySelector('p')!.textContent='캐릭터를 고르세요. 두 명 이상 모두 준비하면 출발합니다.'
  document.querySelector('h1')!.innerHTML='CLASS <em>RACING</em>'
  $('info').textContent='온라인 대전 · 2~26명'
+ const team=$('team') as HTMLSelectElement
+ const verified=$('verified') as HTMLInputElement
+ let teams=false,previous=''
+ function updateTeam(){team.hidden=!(code.value.length===6&&Number(code.value[1])>=6)}
+ code.oninput=updateTeam
  const notify=(s:string)=>{$('notice').textContent=s}
  const status=(s:string)=>{$('linkstate').textContent=s}
  function fail(message:string){
@@ -55,13 +61,14 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  if(m.error){fail(m.error);ws.close();return}
  if(m.notice){notify(m.notice);return}
  if(m.op==='joined'){
+ teams=m.teams;myTeam=m.team
  me=m.no;seq=m.seq;retries=0
  session={code:m.code,token:m.token}
  sessionStorage.setItem('gs-session',JSON.stringify(session))
  history.replaceState(null,'','?course='+course)
  $('room').textContent=m.code
- $('myNumber').textContent='내 번호 '+me+'번 · '+m.name
- $('match').textContent=title+' · '+(m.english?'영어 그랑프리':'스피드전')
+ $('myNumber').textContent='내 번호 '+me+'번 · '+m.name+(myTeam?' · '+myTeam+'팀':'')
+ $('match').textContent=(teams?'팀전 · ':'개인전 · ')+title+' · '+(m.english?'영어 그랑프리':'스피드전')
  $('waiting').hidden=false;status('');notify('')
  for(const id of ['options','selection','roster','info'])$(id).style.display='none'
  }
@@ -70,14 +77,38 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  ready=!!roster.find(x=>x.no===me)?.ready
  $('ready').textContent=ready?'준비 취소':'준비'
  $('launch').hidden=m.host!==me
- ;($('launch') as HTMLButtonElement).disabled=roster.length<2||!roster.every(x=>x.ready&&x.connected)
- $('members').replaceChildren(...roster.map(x=>{
+ const key=roster.map(x=>x.no).join(',')
+ if(key!==previous)verified.checked=false
+ previous=key
+ $('checkNames').hidden=me!==1
+ const enough=!teams||new Set(roster.map(x=>x.team).filter(Boolean)).size>=2
+ function refresh(){
+ ;($('launch') as HTMLButtonElement).disabled=!enough||roster.length<2||!roster.every(x=>x.ready&&x.connected)||(me===1&&!verified.checked)
+ }
+ verified.onchange=refresh;refresh()
+ const members=$('members')
+ members.classList.toggle('grouped',teams)
+ members.replaceChildren()
+ const groups=new Map<number,HTMLElement>()
+ if(teams)for(let i=0;i<=6;i++){
+ const count=roster.filter(x=>x.team===i).length
+ if(!count)continue
+ const group=document.createElement('section')
+ group.style.borderColor=teamColors[i]
+ group.textContent=i?i+'팀 · '+count+'명':'선생님 · 팀 점수 제외'
+ groups.set(i,group);members.append(group)
+ }
+ for(const x of roster){
  const b=document.createElement('span')
  b.textContent=(x.no===m.host?'★ ':'')+x.no+'번 '+(x.name||names[x.driver])+(!x.connected?' · 재접속':x.ready?' ✓':'')
  b.className=x.ready&&x.connected?'yes':''
- return b
- }))
- $('total').textContent=roster.length+'/26명 · 준비 '+roster.filter(x=>x.ready&&x.connected).length+'명'
+ ;(groups.get(x.team)||members).append(b)
+ }
+ $('total').textContent=roster.length+'/26명 · 준비 '+roster.filter(x=>x.ready&&x.connected).length+'명'+(!enough?' · 최소 두 팀 필요':'')
+ }
+ if(m.op==='podium'){
+ $('teamResult').hidden=false
+ $('teamResult').textContent='팀 최종 순위　'+m.scores.map((x:any)=>x.place+'위 '+x.team+'팀 '+x.score.toFixed(2)+'점').join('　')
  }
  if(m.op==='report')showReport(m,()=>send({op:'end'}))
  if(m.op==='state')update(m)
@@ -90,14 +121,16 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  setTimeout(()=>{if(!closed&&session)connect(session)},1500)
  }
  }
- $('newRoom').onclick=()=>connect({create:true,course,english:mode.value==='english'})
+ $('newRoom').onclick=()=>connect({create:true,teams:($('format') as HTMLSelectElement).value==='teams',course,english:mode.value==='english'})
  $('join').onclick=()=>{
  const name=studentName(student.value)
- if(!name){notify('이름 또는 별명을 1~12자로 입력하세요. 첫 글자는 문자나 숫자로 시작하세요.');student.focus();return}
+ if(!name){notify('학교 명단에 있는 본인 이름을 입력하세요. 숫자와 이모티콘은 사용할 수 없습니다.');student.focus();return}
  const value=code.value.trim()
  if(!/^\d{6}$/.test(value)){notify('6자리 방 코드를 입력하세요.');return}
- if(Number(value[0])!==course){sessionStorage.setItem('gs-transfer',JSON.stringify({name,code:value}));location.search='?course='+value[0]+'&join='+value;return}
- connect({code:value,name})
+ updateTeam()
+ if(!team.hidden&&!team.value){notify('소속 팀을 선택하세요.');team.focus();return}
+ if(Number(value[0])!==course){sessionStorage.setItem('gs-transfer',JSON.stringify({name,team:team.value,code:value}));location.search='?course='+value[0]+'&join='+value;return}
+ connect({code:value,name,team:Number(team.value)})
  }
  $('leave').onclick=leave
  $('ready').onclick=()=>{sound.enable();send({op:'ready',value:!ready})}
@@ -108,9 +141,9 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  const transfer=sessionStorage.getItem('gs-transfer')
  sessionStorage.removeItem('gs-transfer')
  if(join){
- session=null;code.value=join
+ session=null;code.value=join;updateTeam()
  const pending=transfer&&JSON.parse(transfer)
- if(pending?.code===join){student.value=pending.name;$('join').click()}
+ if(pending?.code===join){student.value=pending.name;team.value=pending.team;$('join').click()}
  else student.focus()
  }
  else if(session){

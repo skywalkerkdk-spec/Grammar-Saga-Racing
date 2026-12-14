@@ -1,3 +1,4 @@
+import {teamColors} from './student'
 import * as net from './online'
 import {record,paint} from './trails'
 import {contacts} from './contact'
@@ -13,7 +14,7 @@ import {at,nearest,road} from './track'
 import {$,input} from './input'
 const cam=new T.PerspectiveCamera(62,1,.08,222)
 let renderer:T.WebGLRenderer|Lite
-try{renderer=new T.WebGLRenderer({antialias:false})}catch{
+try{renderer=new T.WebGLRenderer({antialias:true})}catch{
  renderer=new Lite()
  document.querySelector('small')!.textContent='경량 모드 · WebGL 2 비활성'
 }
@@ -212,7 +213,7 @@ function draw(){
  const ahead=at(i+32)
  $('warning').textContent=personal||state!=='run'||car.wrong?'':ahead.w<4.5&&at(i).w>ahead.w+.5?'⚠ 도로 좁아짐':Math.abs(Math.sin(ahead.yaw-at(i).yaw))>.78?(Math.sin(ahead.yaw-at(i).yaw)>0?'급커브  ❯❯':'❮❮  급커브'):''
 
- $('stats').innerHTML='<b>'+rank()+'위 / '+(1+bots.length)+'　LAP '+car.lap.number+' / 3</b><br>'+time()
+ $('stats').innerHTML='<b>'+rank()+'위 / '+(1+bots.length)+'　LAP '+car.lap.number+' / 3</b><br>'+time()+(net.myTeam?' <span style="color:'+teamColors[net.myTeam]+'">'+net.myTeam+'팀</span>':'')
  $('speed').innerHTML=Math.round(speed*3.6)+' <b>KM/H</b>'
  const charge=Math.floor(car.charge)
  $('speed').innerHTML+='<span style="background:linear-gradient(90deg,#7441ed '+charge+'%,#233969 '+charge+'%)">'+(car.lesson.zone(i,car.lap.number)?'QUIZ · 86 km/h':car.boost?'BOOST '+(car.boost/60).toFixed(1):car.lost?'벽 충돌 · 게이지 감소':car.ready?'탈출 준비':car.drift?'DRIFT '+charge:car.pending?'차체 정렬':car.turbo?(car.mini?'미니 터보!':'가속 패드'):'BOOST '+charge+'%')+'</span>'
@@ -222,7 +223,7 @@ function draw(){
  for(const {p} of road)ctx.lineTo(mx(p.x),mz(p.z))
  ctx.closePath();ctx.strokeStyle='white';ctx.lineWidth=8;ctx.stroke()
  ctx.fillStyle='#ff5353';ctx.fillRect(mx(0)-12,mz(0)-4,24,8)
- for(const bot of bots){if(!shown(bot))continue;ctx.beginPath();ctx.arc(mx(bot.p.x),mz(bot.p.z),4,0,7);ctx.fillStyle='#ff624f';ctx.fill()}
+ for(const bot of bots){if(!shown(bot))continue;ctx.beginPath();ctx.arc(mx(bot.p.x),mz(bot.p.z),4,0,7);ctx.fillStyle=net.myTeam?teamColors[net.roster.find(x=>x.no===positions[bots.indexOf(bot)+1]?.[0])?.team||0]:'#ff624f';ctx.fill()}
  ctx.beginPath();ctx.arc(mx(p.x),mz(p.z),11,0,7);ctx.fillStyle='#ffdc32';ctx.fill()
  }
  cam.fov=62+speed*8/28;cam.updateProjectionMatrix()

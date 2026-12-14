@@ -1,10 +1,13 @@
+import {panorama,grain} from './scenery'
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {course,sky,grass,accent,asphalt} from './courses.ts'
 import {at,N,road,pads,jumpAt,bridgeEnd,gates} from './track.ts'
 export const scene=new T.Scene()
-scene.background=new T.Color(sky)
-scene.fog=new T.Fog(sky,55,230)
+const vista=panorama()
+scene.background=vista.map
+scene.fog=new T.Fog(vista.horizon,55,210)
 scene.add(new T.HemisphereLight(0xfffaff,0xb8bcff,1.65))
 const sun=new T.DirectionalLight(0xffefd4,2)
 sun.position.set(-50,90,35)
@@ -41,14 +44,14 @@ function tower(g:T.Group,x:number,h:number){
  box(g,ink,x,h-3,3,.9,2,.2)
  box(g,gold,x,h+9,0,.14,3,.14);box(g,red,x+1.5,h+10,0,3,1.5,.12)
 }
-const strips:number[]=[],colors:number[]=[]
+const uv:number[]=[],strips:number[]=[],colors:number[]=[]
 function strip(i:number,a:number,b:number,c:number,y=0,h=y,shift=0,rightShift=shift){
  const points=[i,i+1].flatMap(j=>[a,b].map((x,k)=>{
  const q=at(j),v=q.p.clone().addScaledVector(q.r,x+(j-i)*(k?rightShift:shift))
  v.y+=k?h:y;return v
  }))
  const color=new T.Color(c)
- for(const j of [0,1,2,2,1,3]){strips.push(...points[j].toArray());colors.push(...color.toArray())}
+ for(const j of [0,1,2,2,1,3]){uv.push((j%2?b:a)/6,(i+(j>>1))/6);strips.push(...points[j].toArray());colors.push(...color.toArray())}
 }
 for(let i=0;i<N;i++){
  const {w,shoulder}=at(i),dw=at(i+1).w-w,bridge=i>=bridgeEnd-238&&i<bridgeEnd,tunnel=i>=bridgeEnd&&i<bridgeEnd+49
@@ -57,6 +60,10 @@ for(let i=0;i<N;i++){
  if(i%10<4&&w>4.5)strip(i,-.09,.09,0xfff4cf,.025)
  for(const s of [-1,1]){
  const x=w*s,y=edge*s
+ strip(i,x-s*.3,x-s*1.12,new T.Color(asphalt).multiplyScalar(.78).getHex(),.01,.01,s*dw)
+ if(i%8<2)strip(i,x-s*.55,x-s*.41,0xffcc42,.02,.02,s*dw)
+ strip(i,y-s*.03,y-s*.03,ink,.08,.29,s*de)
+ strip(i,y-s*.04,y-s*.04,i%6?accent:0xffee88,.84,1.02,s*de)
  strip(i,x-s*.25,x,0xfff9dc,.03,.03,s*dw)
  strip(i,x,x+s*.8,i%6<3?red:0xffffff,.04,.04,s*dw)
  strip(i,x+s*.8,y,bridge?0xc5ad9c:grass,.02,.02,s*dw,s*de)
@@ -120,9 +127,10 @@ for(let i=0;i<N;i++){
  }
 }
 const ribbon=new T.BufferGeometry()
+ribbon.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
 ribbon.setAttribute('position',new T.Float32BufferAttribute(strips,3))
 ribbon.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-scene.add(new T.Mesh(ribbon,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})))
+scene.add(new T.Mesh(ribbon,new T.MeshBasicMaterial({map:grain(),vertexColors:true,side:T.DoubleSide})))
 box(land,grass,160,-1,150,1500,.2,1500)
 
 for(let i=0;i<40;i++){
@@ -293,7 +301,24 @@ scene.add(kart)
 const shadow=shape(kart,new T.CircleGeometry(1.35,24),0x253254,0,.077,0)
 shadow.rotation.x=-Math.PI/2;shadow.scale.x=.82
 box(kart,ink,0,.3,0,1.45,.23,2.3)
-box(kart,blue,0,.53,0,1.58,.45,2.38)
+const shell=shape(kart,new RoundedBoxGeometry(1.63,.53,2.42,2,.2),blue,0,.54,0)
+shell.material.flatShading=false;shell.material.roughness=.26
+shape(kart,new RoundedBoxGeometry(1.63,.24,.22,1,.08),ink,0,.43,1.16)
+for(const side of [-1,1]){
+ box(kart,stone,side*.123,.81,-.8,.105,.014,.54)
+ box(kart,gold,side*.123,.795,-1.108,.105,.02,.105).rotation.x=-.45
+ box(kart,ink,side*.44,.32,-1.175,.66,.064,.16)
+ box(kart,ink,side*.5,.59,-1.168,.48,.193,.098)
+ box(kart,gold,side*.75,.64,-.68,.08,.14,.57)
+ const pipe=shape(kart,new T.CylinderGeometry(.124,.124,.3,12),0x7686a9,side*.29,.36,1.22)
+ pipe.rotation.x=Math.PI/2
+ shape(kart,new T.CircleGeometry(.093,12),ink,side*.29,.36,1.38)
+ box(kart,blue,side*.93,.93,1.05,.09,.28,.52).rotation.x=.2
+ const light=box(kart,red,side*.57,.615,1.236,.37,.095,.035)
+ light.material.emissive.setHex(0xff263d)
+ box(kart,0xffedcc,side*.57,.64,1.26,.28,.025,.02)
+ box(kart,0xfffccc,side*.5,.61,-1.17,.4,.14,.11)
+}
 box(kart,gold,0,.41,0,1.64,.09,2.42)
 box(kart,ink,0,.81,.28,.95,.73,.56)
 box(kart,blue,0,.9,1.03,1.9,.16,.42)

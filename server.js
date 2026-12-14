@@ -65,7 +65,7 @@ wss.on('connection',(ws,req)=>{
  if(rooms.size>=24)return fail('사용 가능한 방이 없습니다.')
  if(!Number.isInteger(m.course)||m.course<0||m.course>9)return fail('코스를 확인하세요.')
  let code
- do{code=String(m.course)+randomInt(10000,100000)}while(rooms.has(code))
+ do{code=String(m.course)+(m.teams===true?randomInt(60000,100000):randomInt(10000,60000))}while(rooms.has(code))
  worker=room(code,m.english===true)
  }else worker=rooms.get(m.code)
  if(!worker)return fail('방이 없거나 만료되었습니다.')

@@ -12,6 +12,7 @@ async function join(options){
  if(m.error)user.error=m.error
  if(m.notice)user.notice=m.notice
  if(m.op==='joined')Object.assign(user,m)
+ if(m.op==='podium')user.scores=m.scores
  if(m.op==='report')user.report=m
  if(m.op==='lobby')user.room=m
  if(m.op==='state'){
@@ -25,9 +26,9 @@ async function join(options){
  return user
 }
 try{
- const host=await join({create:true,course:3,english:true})
+ const host=await join({create:true,course:3,english:true,teams:true})
  const code=host.code
- for(let i=1;i<26;i++)await join({code,driver:i,name:'학생'+i})
+ for(let i=1;i<26;i++)await join({code,driver:i,name:'김민'+String.fromCharCode(44032+i),team:i%6+1})
  await until(()=>host.room.roster.length===26)
  const racers=clients.slice()
  assert.match((await join({code})).error,/26/)
@@ -60,13 +61,20 @@ try{
  await until(()=>host.report)
  await sleep(200)
  assert.equal(host.report.rows.length,26)
- assert.equal(host.report.rows.find(r=>r.no===back.no).name,'학생12')
- assert.equal(host.room.roster[1].name,'학생1')
+ assert.equal(host.report.rows.find(r=>r.no===back.no).name,'김민'+String.fromCharCode(44044))
+ assert.equal(host.room.roster[1].name,'김민각')
  assert(!racers[2].room.roster[1].name)
  assert(!host.state.ended)
  host.send({op:'end'})
  await until(()=>host.report.ended&&back.state.ended)
+ await until(()=>back.scores?.length===6)
+ assert.equal(back.team,1)
  assert(host.report.rows.every(r=>r.status==='미완주'))
  assert(clients.every(r=>r===host||!r.report))
  console.log('26 clients, capacity, host, question privacy, input order, reconnect OK')
 }finally{for(const c of clients){if(c.ws.readyState===1)c.send({op:'leave'});c.ws.close()}}
+
+const {standings,studentName}=await import('./student.ts')
+const table=standings([{team:0,rank:1},{team:4,rank:2},{team:1,rank:3},{team:4,rank:0},{team:2,rank:4}])
+assert.deepEqual(table.map(t=>[t.team,t.score,t.place]),[[1,3,1],[2,2,2],[4,2,2]])
+assert(!studentName('닉123'));assert(studentName('김민지'))

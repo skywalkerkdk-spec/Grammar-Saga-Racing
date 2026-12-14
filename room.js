@@ -1,4 +1,4 @@
-import {studentName} from './student.ts'
+import {studentName,standings} from './student.ts'
 import {parentPort as port,workerData} from 'node:worker_threads'
 import {randomUUID,randomInt} from 'node:crypto'
 const {code,english}=workerData
@@ -8,12 +8,13 @@ const {at}=await import('./track.ts')
 const {contacts}=await import('./contact.ts')
 const {dealField}=await import('./learning.ts')
 const players=new Map()
+const teams=Number(code[1])>=6
 let ended=false,nextReport=0
 let host,started=0,frame=0,serial=0,expires=Date.now()+1200000,place=0
 const list=()=>Array.from(players.values())
 function send(id,msg){if(id)port.postMessage({id,body:JSON.stringify(msg)})}
 function lobby(){
- const field=list(),roster=field.map(p=>({no:p.no,driver:p.driver,ready:p.ready,connected:!!p.id}))
+ const field=list(),roster=field.map(p=>({team:p.team,no:p.no,driver:p.driver,ready:p.ready,connected:!!p.id}))
  for(const p of players.values())send(p.id,{op:'lobby',code,english,host,roster:roster.map((row,i)=>p.no===1||p.no===row.no?{...row,name:field[i].name}:row)})
 }
 function join(id,m){
@@ -26,13 +27,15 @@ function join(id,m){
  if(players.size>=26)return send(id,{error:'정원 26명이 모두 찼습니다.'})
  const driver=Number.isInteger(m.driver)&&m.driver>=0&&m.driver<44?m.driver:0
  const name=m.create?'선생님':studentName(m.name)
- if(!name)return send(id,{error:'이름 또는 별명을 입력해 주세요.'})
- p={name,no:++serial,token:randomUUID(),driver,ready:false,seq:0,rank:0}
+ if(!name)return send(id,{error:'본인 이름을 입력해 주세요.'})
+ const team=teams&&!m.create?m.team:0
+ if(teams&&!m.create&&(!Number.isInteger(team)||team<1||team>6))return send(id,{error:'1~6팀 중 소속 팀을 선택하세요.'})
+ p={team,name,no:++serial,token:randomUUID(),driver,ready:false,seq:0,rank:0}
  players.set(p.token,p)
  if(!host)host=p.no
  }
  if(!list().some(x=>x.id))host=p.no;nextReport=0;p.sentFinish=false;p.id=id;p.last=0;p.input={};p.answered=-1
- send(id,{op:'joined',code,token:p.token,name:p.name,no:p.no,seq:p.seq,english})
+ send(id,{op:'joined',code,token:p.token,team:p.team,teams,name:p.name,no:p.no,seq:p.seq,english})
  lobby()
 }
 function start(){
@@ -68,7 +71,8 @@ port.on('message',({id,m})=>{
  if(!started){
  if(m.op==='ready'){p.ready=!!m.value;lobby()}
  if(m.op==='start'){
- if(p.no!==host||players.size<2||!list().every(x=>x.ready&&x.id))return send(id,{notice:'2명 이상 전원이 준비해야 방장이 시작할 수 있습니다.'})
+ if(p.no!==host||players.size<2||!list().every(x=>x.ready&&x.id))return send(id,{notice:'전원이 준비해야 방장이 시작할 수 있습니다.'})
+ if(teams&&new Set(list().filter(x=>x.team).map(x=>x.team)).size<2)return send(id,{notice:'서로 다른 두 팀 이상이 필요합니다.'})
  start()
  }
  }else if(m.op==='input'&&Number.isSafeInteger(m.seq)&&m.seq>p.seq&&Number.isFinite(m.turn)){
@@ -108,7 +112,7 @@ function report(field){
  const answers=log.filter(x=>x.q.type===type)
  return [answers.filter(x=>x.ok).length,answers.length]
  })
- return {name:p.name,no:p.no,driver:p.driver,rank:p.rank,ticks:p.car.ticks,scores,
+ return {team:p.team,name:p.name,no:p.no,driver:p.driver,rank:p.rank,ticks:p.car.ticks,scores,
  status:p.rank?'완주':p.withdrawn?'퇴장':ended?'미완주':p.id?'주행 중':'연결 끊김'}
  })
  send(teacher.id,{op:'report',code,ended,english,rows})
@@ -134,6 +138,7 @@ function snapshot(){
  send(p.id,msg)
  if(p.rank||ended)p.sentFinish=true
  }
+ if(teams&&ended)for(const p of field)send(p.id,{op:'podium',scores:standings(field)})
  report(ordered)
 }
 setInterval(()=>{
