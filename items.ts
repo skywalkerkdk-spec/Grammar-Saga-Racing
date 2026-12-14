@@ -9,7 +9,13 @@ export function fusion(slots:number[]){
  }
 }
 export type Hazard={kind:number,x:number,y:number,z:number,ttl:number,owner:number}
+export const stopTicks=60
+export type Outcome='aim'|'placed'|'stop'|'spin'|'slow'|'blocked'|'miss'|'speed'|'shield'|'clean'|'fly'
 export class Bag{
+ result?:{kind:number,outcome:Outcome,driver:number,serial:number,ttl:number,count:number}
+ report(kind:number,outcome:Outcome,target?:Race,count=1){
+ this.result={kind,outcome,driver:target?.driver??-1,serial:(this.result?.serial??0)+1,ttl:145,count}
+ }
  flash=0
  power=0
  phase=0
@@ -35,6 +41,8 @@ function rivals(a:Race,b:Race){
  return a!==b&&(!a.team||a.team!==b.team)&&!b.lap.done&&!b.offline
 }
 export class ItemRace{
+ private shots=new Map<Race,Race>()
+ private traps=new WeakMap<Hazard,Set<Race>>()
  hazards:Hazard[]=[]
  cars:Race[]
  constructor(cars:Race[]){this.cars=cars}
@@ -114,12 +122,15 @@ export class ItemRace{
  const targets=this.cars.filter(x=>rivals(r,x)&&!protectedZone(x)&&!x.bag.safe&&
  (kind===10?x.progress>r.progress:x.p.distanceTo(r.p)<28)).sort((a,b)=>b.progress-a.progress).slice(0,3)
  if(!targets.length){b.say('대상 없음 · 아이템 유지');return}
+ let hits=0,first:Race|undefined
  for(const x of targets){
  x.bag.safe=120
  if(x.bag.shield){x.bag.shield=0;x.bag.say('보호막으로 방어!');continue}
+ hits++;first??=x
  x.bag.slow=x.talent?.pass==='clean'?30:48
  x.bag.say(labels[kind]+' · 감속')
  }
+ b.report(kind,hits?'slow':'blocked',first??targets[0],hits)
  }else if(kind===11){
  for(const x of this.cars)if(x===r||r.team&&x.team===r.team&&!x.offline&&!x.lap.done){
  x.bag.safe=Math.max(x.bag.safe,240);x.bag.say('결계 · 4초 보호')
@@ -127,10 +138,12 @@ export class ItemRace{
  }else if(kind===1){
  const target=this.cars.filter(x=>rivals(r,x)&&x.progress>r.progress&&!protectedZone(x)&&!x.bag.safe&&!x.bag.incoming).sort((a,b)=>a.progress-b.progress)[0]
  if(!target){b.say('앞에 대상 없음 · 아이템 유지');return}
+ this.shots.set(target,r);b.report(kind,'aim',target)
  target.bag.incoming=90;target.bag.say('별 유도탄 접근! 보호막 사용')
  }else if(kind===2||kind===3||kind===6){
  const q=at(wrap(r.i+(kind===2?30:-3)))
  const pos=q.p.clone().addScaledVector(q.r,Math.max(-q.w,Math.min(q.w,r.side)))
+ b.report(kind,'placed')
  this.hazards.push({kind,x:pos.x,y:pos.y,z:pos.z,ttl:kind===2?225:720,owner:this.cars.indexOf(r)})
  }else if(kind===4){
  if(b.shield){b.say('이미 보호 중');return}
@@ -139,28 +152,37 @@ export class ItemRace{
  if(r.boost){b.say('가속 종료 후 사용 가능');return}
  r.boost=kind===13?300:r.talent?.pass==='boost'?180:150;r.turbo=0;r.cancelSlide()
  }
+ if(kind===4||kind===11)b.report(kind,'shield',r)
+ if(kind===5||kind===8||kind===13)b.report(kind,'speed',r)
+ if(kind===7)b.report(kind,'clean',r)
+ if(kind===9)b.report(kind,'fly',r)
  b.slots[index]=0;b.lock=15;b.say(labels[kind]+(kind===2?' · 30m 앞':kind===3||kind===6?' · 뒤에 설치':' 사용'))
  }
- hit(r:Race,kind:number){
+ hit(r:Race,kind:number):Outcome{
  const b=r.bag
- if(b.safe||r.lap.done||r.offline||protectedZone(r))return
+ if(r.lap.done||r.offline||protectedZone(r))return 'miss'
+ if(b.safe)return 'blocked'
  const pass=r.talent?.pass
  if(kind===2&&pass==='water'||kind===3&&pass==='trap'||(kind===3||kind===6)&&pass==='ice'){
- b.safe=60;b.say('특성으로 방어!');return
+ b.safe=60;b.say('특성으로 방어!');return 'blocked'
  }
  b.safe=120
- if(b.shield){b.shield=0;b.say('보호막으로 방어!');return}
+ if(b.shield){b.shield=0;b.say('보호막으로 방어!');return 'blocked'}
  r.cancelSlide()
  if(kind===3||kind===6)b.slip=pass==='slip'?36:72
  else if(kind===1){
- b.impactTime=b.slow=72
- r.turbo=r.boost=0
- r.speed=Math.max(-4,Math.min(5,r.speed*.35))
- r.velocity.multiplyScalar(.35).clampLength(0,5)
+ b.impactTime=stopTicks
+ b.slow=b.slip=0
+ r.turbo=r.boost=r.speed=r.steer=r.stuck=0
+ r.velocity.setScalar(0)
+ b.say('별 유도탄 · 1초 정지')
+ b.ttl=stopTicks
+ return 'stop'
  }
  else b.slow=48
  if(pass==='clean')b.slow=Math.round(b.slow*.6)
  b.say(labels[kind]+(b.slip?' · 회전!':' · 감속'))
+ return b.slip?'spin':'slow'
  }
  tick(){
  for(const r of this.cars){
@@ -173,11 +195,20 @@ export class ItemRace{
  if(b.safe)b.safe--
  if(b.lock)b.lock--
  if(b.ttl)b.ttl--
+ if(b.result?.ttl)b.result.ttl--
  if(b.slip)b.slip--
  if(b.slow)b.slow--
  if(b.impactTime)b.impactTime--
  if(protectedZone(r))b.impactTime=b.incoming=b.slip=b.slow=0
- if(b.incoming&&!--b.incoming)this.hit(r,1)
+ const source=this.shots.get(r)
+ if(source&&!b.incoming){
+ source.bag.report(1,protectedZone(r)?'miss':'blocked',r)
+ this.shots.delete(r)
+ }else if(b.incoming&&!--b.incoming){
+ const outcome=this.hit(r,1)
+ source?.bag.report(1,outcome,r)
+ this.shots.delete(r)
+ }
  if(r.rewardDue){
  r.rewardDue=false
  const log=r.lesson.log
@@ -189,11 +220,19 @@ export class ItemRace{
  }
  }
  this.hazards=this.hazards.filter(h=>{
- if(--h.ttl<=0)return false
+ const owner=this.cars[h.owner]
+ let touched=this.traps.get(h)
+ if(!touched){touched=new Set();this.traps.set(h,touched)}
+ if(--h.ttl<=0){
+ if(!touched.size)owner.bag.report(h.kind,'miss')
+ return false
+ }
  for(const r of this.cars){
  if(!rivals(this.cars[h.owner],r)||r.jump||r.bag.safe||protectedZone(r))continue
  if((r.p.x-h.x)**2+(r.p.y-h.y)**2+(r.p.z-h.z)**2>(h.kind===2?20:h.kind===6?8:2.56))continue
- this.hit(r,h.kind)
+ const outcome=this.hit(r,h.kind)
+ touched.add(r)
+ owner.bag.report(h.kind,outcome,r)
  if(h.kind===3)return false
  }
  return true

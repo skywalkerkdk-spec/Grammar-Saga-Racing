@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {contacts} from './contact.ts'
 import {Race} from './race.ts'
 import {ItemRace} from './items.ts'
 import {deal} from './learning.ts'
@@ -17,10 +18,10 @@ game.use(player,1)
 assert.deepEqual(player.bag.slots,[3,0,2])
 assert(!mate.bag.incoming&&rival.bag.incoming)
 rival.bag.slots[0]=4;game.use(rival,0);advance(90)
-assert.equal(rival.bag.shield,0);assert.equal(rival.bag.slow,0)
+assert.equal(player.bag.result?.outcome,'blocked');assert.equal(rival.bag.impactTime,0);assert.equal(rival.bag.shield,0);assert.equal(rival.bag.slow,0)
 advance(125)
 game.use(player,0);place(rival,7);place(mate,7);advance(1)
-assert(rival.bag.slip&&!mate.bag.slip)
+assert(rival.bag.slip&&!mate.bag.slip);assert.equal(player.bag.result?.outcome,'spin')
 advance(125)
 game.use(player,2);place(rival,40);advance(1);assert(rival.bag.slow)
 player.bag.slots[1]=5;advance(20);game.use(player,1);assert.equal(player.boost,150)
@@ -54,17 +55,37 @@ a.bag.slots=[6,0,0]
 match.use(a,0);match.tick()
 assert.equal(b.bag.slip,72)
 place(c,17);match.tick()
-assert.equal(c.bag.slip,72)
+assert.equal(c.bag.slip,72);assert.equal(a.bag.result?.kind,6);assert.equal(a.bag.result?.outcome,'spin')
 assert.equal(match.hazards.length,1)
 place(c,10);c.bag.slots[0]=1
 for(let i=0;i<125;i++)match.tick()
 match.use(c,0)
 assert.equal(a.bag.incoming,90)
-a.speed=28;a.boost=90
+a.speed=28;a.boost=90;a.velocity.copy(at(a.i).t).multiplyScalar(28);assert.equal(c.bag.result?.outcome,'aim')
 for(let i=0;i<89;i++)match.tick()
 assert.equal(a.speed,28)
 match.tick()
-assert.equal(a.speed,5);assert.equal(a.boost,0);assert.equal(a.bag.impactTime,72)
+assert.equal(a.speed,0);assert.equal(a.boost,0);assert.equal(a.bag.impactTime,60)
+assert.equal(c.bag.result?.outcome,'stop')
+const stopped=a.p.clone()
+for(let i=0;i<60;i++){
+ a.step(1,true,true,true,true)
+ if(!i){b.p.copy(a.p);b.velocity.copy(at(a.i).r).multiplyScalar(-20);contacts([a,b]);a.recover()}
+ assert.equal(a.speed,0);assert.equal(a.velocity.length(),0);assert(a.p.equals(stopped))
+ match.tick()
+}
+a.step(0);assert(a.speed>0)
+const target=new Race(),caster=new Race(),duel=new ItemRace([caster,target])
+place(target,50);target.equip(5)
+caster.bag.slots=[1,0,0];duel.use(caster,0)
+target.bag.slots=[7,0,0];duel.use(target,0);duel.tick()
+assert.equal(caster.bag.result?.outcome,'blocked')
+target.bag.safe=0;target.bag.lock=0
+duel.hit(target,1);assert.equal(target.bag.impactTime,60)
+target.bag.slots=[7,0,0];duel.use(target,0);assert.equal(target.bag.impactTime,0)
+caster.bag.lock=0;caster.bag.slots=[3,0,0];duel.use(caster,0)
+for(let i=0;i<720;i++)duel.tick()
+assert.equal(caster.bag.result?.outcome,'miss')
 console.log('reverse, oil, warning and hit OK')
 for(const [source,target] of [[1,10],[2,12],[3,12],[4,11],[5,13],[6,10],[7,11],[8,9],[9,11]]){
  const r=new Race(),other=new Race(),ally=new Race()

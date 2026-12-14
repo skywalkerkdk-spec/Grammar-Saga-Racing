@@ -2,7 +2,7 @@ import {bindGuide} from './guide'
 import {awaken} from './awakening'
 import {openShop} from './shop'
 import {rankFor,wallet,reward,account,login,logout,refresh,listeners,syncState,dev,setDev} from './garage'
-import {ItemRace} from './items'
+import {ItemRace,stopTicks} from './items'
 import {bindItems,drawItems} from './item-view'
 import {pickTrack} from './playlist'
 import {course} from './courses'
@@ -332,8 +332,8 @@ function draw(){
  kart.position.copy(r.p);kart.position.y+=r.height+(racing?.024:0)
  const slope=Math.atan((at(r.i+2).p.y-at(r.i-2).p.y)/4)*Math.cos(r.yaw-at(r.i).yaw)
  const spin=r.bag.slip*4*Math.PI/72
- const recoil=Math.max(0,(r.bag.impactTime-45)/27)
- kart.position.y+=.48*Math.sin(Math.PI*recoil)
+ const recoil=Math.max(0,1-(stopTicks-r.bag.impactTime)/32)
+ kart.position.y+=.92*Math.sin(Math.PI*recoil)
  kart.rotation.set(slope+recoil*.45,spin-r.yaw-(r.drift?r.steer*.22:0),-r.steer*.055,'YXZ')
  }
  const victory=state==='done'&&car.lap.done
@@ -352,7 +352,7 @@ function draw(){
  wheels.forEach(w=>w.rotation.y=w.position.z<0?-steer*.46:0)
  rims.forEach(w=>w.rotation.x=-car.ticks*speed/22)
  handle.rotation.z=-steer
- jets.visible=racing&&!car.bag.slow&&!car.bag.slip&&speed>=0&&(car.lesson.effect>0||(!personal&&!car.lesson.effect&&!!(car.boost||car.turbo)))
+ jets.visible=racing&&!car.bag.impactTime&&!car.bag.slow&&!car.bag.slip&&speed>=0&&(car.lesson.effect>0||(!personal&&!car.lesson.effect&&!!(car.boost||car.turbo)))
  })
  celebrate(victory,selected,seconds)
  rivals.forEach((kart,j)=>{

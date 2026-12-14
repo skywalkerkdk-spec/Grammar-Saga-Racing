@@ -80,6 +80,7 @@ export class Race{
  get progress(){return (this.lap.number-1)*N+(this.lap.next===1&&this.i>N/2?this.i-N:this.i)}
  get height(){return this.jump?(this.flight===62?3:2)*Math.sin(Math.PI*this.jump/this.flight):0}
  recover(){
+ if(this.bag.impactTime)return
  this.cancelSlide();this.turbo=this.boost=this.jump=this.lost=0;this.scraping=this.mini=false
  this.lane=0;this.i=this.safe
  this.p.copy(at(this.i).p)
@@ -92,6 +93,11 @@ export class Race{
  this.ticks++
  if(this.bump>0)this.bump--
  this.impact=0
+ if(this.bag.impactTime){
+ if(this.jump)this.jump--
+ if(this.lesson.effect)this.lesson.effect-=Math.sign(this.lesson.effect)
+ return
+ }
  this.steer+=Math.max(-1/9,Math.min(1/9,turn-this.steer))
  const l=this.lesson,zone=l.zone(this.i,this.lap.number)
  const held=zone||!!l.effect

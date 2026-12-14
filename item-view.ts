@@ -1,12 +1,13 @@
 import {surfaces} from './surfaces'
 import {Vector3,type PerspectiveCamera} from 'three'
 import {$} from './input'
-import {labels,fusion,type Hazard} from './items'
+import {names} from "./portraits"
+import {stopTicks,type Bag,type Outcome,labels,fusion,type Hazard} from './items'
 import type {Race} from './race'
 import {surface,at} from './track'
 import {itemCue,targetAlert,kartImpact} from './sound'
 export const icons=['','🌠','💦','🍌','🛡️','⚡','🛢️','💊','🧲','🪽','🌩️','🔮','💥','🚀']
-export const descriptions=['빈칸','앞선 상대 한 명 추적','30m 앞에 물웅덩이','카트 뒤에 껍질 설치','6초 동안 한 번 방어','2.5초 가속','뒤에 12초간 기름 설치 · 두 바퀴 회전','상태 이상 해제 · 2초 보호','앞선 상대가 있으면 3.5초 추격','3초 무적·충돌 통과·가속','앞선 최대 3명 감속','팀 전체 4초 보호','주변 최대 3명 감속','5초 연속 가속']
+export const descriptions=['빈칸','앞선 상대 1명 · 폭발 후 1초 정지','30m 앞에 물웅덩이','카트 뒤에 껍질 설치','6초 동안 한 번 방어','2.5초 가속','뒤에 12초간 기름 설치 · 두 바퀴 회전','정지·감속·회전 해제 · 2초 보호','앞선 상대가 있으면 3.5초 추격','3초 무적·충돌 통과·가속','앞선 최대 3명 감속','팀 전체 4초 보호','주변 최대 3명 감속','5초 연속 가속']
 const slots=Array.from({length:3},()=>document.createElement('button'))
 const combine=document.createElement('button')
 combine.id='combine'
@@ -30,11 +31,54 @@ export function bindItems(use:(index:number)=>void){
  if(digit)use(Number(digit[1])-1)
  })
 }
+const feedback=document.createElement('aside')
+feedback.id='itemReplay'
+feedback.hidden=true
+feedback.setAttribute('role','status')
+$('hud').append(feedback)
+const words:Record<Outcome,string>={
+ aim:'조준 중',placed:'설치 완료',stop:'명중 · 1초 정지',spin:'적중 · 회전',slow:'적중 · 감속',
+ blocked:'상대가 방어',miss:'적중 없음',speed:'가속 발동',shield:'보호 시작',clean:'정화 · 2초 보호',fly:'비행 가속'
+}
+let lastResult:Bag['result']
+function replay(car:Race,personal:boolean){
+ const result=car.bag.result
+ feedback.hidden=personal||!result?.ttl
+ if(!result||feedback.hidden||lastResult?.serial===result.serial)return
+ lastResult=result
+ const {kind,outcome,driver,count}=result
+ feedback.dataset.outcome=outcome
+ const miniature=document.createElement('div')
+ miniature.className='miniTrack'
+ const hasDriver=Number.isInteger(driver)&&!!names[driver]
+ if(hasDriver){
+  const img=document.createElement('img')
+  img.src='./karts/'+String(driver).padStart(2,'0')+'_3.webp'
+  img.alt=''
+  miniature.append(img)
+ }
+ const effect=document.createElement('span')
+ effect.textContent=outcome==='stop'?'💥':outcome==='blocked'?'🛡️':outcome==='miss'?'×':icons[kind]
+ miniature.append(effect)
+ const copy=document.createElement('div')
+ const label=document.createElement('div')
+ label.textContent=icons[kind]+' '+labels[kind]
+ const status=document.createElement('strong')
+ status.textContent=words[outcome]+(count>1?' ×'+count:'')
+ copy.append(label,status)
+ if(hasDriver&&['aim','stop','spin','slow','blocked'].includes(outcome)){
+ const who=document.createElement('div')
+ who.textContent=names[driver]+(count>1?' 외 '+(count-1)+'명':'')
+ copy.append(who)
+ }
+ feedback.replaceChildren(miniature,copy)
+}
 let previous:Race|undefined,lastEvent=0,alertPhase=0,hit=false
 const v=new Vector3()
 export function drawItems(car:Race,cam:PerspectiveCamera,hazards:Hazard[],english:boolean,personal:boolean){
  const b=car.bag
- if(previous!==car){previous=car;lastEvent=alertPhase=0;hit=false}
+ if(previous!==car){lastResult=undefined;previous=car;lastEvent=alertPhase=0;hit=false}
+ replay(car,personal)
  tray.hidden=!english&&!b.power&&!b.slots.some(Boolean)
  const pair=fusion(b.slots)
  combine.hidden=!pair
@@ -80,7 +124,7 @@ export function drawItems(car:Race,cam:PerspectiveCamera,hazards:Hazard[],englis
  notice.style.color=phase||hit?'white':''
 
  const ground=at(car.i).terrain&&!car.grass&&!car.jump?surface+' · '+surfaces[surface].effect:''
- const text=hit?'💥 유도탄 명중 · 급감속!':b.incoming?'⚠ 나를 조준! 유도탄 '+(b.incoming/60).toFixed(1)+'초':b.ttl?b.message:b.safe&&!b.slow&&!b.slip?'보호 '+Math.ceil(b.safe/60)+'초':b.shield?'🛡 보호막 '+Math.ceil(b.shield/60)+'초':ground
+ const text=hit?'💥 별 유도탄 · 정지 '+(b.impactTime/60).toFixed(1)+'초':b.incoming?'⚠ 나를 조준! 유도탄 '+(b.incoming/60).toFixed(1)+'초':b.ttl?b.message:b.safe&&!b.slow&&!b.slip?'보호 '+Math.ceil(b.safe/60)+'초':b.shield?'🛡 보호막 '+Math.ceil(b.shield/60)+'초':ground
  if(notice.textContent!==text)notice.textContent=text
  notice.hidden=personal||!text
  if(effects.width!==innerWidth||effects.height!==innerHeight){effects.width=innerWidth;effects.height=innerHeight}
@@ -106,11 +150,18 @@ export function drawItems(car:Race,cam:PerspectiveCamera,hazards:Hazard[],englis
  gradient.addColorStop(0,color+'00');gradient.addColorStop(1,color+(phase&&b.incoming%15>7?'ff':'aa'))
  ctx.fillStyle=gradient;ctx.fillRect(0,0,innerWidth,innerHeight)
  }
- if(b.impactTime>48){
- const t=(72-b.impactTime)/24
+ if(b.impactTime>stopTicks-24){
+ const t=Math.max(0,(stopTicks-b.impactTime)/24)
  ctx.save()
- ctx.translate(innerWidth*.5,innerHeight*.62)
+ v.copy(car.p);v.y+=car.height+1
+ cam.updateMatrixWorld()
+ v.project(cam)
+ ctx.translate((1+v.x)*innerWidth/2,(1-v.y)*innerHeight/2)
  ctx.globalAlpha=1-t
+ const radius=innerHeight*(.045+.125*t)
+ const fire=ctx.createRadialGradient(0,0,0,0,0,radius)
+ fire.addColorStop(0,'#fff9d6');fire.addColorStop(.45,'#ffbf32');fire.addColorStop(1,'#ff390000')
+ ctx.fillStyle=fire;ctx.fillRect(-radius,-radius,radius*2,radius*2)
  ctx.strokeStyle='#ffcf55';ctx.lineWidth=5
  for(let n=0;n<18;n++){
  ctx.rotate(Math.PI/9)

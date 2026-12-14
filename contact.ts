@@ -36,13 +36,16 @@ export function contacts(field:Race[]){
  if(d2>=diameter*diameter||Math.abs(a.height-b.height)>1.05)continue
  const d=Math.sqrt(d2)
  if(d<.00001){x=at(a.i).r.x;z=at(a.i).r.z}else{x/=d;z/=d}
- const gap=(diameter-d+.001)*.5
- push(a,x,z,-gap);push(b,x,z,gap)
+ if(a.bag.impactTime&&b.bag.impactTime)continue
+ const gap=(diameter-d+.001)*(a.bag.impactTime||b.bag.impactTime?1:.5)
+ if(!a.bag.impactTime)push(a,x,z,-gap)
+ if(!b.bag.impactTime)push(b,x,z,gap)
  overlap=true
  const hit=(a.velocity.x-b.velocity.x)*x+(a.velocity.z-b.velocity.z)*z
  if(hit<=0)continue
  const imp=hit*.64
- impulse(a,-x,-z,imp/a.weight,hit/a.weight);impulse(b,x,z,imp/b.weight,hit/b.weight)
+ if(!a.bag.impactTime)impulse(a,-x,-z,imp/a.weight,hit/a.weight)
+ if(!b.bag.impactTime)impulse(b,x,z,imp/b.weight,hit/b.weight)
  if(hit>.85)hits++
  }
  if(!overlap)break
