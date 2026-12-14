@@ -5,7 +5,7 @@ from PIL import Image
 src,dst,ids=sys.argv[1],sys.argv[2],[int(x) for x in sys.argv[3].split(',')]
 os.makedirs(dst,exist_ok=True)
 im=cv2.imread(src);H,W=im.shape[:2];cw=W//5;ch=H//len(ids)
-OUT=384
+OUT=512
 for r,idx in enumerate(ids):
     frames=[];bottoms=[]
     for k in range(5):

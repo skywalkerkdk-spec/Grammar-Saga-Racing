@@ -1,7 +1,7 @@
 import sys,glob,os,numpy as np,cv2
 from PIL import Image
 src,dst=sys.argv[1],sys.argv[2];os.makedirs(dst,exist_ok=True)
-H=288  # output height in px
+H=448  # output height in px
 for b in range(11):
     im=cv2.imread(f'{src}/batch{b+1:02d}.png')  # BGR
     for row,view in ((0,'back'),(1,'front')):

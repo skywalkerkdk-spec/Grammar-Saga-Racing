@@ -405,7 +405,6 @@ function riderMaterial(driver:number,view:'back'|'front'){
   m=new T.MeshBasicMaterial({alphaTest:.5,transparent:false,fog:true,visible:false})
   riderLoader.load('./riders/'+String(driver).padStart(2,'0')+'_'+view+'.webp',tex=>{
    tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
-   if(pixelLook){tex.magFilter=T.NearestFilter}
    m!.map=tex;m!.visible=true;m!.needsUpdate=true
    const img=tex.image as {width:number,height:number}
    for(const mesh of riderMeshes.get(key)??[])fit(mesh,img.width/img.height)
@@ -454,7 +453,7 @@ function kartMaterials(driver:number){
   mats=[0,1,2,3,4].map(k=>{
    const m=new T.MeshBasicMaterial({alphaTest:.5,side:T.DoubleSide,visible:false})
    riderLoader.load('./karts/'+String(driver).padStart(2,'0')+'_'+k+'.webp',tex=>{
-    tex.colorSpace=T.SRGBColorSpace;if(pixelLook)tex.magFilter=T.NearestFilter
+    tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
     m.map=tex;m.visible=true;m.needsUpdate=true;riderLoaded.forEach(f=>f())
    })
    return m

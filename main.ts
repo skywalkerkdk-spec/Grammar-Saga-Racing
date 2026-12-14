@@ -28,7 +28,6 @@ try{renderer=new T.WebGLRenderer({antialias:true})}catch{
  document.querySelector('small')!.textContent='경량 모드 · WebGL 2 비활성'
 }
 document.body.prepend(renderer.domElement)
-if(pixelLook)renderer.domElement.style.imageRendering='pixelated'
 // Phones report stale sizes while rotating: CSS keeps the canvas filling the screen,
 // and the drawing size is measured again a few times after each turn.
 Object.assign(renderer.domElement.style,{position:'fixed',left:'0',top:'0',width:'100%',height:'100%'})
@@ -37,7 +36,7 @@ function fitScreen(){
  const w=document.documentElement.clientWidth||innerWidth,h=document.documentElement.clientHeight||innerHeight
  if(!w||!h)return
  screenW=w;screenH=h
- renderer.setPixelRatio(pixelLook&&!(renderer instanceof Lite)?Math.min(1,Math.max(.5,520/Math.min(w,h))):Math.min(devicePixelRatio,1.5,Math.sqrt(1250000/(w*h))))
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(1800000/(w*h))))
  if(renderer instanceof Lite)renderer.setSize(w,h)
  else renderer.setSize(w,h,false)
  cam.aspect=w/h;cam.updateProjectionMatrix()
