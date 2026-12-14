@@ -216,3 +216,9 @@ contacts([ghost,hidden])
 assert(ghost.p.equals(hidden.p))
 const air=new Race(),ground=new Race()
 air.jump=24;contacts([air,ground]);assert(air.p.equals(ground.p))
+
+import {pickTrack,tracks} from './playlist.ts'
+for(let i=0;i<10;i++){
+ const fixed=tracks.find(t=>t.id===i+1)
+ for(let j=0;j<6;j++)assert.equal(pickTrack(i,()=>j/6),fixed??tracks[j])
+}

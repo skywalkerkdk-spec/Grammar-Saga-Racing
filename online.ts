@@ -1,3 +1,4 @@
+import {tracks} from './playlist'
 import {studentName,teamColors} from './student'
 import {showReport} from './sheet'
 import {$,input} from './input'
@@ -61,6 +62,8 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  if(m.error){fail(m.error);ws.close();return}
  if(m.notice){notify(m.notice);return}
  if(m.op==='joined'){
+ sound.prepareMusic(m.music)
+ $('musicTitle').textContent='♫ '+tracks.find(t=>t.id===m.music)?.title
  teams=m.teams;myTeam=m.team
  me=m.no;seq=m.seq;retries=0
  session={code:m.code,token:m.token}
@@ -133,8 +136,8 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  connect({code:value,name,team:Number(team.value)})
  }
  $('leave').onclick=leave
- $('ready').onclick=()=>{sound.enable();send({op:'ready',value:!ready})}
- $('launch').onclick=()=>{sound.enable();send({op:'start'})}
+ $('ready').onclick=()=>{sound.enable();sound.unlockMusic();send({op:'ready',value:!ready})}
+ $('launch').onclick=()=>{sound.enable();sound.unlockMusic();send({op:'start'})}
  $('solo').onclick=()=>{location.href='./?course='+course}
  const join=new URLSearchParams(location.search).get('join')
  try{session=JSON.parse(sessionStorage.getItem('gs-session')||'null')}catch{}

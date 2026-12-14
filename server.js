@@ -1,5 +1,7 @@
 import {networkInterfaces} from 'node:os'
 import {createServer} from 'node:http'
+import {createReadStream} from 'node:fs'
+import {stat} from 'node:fs/promises'
 import {readFile} from 'node:fs/promises'
 import {randomInt,randomUUID} from 'node:crypto'
 import {Worker} from 'node:worker_threads'
@@ -8,6 +10,23 @@ import {WebSocketServer} from 'ws'
 const rooms=new Map(),clients=new Map()
 const http=createServer(async(req,res)=>{
  const path=req.url.split('?')[0]
+ if(/^\/music\/[124569]\.mp3$/.test(path)){
+ const file=new URL('./dist'+path,import.meta.url)
+ const info=await stat(file).catch(()=>null)
+ if(!info)return res.writeHead(404).end()
+ const size=info.size,range=req.headers.range?.match(/^bytes=(\d*)-(\d*)$/)
+ const start=range?(range[1]?Number(range[1]):Math.max(0,size-Number(range[2]))):0
+ const end=range?.[1]&&range[2]?Math.min(size-1,Number(range[2])):size-1
+ if(start>end)return res.writeHead(416,{'Content-Range':'bytes */'+size}).end()
+ res.writeHead(range?206:200,{'Content-Type':'audio/mpeg','Accept-Ranges':'bytes','Content-Length':end-start+1,
+ 'Cache-Control':'public, max-age=86400',...(range?{'Content-Range':'bytes '+start+'-'+end+'/'+size}:{})})
+ if(req.method==='HEAD')return res.end()
+ const stream=createReadStream(file,{start,end})
+ res.on('close',()=>stream.destroy())
+ stream.on('error',()=>res.destroy())
+ stream.pipe(res)
+ return
+ }
  if(path==='/healthz')return res.writeHead(200).end('ok')
  if(process.env.ONLINE_ONLY==='1'){
  if(path==='/'||path==='/index.html')return res.writeHead(302,{Location:'/online.html'}).end()

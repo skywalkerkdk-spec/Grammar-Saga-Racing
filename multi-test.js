@@ -28,6 +28,7 @@ async function join(options){
 try{
  const host=await join({create:true,course:3,english:true,teams:true})
  const code=host.code
+ assert.equal(host.music,4)
  for(let i=1;i<26;i++)await join({code,driver:i,name:'김민'+String.fromCharCode(44032+i),team:i%6+1})
  await until(()=>host.room.roster.length===26)
  const racers=clients.slice()
@@ -68,6 +69,7 @@ try{
  host.send({op:'end'})
  await until(()=>host.report.ended&&back.state.ended)
  await until(()=>back.scores?.length===6)
+ assert.equal(back.music,host.music)
  assert.equal(back.team,1)
  assert(host.report.rows.every(r=>r.status==='미완주'))
  assert(clients.every(r=>r===host||!r.report))

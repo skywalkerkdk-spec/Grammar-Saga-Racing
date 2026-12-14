@@ -1,3 +1,5 @@
+import {pickTrack} from './playlist'
+import {course} from './courses'
 import {teamColors} from './student'
 import * as net from './online'
 import {record,paint} from './trails'
@@ -89,6 +91,7 @@ function receive(s:net.Snapshot){
  }
  if(s.remaining&&Math.ceil(count/60)!==Math.ceil(s.remaining/60))sound.startSignal(false)
  if(!s.remaining&&state==='count')sound.startSignal(true)
+ if(!s.remaining&&state!=='run'&&!s.ended&&!car.lap.done)sound.playMusic(car.ticks/60)
  count=s.remaining;state=count?'count':'run'
  if(car.lap.done||s.ended){
  state='done';results(car)
@@ -108,7 +111,7 @@ function time(){
  return Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+String(ms%1000).padStart(3,'0')
 }
 function menu(title:string,caption:string,action:string){
- sound.stop()
+ sound.stop();sound.pauseMusic()
  if(state==='done'&&car.lap.done)sound.finish()
  $('roster').style.display=paused?'none':'flex'
  $('selection').hidden=paused
@@ -119,6 +122,9 @@ function menu(title:string,caption:string,action:string){
 $('go').onclick=()=>{
  if(net.online){net.leave();return}
  sound.enable()
+ if(!paused)sound.prepareMusic(pickTrack(course).id)
+ sound.unlockMusic()
+ if(paused&&state==='run')sound.playMusic(car.ticks/60)
  if(!paused){bots=grid();prepareField(selected,bots.length);car=new Race(3);begin([car,...bots]);count=180;state='count';heading=car.yaw}
  paused=false;input.clear();last=acc=0
  $('msg').textContent=state==='count'?String(Math.ceil(count/60)):''
@@ -131,7 +137,7 @@ $('pause').onclick=()=>{
  paused=true;input.clear();menu('PAUSED',time(),'계속 달리기 ▶')
  }}
 onblur=()=>{if(net.online)input.clear();else if(!paused)$('pause').click()}
-document.onvisibilitychange=()=>{if(document.hidden)sound.stop();last=acc=0;if(document.hidden&&!paused&&!net.online)$('pause').click()}
+document.onvisibilitychange=()=>{if(document.hidden){sound.stop();sound.pauseMusic()}else if(!paused&&state==='run')sound.playMusic(car.ticks/60);last=acc=0;if(document.hidden&&!paused&&!net.online)$('pause').click()}
 $('reset').onclick=()=>{if(net.online){net.recover();return}if(state==='run'&&!paused){car.recover();heading=car.yaw}}
 function tick(auto=false){
  if(net.online){
@@ -145,7 +151,7 @@ function tick(auto=false){
  if(state==='run'){record(car);if(!document.hidden)sound.update(car,input.brake)}
  return
  }
- if(state==='count'){if(count%60===0)sound.startSignal(false);if(--count===0){state='run';sound.startSignal(true)};return}
+ if(state==='count'){if(count%60===0)sound.startSignal(false);if(--count===0){state='run';sound.playMusic(0);sound.startSignal(true)};return}
  if(state!=='run')return
  if(import.meta.env.DEV&&auto)pilot(car,0)
  else car.step(input.turn,input.brake,input.slide,input.fire)
@@ -241,6 +247,7 @@ function frame(now:number){
  }
  requestAnimationFrame(frame)
 }
+document.addEventListener('pointerdown',()=>{if(net.online&&state==='run'){sound.enable();sound.retryMusic()}})
 net.init(()=>selected,receive)
 $('go').dataset.ready='yes'
 if($('go').dataset.queued)$('go').click()

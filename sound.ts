@@ -52,7 +52,7 @@ export function enable(){
 }
 export function toggle(){
  muted=!muted
- if(!muted)enable()
+ if(!muted){enable();if(running)unlockMusic()}
  if(master)target(master.gain,muted?0:.64,.012)
  return muted
 }
@@ -129,4 +129,49 @@ export function update(r:Race,brake=false){
  }
  if(s.answers>p.answers)chime(r.lesson.log.at(-1)?.ok?[659,988,1318]:[392,294])
  if(s.lap>p.lap&&!r.lap.done)chime(s.lap===3?[523,784,1047,1318]:[523,784,1047])
+}
+
+// Stream only the current room's track. The existing master also mutes music.
+let player:HTMLAudioElement|undefined,musicGain:GainNode,track=0
+let running=false,offset=0
+export function prepareMusic(id:number){
+ if(track===id||location.protocol==='file:')return
+ track=id
+ player?.pause()
+ player=new Audio('./music/'+id+'.mp3')
+ player.loop=true
+ player.volume=.21
+ player.preload='auto'
+ player.onloadedmetadata=()=>{if(running&&player)player.currentTime=offset%player.duration}
+ if(master)attachMusic()
+}
+function attachMusic(){
+ if(!ctx||!player||player.dataset.connected)return
+ musicGain=gain(master)
+ ctx.createMediaElementSource(player).connect(musicGain)
+ player.dataset.connected='yes'
+ player.volume=1
+}
+export function unlockMusic(){
+ if(!player)return
+ attachMusic()
+ const current=player
+ current.play().then(()=>{if(!running||current!==player)current.pause()}).catch(()=>{})
+}
+export function playMusic(elapsed:number){
+ if(!player||document.hidden)return
+ running=true;offset=elapsed
+ if(player.duration)player.currentTime=elapsed%player.duration
+ if(musicGain)target(musicGain.gain,.32,.18)
+ player.play().catch(()=>{})
+}
+export function pauseMusic(){
+ running=false
+ player?.pause()
+ if(musicGain)musicGain.gain.value=0
+}
+export function retryMusic(){
+ if(!running||!player?.paused)return
+ unlockMusic()
+ if(musicGain)target(musicGain.gain,.32,.18)
 }

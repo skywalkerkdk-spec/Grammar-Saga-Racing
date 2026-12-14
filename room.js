@@ -1,3 +1,4 @@
+import {pickTrack} from './playlist.ts'
 import {studentName,standings} from './student.ts'
 import {parentPort as port,workerData} from 'node:worker_threads'
 import {randomUUID,randomInt} from 'node:crypto'
@@ -8,6 +9,7 @@ const {at}=await import('./track.ts')
 const {contacts}=await import('./contact.ts')
 const {dealField}=await import('./learning.ts')
 const players=new Map()
+const music=pickTrack(Number(code[0])).id
 const teams=Number(code[1])>=6
 let ended=false,nextReport=0
 let host,started=0,frame=0,serial=0,expires=Date.now()+1200000,place=0
@@ -35,7 +37,7 @@ function join(id,m){
  if(!host)host=p.no
  }
  if(!list().some(x=>x.id))host=p.no;nextReport=0;p.sentFinish=false;p.id=id;p.last=0;p.input={};p.answered=-1
- send(id,{op:'joined',code,token:p.token,team:p.team,teams,name:p.name,no:p.no,seq:p.seq,english})
+ send(id,{op:'joined',music,code,token:p.token,team:p.team,teams,name:p.name,no:p.no,seq:p.seq,english})
  lobby()
 }
 function start(){
