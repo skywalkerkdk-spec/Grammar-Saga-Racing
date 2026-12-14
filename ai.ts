@@ -1,6 +1,6 @@
 import {Race} from './race.ts'
 import {at} from './track.ts'
-import {fieldSize} from './learning.ts'
+import {fieldSize} from './lesson.ts'
 export function grid(count=fieldSize-1){
  return Array.from({length:count},(_,n)=>{
  const slot=n<2?n:n+1

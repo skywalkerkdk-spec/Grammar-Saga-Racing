@@ -1,4 +1,5 @@
 import type {Bag,Hazard} from './items'
+import {levels} from './levels'
 import {tracks} from './playlist'
 import {studentName,teamColors} from './student'
 import {showReport} from './sheet'
@@ -33,14 +34,14 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  return
  }
  const code=$('code') as HTMLInputElement,mode=$('mode') as HTMLSelectElement
- mode.onchange=()=>{}
+
  $('hostEntry').insertBefore($('options'),$('newRoom'))
  const student=$('student') as HTMLInputElement
  student.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)code.focus()}
  code.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('join').click()}
  $('multi').hidden=true;$('go').hidden=true;$('net').hidden=false
  $('panel').classList.add('online')
- $('panel').querySelector('p')!.textContent='캐릭터를 고르세요. 두 명 이상 모두 준비하면 출발합니다.'
+
  document.querySelector('h1')!.innerHTML='CLASS <em>RACING</em>'
  $('info').textContent='온라인 대전 · 2~26명'
  const team=$('team') as HTMLSelectElement
@@ -57,6 +58,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  }
  function connect(request:object){
  online=true
+ $('escAction').textContent='나가기'
  closed=false
  $('enter').hidden=true;$('leave').hidden=false
  notify('서버에 연결 중…')
@@ -76,7 +78,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  history.replaceState(null,'','?course='+course)
  $('room').textContent=m.code
  $('myNumber').textContent='내 번호 '+me+'번 · '+m.name+(myTeam?' · '+myTeam+'팀':'')
- $('match').textContent=(teams?'팀전 · ':'개인전 · ')+title+' · '+(m.english?'영어 그랑프리':'스피드전')
+ $('match').textContent=(teams?'팀전 · ':'개인전 · ')+title+' · '+(m.english?'영어 그랑프리 · '+levels[m.level]:'스피드전')
  $('waiting').hidden=false;status('');notify('')
  for(const id of ['options','selection','roster','info'])$(id).style.display='none'
  }
@@ -137,6 +139,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  function selectFormat(value:string){
  format=value
  online=value!=='single'
+ $('escAction').textContent=online?'나가기':'일시정지'
  for(const btn of document.querySelectorAll<HTMLButtonElement>('#formats button'))btn.setAttribute('aria-pressed',String(btn.dataset.play===value))
  $('guestEntry').hidden=!online
  $('aiRow').hidden=online
@@ -157,7 +160,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  selectFormat(!initial.has('join')&&initial.get('play')==='single'?'single':initial.get('play')==='teams'?'teams':'individual')
  $('newRoom').onclick=()=>{
  if(!online){$('go').click();return}
- connect({create:true,teams:format==='teams',course,english:mode.value==='english'})
+ connect({create:true,level:Number(($('level') as HTMLSelectElement).value),teams:format==='teams',course,english:mode.value==='english'})
  }
  $('join').onclick=()=>{
  const name=studentName(student.value)

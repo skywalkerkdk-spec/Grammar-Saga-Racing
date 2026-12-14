@@ -6,7 +6,7 @@ import {teamColors} from './student'
 import * as net from './online'
 import {record,paint} from './trails'
 import {contacts} from './contact'
-import {begin,quiz,results,mx,mz} from './school'
+import {getLevel,begin,quiz,results,mx,mz} from './school'
 import {Lite} from "./lite"
 import * as T from 'three'
 import {scene,models,prepareField,rivals} from './world'
@@ -29,6 +29,20 @@ onresize=()=>{
  cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
 }
 dispatchEvent(new Event('resize'))
+const keysBar=$('controls')
+const reserveSpace=()=>document.documentElement.style.setProperty('--controls-height',keysBar.offsetHeight+'px')
+new ResizeObserver(reserveSpace).observe(keysBar)
+reserveSpace()
+const volume=$('engineVolume') as HTMLInputElement
+try{volume.value=localStorage.getItem('gs-exhaust')??'25'}catch{}
+function applyVolume(){
+ sound.setExhaust(Number(volume.value)/100)
+ $('engineValue').textContent=volume.value+'%'
+}
+volume.oninput=applyVolume
+volume.onchange=()=>{try{localStorage.setItem('gs-exhaust',volume.value)}catch{}}
+volume.onpointerup=()=>volume.blur()
+applyVolume()
 const ctx=($('map') as HTMLCanvasElement).getContext('2d')!
 let car=new Race(),state='lobby',count=180,paused=false,last=0,acc=0,heading=0,orbit=0
 let selected=0,bots=grid()
@@ -144,7 +158,7 @@ $('go').onclick=async()=>{
  controls.forEach(b=>b.disabled=true)
  $('notice').textContent='영어 문제 준비 중…'
  try{
- const res=await fetch('/practice',{method:'POST',signal:AbortSignal.timeout(10000)})
+ const res=await fetch('/practice',{method:'POST',headers:{'X-Level':String(getLevel())},signal:AbortSignal.timeout(10000)})
  practice=await res.json()
  if(!res.ok||!Array.isArray(practice)||practice.length!==9)throw Error()
  $('notice').textContent=''

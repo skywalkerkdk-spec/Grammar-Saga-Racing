@@ -186,16 +186,17 @@ approachGate(gates[0]-1)
 for(let j=0;j<15;j++)racing.step(0)
 assert.equal(racing.lesson.log.length,1)
 import {dealField} from './learning.ts'
-for(let seed=0;seed<300;seed++){
- const decks=dealField(seed)
- assert.equal(new Set(decks.flat().map(q=>q.id.split('-')[0])).size,225)
- assert.equal(new Set(decks.flat().map(q=>q.prompt)).size,225)
+for(let level=1;level<=3;level++)for(let seed=0;seed<100;seed++){
+ const decks=dealField(seed,26,level)
+ assert.equal(new Set(decks.flat().map(q=>q.id)).size,234)
+ assert.equal(new Set(decks.flat().map(q=>q.prompt)).size,234)
  for(const deck of decks){
- for(let j=0;j<3;j++){
- assert.equal(new Set(deck.slice(j*3,j*3+3).map(q=>q.grade)).size,3)
- assert.equal(new Set(deck.filter((_,k)=>k%3===j).map(q=>q.grade)).size,3)
- }
- for(const q of deck)assert.equal(q.choices.filter(x=>x===q.answer).length,1)
+ assert.deepEqual(deck.map(q=>q.type).sort(),['grammar','grammar','grammar','ox','ox','pattern','role','role','vocab'])
+ deck.forEach((q,i)=>{
+ assert.equal(q.grade,level)
+ assert.equal(q.choices.length,i%3===2?2:3)
+ assert.equal(q.choices.filter(x=>x===q.answer).length,1)
+ })
  }
 }
 import {contacts,diameter} from './contact.ts'

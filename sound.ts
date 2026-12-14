@@ -2,6 +2,10 @@ import type {Race} from './race'
 import {bridgeEnd} from './track.ts'
 
 let ctx:AudioContext,master:GainNode,bus:GainNode,echo:GainNode,noise:AudioBuffer
+let exhaust=.25
+export function setExhaust(value:number){
+ exhaust=Math.min(1,Math.max(0,value))
+}
 let muted=false,lastHit=-1
 let engine:OscillatorNode,transmission:OscillatorNode,filter:BiquadFilterNode
 let motor:GainNode,whine:GainNode,wind:Layer,road:Layer,scrub:Layer,jet:Layer
@@ -38,13 +42,13 @@ export function enable(){
  noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate)
  const a=noise.getChannelData(0)
  for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
- // Uneven exhaust pulses and a quieter, higher transmission note.
+ // Soft fundamental with low-order harmonics and a faint transmission layer.
  engine=ctx.createOscillator()
- const harmonics=new Float32Array([0,.42,1,.33,.66,.22,.4,.12,.19,.12,.08,.09,.07])
+ const harmonics=new Float32Array([0,.82,1,.16,.12,.04,.025])
  engine.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(harmonics.length),harmonics))
  filter=ctx.createBiquadFilter();filter.type='lowpass';filter.Q.value=.6
  motor=gain(bus);engine.connect(filter).connect(motor);engine.start()
- transmission=ctx.createOscillator();transmission.type='triangle'
+ transmission=ctx.createOscillator();transmission.type='sine'
  whine=gain(bus);transmission.connect(whine);transmission.start()
  wind=layer(650,.55);road=layer(190,.9);scrub=layer(1250,6);jet=layer(540,1.2)
  }
@@ -93,11 +97,11 @@ export function update(r:Race,brake=false){
  const t=ctx.currentTime,s=sample(r),p=prev||s
  prev=s
  const v=Math.max(0,s.speed),fast=Math.min(v/36,1),boost=!!(s.boost||s.turbo)
- const rev=37+v*4.35-s.gear*17+(boost?11:0)+(s.air?16:0)+Math.sin(t*37)*1.4+Math.sin(t*23)
- target(engine.frequency,rev,.055);target(transmission.frequency,rev*4.04,.07)
- target(filter.frequency,brake?320:550+fast*1150+(boost?600:0))
- target(motor.gain,(brake?.08:.17)+fast*.065)
- target(whine.gain,fast*(boost?.055:.032))
+ const rev=48+v*3.4-s.gear*13+(boost?7:0)+(s.air?10:0)+Math.sin(t*14)*.45
+ target(engine.frequency,rev,.12);target(transmission.frequency,rev*3.01,.13)
+ target(filter.frequency,brake?190:260+fast*310+(boost?95:0))
+ target(motor.gain,exhaust*((brake?.08:.17)+fast*.065),.08)
+ target(whine.gain,exhaust*fast*(boost?.022:.013))
  target(wind.gain.gain,fast*fast*.21);target(wind.filter.frequency,380+fast*750)
  const bridge=r.i>=bridgeEnd-238&&r.i<bridgeEnd
  target(echo.gain,r.i>=bridgeEnd&&r.i<bridgeEnd+49?.43:0)
@@ -108,7 +112,7 @@ export function update(r:Race,brake=false){
  target(scrub.filter.frequency,880+480*fast+Math.sin(t*32)*145+Math.sin(t*51)*60,.012)
  target(jet.gain.gain,boost?.34:0);target(jet.filter.frequency,380+fast*550)
  if(muted)return
- if(s.gear>p.gear&&v-p.speed<3){burst(370,90,.12,.34);note(106,52,.09,.12)}
+ if(s.gear>p.gear&&v-p.speed<3){burst(370,90,.12,.25*exhaust);note(106,52,.09,.12*exhaust)}
  if(s.boost>p.boost||s.turbo>p.turbo){
  const power=s.boost>p.boost
  burst(240,3400,power?.85:.46,.87)

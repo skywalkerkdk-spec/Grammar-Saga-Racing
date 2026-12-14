@@ -12,7 +12,7 @@ export class Lap{
  }
 }
 import {Bag} from './items.ts'
-import {Lesson} from './learning.ts'
+import {Lesson} from './lesson.ts'
 export class Race{
  bag=new Bag()
  team=0

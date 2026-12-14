@@ -1,9 +1,10 @@
+import {categoryNames,levels} from './levels'
 import {standings} from './student'
 import {names} from './portraits'
 import {title} from './courses'
 
 type Row={team:number,name?:string,no:number,driver:number,rank:number,status:string,ticks:number,scores:number[][]}
-type Report={code:string,ended:boolean,english:boolean,rows:Row[]}
+type Report={level:number,code:string,ended:boolean,english:boolean,rows:Row[]}
 let sheet:HTMLDialogElement,final=false
 const rate=(n:number,d:number)=>d?Math.round(100*n/d)+'%':'—'
 const clock=(ticks:number)=>new Date(Math.round(ticks*1000/60)).toISOString().slice(14,23)
@@ -34,7 +35,7 @@ export function showReport(data:Report,end:()=>void){
  #sheet[open]{position:static;width:100%;max-width:none;max-height:none;height:auto;overflow:visible;padding:0;margin:0;print-color-adjust:exact}
  #sheet::backdrop,#sheet footer{display:none}
  #sheet table{font-size:10px} #sheet td{white-space:normal;overflow-wrap:anywhere}
- #sheet th,#sheet td{padding:5px}
+ #sheet th,#sheet td{padding:4px 2px}
  }`
  sheet=document.createElement('dialog')
  sheet.id='sheet'
@@ -50,14 +51,14 @@ export function showReport(data:Report,end:()=>void){
  const {code,rows,ended,english}=data
  let correct=0,total=0
  const scores=standings(rows)
- const cols=[...(scores.length?['팀','팀 순위','팀 평균']:[]),'순위','번호','이름','캐릭터','상태','완주 기록',...english?['문법','어휘','OX','정답/응답','정답률']:[]]
+ const cols=[...(scores.length?['팀','팀 순위','팀 평균']:[]),'순위','번호','이름','캐릭터','상태','완주 기록',...english?[...categoryNames,'정답/응답','정답률']:[]]
  const body=rows.map(r=>{
  const [n,d]=r.scores.reduce(([a,b],[x,y])=>[a+x,b+y],[0,0])
  correct+=n;total+=d
  const team=scores.find(x=>x.team===r.team)
  return [...(scores.length?(team?[team.team+'팀',team.place+'위',team.score.toFixed(2)]:['교사','—','—']):[]),r.rank||'—',r.no+'번',r.name||'—',names[r.driver],r.status,r.rank?clock(r.ticks):'—',...english?[...r.scores.map(([x,y])=>y?x+' / '+y:'—'),n+' / '+d,rate(n,d)]:[]]
  })
- const heading=title+' · 방 '+code+' · '+(ended?'최종':'진행 중')
+ const heading=title+(english?' · '+levels[data.level]:'')+' · 방 '+code+' · '+(ended?'최종':'진행 중')
  sheet.querySelector('h2')!.textContent=(english?'영어 그랑프리':'스피드전')+' 결과지'
  sheet.querySelector('div')!.textContent=heading+(scores.length?'　·　'+scores.map(t=>t.place+'위 '+t.team+'팀 ('+t.score.toFixed(2)+')').join(' / '):'')
  sheet.querySelector('p')!.textContent='참가 '+rows.length+'명　 완주 '+rows.filter(r=>r.rank).length+'명'+(english?'　 전체 정답률 '+rate(correct,total)+' ('+correct+' / '+total+'문항)':'')

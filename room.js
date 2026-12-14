@@ -1,15 +1,15 @@
 import {pickTrack} from './playlist.ts'
 import {studentName,standings} from './student.ts'
 import {parentPort as port,workerData} from 'node:worker_threads'
-import {randomUUID,randomInt} from 'node:crypto'
-const {code,english}=workerData
+import {randomUUID} from 'node:crypto'
+import {categories} from './levels.ts'
+const {code,english,level,decks}=workerData
 globalThis.location={search:'?course='+code[0]}
 const {ItemRace}=await import('./items.ts')
 let items
 const {Race}=await import('./race.ts')
 const {at}=await import('./track.ts')
 const {contacts}=await import('./contact.ts')
-const {dealField}=await import('./learning.ts')
 const players=new Map()
 const music=pickTrack(Number(code[0])).id
 const teams=Number(code[1])>=6
@@ -39,11 +39,11 @@ function join(id,m){
  if(!host)host=p.no
  }
  if(!list().some(x=>x.id))host=p.no;nextReport=0;p.sentFinish=false;p.id=id;p.last=0;p.input={};p.answered=-1
- send(id,{op:'joined',music,code,token:p.token,team:p.team,teams,name:p.name,no:p.no,seq:p.seq,english})
+ send(id,{op:'joined',level,music,code,token:p.token,team:p.team,teams,name:p.name,no:p.no,seq:p.seq,english})
  lobby()
 }
 function start(){
- const field=list(),decks=english?dealField(randomInt(2147483647),field.length):[]
+ const field=list()
  field.forEach((p,i)=>{
  const r=p.car=new Race(3)
  r.team=p.team
@@ -120,14 +120,14 @@ function report(field){
  nextReport=ended?Infinity:Date.now()+1000
  const rows=field.map(p=>{
  const log=p.car.lesson.log
- const scores=['grammar','vocab','ox'].map(type=>{
+ const scores=categories.map(type=>{
  const answers=log.filter(x=>x.q.type===type)
  return [answers.filter(x=>x.ok).length,answers.length]
  })
  return {team:p.team,name:p.name,no:p.no,driver:p.driver,rank:p.rank,ticks:p.car.ticks,scores,
  status:p.rank?'완주':p.withdrawn?'퇴장':ended?'미완주':p.id?'주행 중':'연결 끊김'}
  })
- send(teacher.id,{op:'report',code,ended,english,rows})
+ send(teacher.id,{op:'report',level,code,ended,english,rows})
 }
 function snapshot(){
  const field=list(),remaining=Math.max(0,Math.ceil((started-performance.now())*60/1000))

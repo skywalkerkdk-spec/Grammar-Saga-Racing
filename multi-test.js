@@ -26,9 +26,10 @@ async function join(options){
  return user
 }
 try{
- const host=await join({create:true,course:3,english:true,teams:true})
+ const host=await join({create:true,course:3,level:3,english:true,teams:true})
  const code=host.code
  assert.equal(host.music,4)
+ assert.equal(host.level,3)
  for(let i=1;i<26;i++)await join({code,driver:i,name:'김민'+String.fromCharCode(44032+i),team:i%6+1})
  await until(()=>host.room.roster.length===26)
  const racers=clients.slice()
@@ -40,6 +41,7 @@ try{
  host.send({op:'start'})
  await until(()=>racers.every(r=>r.q))
  assert.equal(new Set(racers.map(r=>r.q.prompt)).size,26)
+ for(const r of racers)assert.equal(r.q.grade,3)
  for(const r of racers)assert(!('answer'in r.q||'why'in r.q||'solution'in r.q))
  await until(()=>racers.every(r=>r.start))
  const times=racers.map(r=>r.start)
@@ -67,6 +69,8 @@ try{
  await until(()=>host.report)
  await sleep(200)
  assert.equal(host.report.rows.length,26)
+ assert.equal(host.report.level,3)
+ assert.equal(host.report.rows[0].scores.length,5)
  assert.equal(host.report.rows.find(r=>r.no===back.no).name,'김민'+String.fromCharCode(44044))
  assert.equal(host.room.roster[1].name,'김민각')
  assert(!racers[2].room.roster[1].name)

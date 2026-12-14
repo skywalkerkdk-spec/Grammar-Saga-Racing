@@ -127,9 +127,33 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 #itemGuide{margin-top:7px;background:#081737e8;font-size:13px;border-radius:12px;padding:8px 12px;line-height:1.6;text-align:left}
 #itemGuide summary{cursor:pointer;color:#ffe577}
 #itemTray{z-index:1}
+#difficulty:not([hidden]){display:flex;align-items:center;gap:6px;flex-basis:100%;font-size:13px;white-space:nowrap}
+#difficulty #level{color:#ffe787;border-color:#d0ab4c;min-width:0;width:100%;max-width:154px}
+#hostEntry #options{min-width:0}
+#hostEntry #options>select{max-width:100%}
+@media(max-width:460px){#difficulty:not([hidden]){flex-wrap:wrap}#difficulty #level{max-width:100%}}
+#controls{position:fixed;z-index:20;inset:auto 0 0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px clamp(9px,1.5vw,28px);padding:10px 8px max(10px,env(safe-area-inset-bottom));background:#07142cf7;border-top:1px solid #6284ae;color:#ecf6ff;font:bold clamp(12px,1.05vw,17px) Arial,sans-serif}
+#controls span,#controls label{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
+#controls kbd{font:bold 1em Arial,sans-serif;line-height:1.35;background:#24385a;border:1px solid #57759c;border-bottom-width:3px;border-radius:6px;color:#ffdf74;padding:1px 6px}
+#controls input{width:clamp(62px,7vw,108px);margin:0;accent-color:#4aebcd;cursor:pointer}
+#controls output{min-width:3em;color:#66ffe6;font-variant-numeric:tabular-nums}
+#panel,#hud{bottom:var(--controls-height,50px)}
+#hud{position:absolute;top:0;left:0;right:0}
+#panel{overflow-y:auto;justify-content:safe center;touch-action:pan-y}
+#panel>*{flex-shrink:0}
+@media(max-width:950px){#controls{gap:4px 9px;font-size:12px;padding:5px 3px max(5px,env(safe-area-inset-bottom))}#controls kbd{padding:0 3px;border-bottom-width:2px}#controls span,#controls label{gap:3px}}
+@media(max-width:520px){#controls{font-size:11px;gap:4px 7px}#controls input{width:60px}}
+@media(max-height:450px){#itemTray:not([hidden]){bottom:4%;left:calc(5% + min(25vw,120px))}#controls{font-size:11px;gap:3px 6px}#controls input{width:50px}}
 </style>
+<aside id="controls" aria-label="키보드 조작 및 배기음">
+<span>자동 가속</span><span><kbd>← → / A D</kbd>조향</span><span><kbd>↓ / S</kbd>감속</span>
+<span><kbd>Shift</kbd>드리프트</span><span><kbd>Space</kbd>부스터</span>
+<span><kbd>1 2 3</kbd>아이템</span><span><kbd>C</kbd>후방</span><span><kbd>R</kbd>복귀</span>
+<span><kbd>Esc</kbd><span id="escAction">일시정지</span></span>
+<label>배기음<input type="range" id="engineVolume" min="0" max="100" step="5" value="25" aria-label="배기음 크기"><output id="engineValue" for="engineVolume">25%</output></label>
+</aside>
 <div id="hud" hidden><canvas id="itemEffects"></canvas><div id="itemTray" hidden></div><div id="itemNotice" hidden></div><div id="contact"></div><div id="warning"></div><div id="quiz"></div><div id="linkstate"></div><div id="stats"></div><canvas id="map" width="240" height="240"></canvas><div id="speed"></div><button id="pause">Ⅱ</button><button id="reset">복귀</button><button id="audio">소리 켬</button><button id="mirror">미러</button><button id="wheel">◀ ⊕ ▶</button><button id="brake">감속</button><button id="slide">드리프트</button><button id="fire">BOOST</button><div id="msg"></div></div>
-<div id="panel"><small>GRAMMAR SAGA　 /　 RACING</small><h1>GRAMMAR<br>SAGA <em>RACING</em></h1><div id="info">크로노 마을　·　25대 스피드전 · 3 LAP</div><div id="options"><canvas id="route" width="240" height="240" aria-label="선택한 코스 경로"></canvas><select aria-label="코스" id="course"></select><select aria-label="경기 모드" id="mode"><option value="english">영어 그랑프리</option><option value="speed">스피드전</option></select></div><div hidden id="teamResult"></div><div hidden id="review"></div><section id="roster"><button id="prev" aria-label="이전 캐릭터">‹</button><div id="choices"></div><button id="next" aria-label="다음 캐릭터">›</button></section><div id="selection"></div><p>자동 가속　 A D / ← → 조향　 S / ↓ 감속<br>Shift 드리프트　Space 부스터　Esc 정지</p><button id="multi">온라인 대전　2~26명</button>
+<div id="panel"><small>GRAMMAR SAGA　 /　 RACING</small><h1>GRAMMAR<br>SAGA <em>RACING</em></h1><div id="info">크로노 마을　·　25대 스피드전 · 3 LAP</div><div id="options"><canvas id="route" width="240" height="240" aria-label="선택한 코스 경로"></canvas><select aria-label="코스" id="course"></select><select aria-label="경기 모드" id="mode"><option value="english">영어 그랑프리</option><option value="speed">스피드전</option></select><label id="difficulty">문제 난이도 <select id="level" aria-label="문제 난이도"><option value="1">Beginner</option><option value="2">Intermediate</option><option value="3">Expert</option></select></label></div><div hidden id="teamResult"></div><div hidden id="review"></div><section id="roster"><button id="prev" aria-label="이전 캐릭터">‹</button><div id="choices"></div><button id="next" aria-label="다음 캐릭터">›</button></section><div id="selection"></div><button id="multi">온라인 대전　2~26명</button>
 <div id="net" hidden>
 <div id="enter">
 <nav id="formats" aria-label="경기 방식"><button id="solo" data-play="single">싱글모드</button><button id="individual" data-play="individual">개인전</button><button id="teams" data-play="teams">팀전</button></nav>
