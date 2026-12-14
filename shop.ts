@@ -4,10 +4,10 @@ import portraits,{names} from './portraits'
 import {itemCue} from './sound'
 import {$} from './input'
 
-export function openShop(current:number,preview:number,choose:(id:number)=>void){
+export function openShop(current:number,choose:(id:number)=>void){
  const dialog=$('shop') as HTMLDialogElement
  const list=$('catalog'),filters=$('shopTabs'),action=$('shopAction') as HTMLButtonElement
- let focus=preview,filter=0,confirming=false
+ let focus=current,filter=0,confirming=false
  function detail(){
  const w=wallet(),cost=price(focus),owned=w.owned.includes(focus)
  $('shopCoins').textContent='🪙 '+w.coins+' C'

@@ -6,20 +6,20 @@ h1{font:italic 1000 min(7vw,11vh)/.93 Arial;letter-spacing:-.055em;margin:2vh 0;
 #stats{top:14px;left:14px;padding:11px 17px;font:italic bold 18px monospace}#map{right:12px;top:12px;width:min(18vw,24vh,170px)}#speed{bottom:5%;left:50%;transform:translateX(-50%);padding:8px 20px;font:italic 900 30px Arial;white-space:nowrap}b{font-size:12px;color:#ffd544}#pause{left:14px;top:87px}#reset{left:68px;top:87px}#mirror{left:122px;top:87px}#msg{left:50%;top:24%;transform:translateX(-50%);font-size:28px;padding:8px 18px;white-space:nowrap}#msg:empty{display:none}#wheel,#brake{display:none;bottom:5%;border-radius:50%;border:5px solid #ffffff88}#wheel{left:4%;width:min(25vw,120px);aspect-ratio:1;font-size:25px}#brake{right:4%;width:80px;height:80px;background:#de334be6}
 @media(pointer:coarse),(max-width:900px){#wheel,#brake{display:block}#speed{font-size:23px;padding:8px}#stats{font-size:15px}#msg{top:36%;font-size:20px}}
 @media(orientation:portrait){#panel{justify-content:flex-start;align-items:center;text-align:center;background:linear-gradient(#101d46cc,transparent 70%);padding-top:7vh}h1{font-size:10vw}}
-#choices{display:flex;gap:6px;margin-top:12px}#choices button{padding:5px;border:2px solid transparent;font-size:13px}#choices img{display:block;width:min(16vw,10vh,82px);height:min(16vw,10vh,82px);object-fit:contain}#choices [aria-pressed=true]{border-color:#ffd046;background:#2454ab}
+
 #fire,#slide{position:absolute;display:none;right:3%;bottom:calc(5% + 90px);font-size:13px;background:#135fb9;width:80px}#fire{bottom:calc(5% + 144px);background:#8442d7}#fire.ready{background:#ffb512;color:#142455}
 #speed{line-height:1}#speed span{display:block;font: bold 11px Arial;text-align:center;padding:4px;border-radius:6px;margin-top:3px}
 @media(pointer:coarse),(max-width:900px){#fire,#slide{display:block}}
-@media(max-height:520px){#panel{padding:1vh 4vw}h1{font-size:8vh;margin:1vh 0}p{margin:4px 0}footer{right:3%}#choices{margin-top:4px}#go{margin:3px}#brake{height:58px;width:65px}#slide{bottom:calc(5% + 65px)}#fire{bottom:calc(5% + 118px)}}
-@media(max-width:450px){#speed{bottom:2%}#choices button{font-size:12px}p{font-size:11px}}
+@media(max-height:520px){#panel{padding:1vh 4vw}h1{font-size:8vh;margin:1vh 0}p{margin:4px 0}footer{right:3%}#go{margin:3px}#brake{height:58px;width:65px}#slide{bottom:calc(5% + 65px)}#fire{bottom:calc(5% + 118px)}}
+@media(max-width:450px){#speed{bottom:2%}p{font-size:11px}}
 #audio{position:absolute;left:176px;top:87px;font-size:12px}
-#roster{display:flex;align-items:center;gap:4px;margin-top:10px}
-#choices{margin:0;gap:3px}#choices button{padding:2px;font-size:clamp(9px,1vw,12px);white-space:nowrap;width:clamp(60px,15vw,88px);overflow:hidden}
-#choices img{margin:auto;width:min(14vw,10vh,76px)}
-#prev,#next{font-size:28px;min-width:32px}
-#selection{font-size:13px;color:#ffe494;margin-top:5px}
-@media(max-height:480px){#roster{margin-top:2px}#choices button{width:68px}#selection{margin:2px}small,footer{display:none}}
-@media(max-width:360px){#roster{gap:1px}#choices button{width:57px;font-size:8px}}
+
+
+
+
+
+@media(max-height:480px){small,footer{display:none}}
+@media(max-width:360px){}
 #panel{overflow-y:auto;touch-action:pan-y;justify-content:safe center;padding:3vw}#panel>*{flex-shrink:0}#panel *{touch-action:pan-y}#panel footer{position:static;margin-top:7px}
 select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid #85bcf7;border-radius:11px;padding:10px 6px;margin:8px 4px 0 0}
 #quiz{position:absolute;z-index:2;top:10px;left:50%;transform:translateX(-50%);background:#101c41ef;padding:9px;border-radius:16px;text-align:center;font-size:clamp(15px,2vw,24px);width:min(480px,48vw);pointer-events:none}
@@ -149,9 +149,9 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 @media(max-height:450px){#itemTray:not([hidden]){bottom:4%;left:calc(5% + min(25vw,120px))}#controls{font-size:11px;gap:3px 6px}#controls input{width:50px}}
 @media(orientation:portrait){#panel.celebrating{bottom:44%;padding-top:2vh;justify-content:flex-start;overflow:auto;background:linear-gradient(#101d46dd,#101d4655)}}
 #quiz:has(span:nth-child(5)){width:min(660px,56vw)}#quiz span{min-width:0;overflow-wrap:anywhere}#quiz:has(span:nth-child(5)) span{font-size:clamp(12px,1.4vw,18px)}@media(max-width:620px){#quiz:has(span:nth-child(5)){width:96vw}}
-#choices strong{display:block;font-size:11px;color:#ffdf74;margin-top:2px}#choices [aria-pressed=true] strong{color:#192d54}#selection{background:#0c1939e8;padding:6px 12px;border-radius:12px;line-height:1.6}#selection span{font-weight:800}#selection div{color:#dbe6ff;font-size:12px}#selection button{background:#ffdb5e;color:#112045;font-size:13px;padding:5px 10px;margin:0}#selection button:disabled{background:#485173;color:white}
-@media(min-width:901px) and (max-height:820px){#panel.online:has(#net:not([hidden])){padding:8px 3vw}#panel.online:has(#enter:not([hidden]))>small{display:none}#panel.online h1{margin:3px 0;font-size:32px}#enter section{padding:8px 12px;gap:5px}#guestEntry{margin-top:6px}#selection{padding:4px 10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}#roster{margin-top:4px}}
-#selection #shopOpen{background:#ffda52;color:#112045;padding:5px 12px;min-height:32px;margin-left:9px;border-radius:9px;font-size:14px}
+
+@media(min-width:901px) and (max-height:820px){#panel.online:has(#net:not([hidden])){padding:8px 3vw}#panel.online:has(#enter:not([hidden]))>small{display:none}#panel.online h1{margin:3px 0;font-size:32px}#enter section{padding:8px 12px;gap:5px}#guestEntry{margin-top:6px}}
+
 #shop{padding:0;border:1px solid #5875a2;color:#f5f8ff;background:linear-gradient(125deg,#152e56,#09162f 72%);width:min(1030px,96vw);height:min(720px,94dvh);max-width:none;max-height:none;border-radius:22px;box-shadow:0 22px 80px #0009}
 #shop::backdrop{background:#050e24b8;backdrop-filter:blur(6px)}
 #shop[open]{display:grid;grid-template-rows:auto auto 1fr auto;gap:12px;padding:20px}
@@ -193,6 +193,11 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
  #shopFeature #shopAction{grid-column:3;grid-row:1/3;font-size:13px;padding:6px}#shopCancel{grid-column:1/-1}#shopHelp{font-size:11px}
 }
 @media(max-height:500px){#shop[open]{padding:8px;gap:5px;overflow:auto;grid-template-rows:auto auto minmax(190px,1fr) auto}#shopFeature{gap:4px}#shopName{font-size:16px}#shopPrice{font-size:12px}}
+#selection:not([hidden]){display:flex;gap:12px;align-items:center;margin:9px 0;padding:6px 12px 6px 6px;width:min(92vw,360px);border:1px solid #6282ac99;border-radius:16px;background:#0a1937ed;text-shadow:none}
+#driverIcon{width:62px;height:62px;object-fit:contain;border-radius:12px;background:linear-gradient(140deg,#345786,#14244a)}
+#selection div{text-align:left;flex:1}#driverName{font-size:16px}#driverCoins{display:block;color:#ffdf74;font-size:14px;margin-top:4px}
+#shopOpen{background:#ffda52;color:#112045;padding:6px 12px;min-height:40px;border-radius:11px;font-size:14px}
+@media(max-width:370px),(max-height:630px){#driverIcon{height:44px;width:44px}#selection:not([hidden]){gap:6px;margin:4px 0}#driverName,#shopOpen{font-size:13px}}
 </style>
 <dialog id="shop" aria-labelledby="shopTitle">
 <header><div id="shopTitle">캐릭터 상점</div><span id="shopCoins"></span><button id="shopExit" aria-label="상점 닫기">×</button></header>
@@ -209,7 +214,7 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 <label>배기음<input type="range" id="engineVolume" min="0" max="100" step="5" value="25" aria-label="배기음 크기"><output id="engineValue" for="engineVolume">25%</output></label>
 </aside>
 <div id="hud" hidden><canvas id="itemEffects"></canvas><div id="itemTray" hidden></div><div id="itemNotice" hidden></div><div id="contact"></div><div id="warning"></div><div id="quiz"></div><div id="linkstate"></div><div id="stats"></div><canvas id="map" width="240" height="240"></canvas><div id="speed"></div><button id="pause">Ⅱ</button><button id="reset">복귀</button><button id="audio">소리 켬</button><button id="mirror">미러</button><button id="wheel">◀ ⊕ ▶</button><button id="brake">감속<br>후진</button><button id="slide">드리프트</button><button id="fire">BOOST</button><div id="msg"></div></div>
-<div id="panel"><small>GRAMMAR SAGA　 /　 RACING</small><h1>GRAMMAR<br>SAGA <em>RACING</em></h1><div id="info">크로노 마을　·　25대 스피드전 · 3 LAP</div><div id="options"><canvas id="route" width="240" height="240" aria-label="선택한 코스 경로"></canvas><select aria-label="코스" id="course"></select><select aria-label="경기 모드" id="mode"><option value="english">영어 그랑프리</option><option value="speed">스피드전</option></select><label id="difficulty">문제 난이도 <select id="level" aria-label="문제 난이도"><option value="1">Beginner</option><option value="2">Intermediate</option><option value="3">Expert</option></select></label></div><div hidden id="teamResult"></div><div hidden id="review"></div><section id="roster"><button id="prev" aria-label="이전 캐릭터">‹</button><div id="choices"></div><button id="next" aria-label="다음 캐릭터">›</button></section><div id="selection"></div><button id="multi">온라인 대전　2~26명</button>
+<div id="panel"><small>GRAMMAR SAGA　 /　 RACING</small><h1>GRAMMAR<br>SAGA <em>RACING</em></h1><div id="info">크로노 마을　·　25대 스피드전 · 3 LAP</div><div id="options"><canvas id="route" width="240" height="240" aria-label="선택한 코스 경로"></canvas><select aria-label="코스" id="course"></select><select aria-label="경기 모드" id="mode"><option value="english">영어 그랑프리</option><option value="speed">스피드전</option></select><label id="difficulty">문제 난이도 <select id="level" aria-label="문제 난이도"><option value="1">Beginner</option><option value="2">Intermediate</option><option value="3">Expert</option></select></label></div><div hidden id="teamResult"></div><div hidden id="review"></div><section id="selection" aria-label="현재 탑승 캐릭터"><img id="driverIcon" alt=""><div><strong id="driverName"></strong><span id="driverCoins"></span></div><button id="shopOpen">캐릭터 상점</button></section><button id="multi">온라인 대전　2~26명</button>
 <div id="net" hidden>
 <div id="enter">
 <nav id="formats" aria-label="경기 방식"><button id="solo" data-play="single">싱글모드</button><button id="individual" data-play="individual">개인전</button><button id="teams" data-play="teams">팀전</button></nav>

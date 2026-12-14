@@ -81,7 +81,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  $('myNumber').textContent='내 번호 '+me+'번 · '+m.name+(myTeam?' · '+myTeam+'팀':'')
  $('match').textContent=(teams?'팀전 · ':'개인전 · ')+title+' · '+(m.english?'영어 그랑프리 · '+levels[m.level]:'스피드전')+(m.aiCount?' · AI '+m.aiCount+'대 ('+aiLabels[aiSkill]+')':'')
  $('waiting').hidden=false;status('');notify('')
- for(const id of ['options','selection','roster','info'])$(id).style.display='none'
+ for(const id of ['options','selection','info'])$(id).style.display='none'
  }
  if(m.op==='lobby'){
  roster=m.roster
