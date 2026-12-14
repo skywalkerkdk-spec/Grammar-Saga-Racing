@@ -231,7 +231,16 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 #place:empty{display:none}
 @media(max-height:500px){#place{padding:3px 10px 4px}#place strong{font-size:30px}#place span{font-size:15px}}
 @media(max-width:620px){.asking #place{display:none}}
+#accountBtn{display:block;margin-top:4px;min-height:0;padding:2px 8px;font-size:12px;border-radius:8px;background:#20375f;color:#bfe6ff}
+#login{border:1px solid #5875a2;border-radius:18px;background:#0f2448;color:#f5f8ff;width:min(360px,92vw);padding:18px}
+#login::backdrop{background:#050e24b8}
+#login h3{margin:0 0 6px}#login p{font-size:13px;color:#bcd4f5;margin:0 0 10px;line-height:1.5}
+#login input{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px;font-size:16px;border-radius:10px;border:1px solid #5875a2}
+#loginMsg{min-height:20px;font-size:13px;color:#ffd27a}
+#login menu{display:flex;gap:8px;justify-content:flex-end;padding:0;margin:8px 0 0}
+#login menu button{padding:8px 16px;border-radius:10px}#loginGo{background:#ffda52;color:#112045}
 </style>
+<dialog id="login" aria-labelledby="loginTitle"><form method="dialog"><h3 id="loginTitle">그래머 사가 계정 로그인</h3><p>그래머 사가와 같은 이름·비밀번호를 쓰면 코인과 캐릭터가 계정에 저장됩니다.</p><input id="loginName" placeholder="이름" autocomplete="username" maxlength="24"><input id="loginPw" type="password" placeholder="비밀번호" autocomplete="current-password"><div id="loginMsg"></div><menu><button id="loginCancel" value="cancel" formnovalidate>닫기</button><button id="loginGo" type="button">로그인</button></menu></form></dialog>
 <dialog id="shop" aria-labelledby="shopTitle">
 <header><div id="shopTitle">캐릭터 상점</div><span id="shopCoins"></span><button id="shopExit" aria-label="상점 닫기">×</button></header>
 <div id="shopTabs"></div>
@@ -247,7 +256,7 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 <label>배기음<input type="range" id="engineVolume" min="0" max="100" step="5" value="25" aria-label="배기음 크기"><output id="engineValue" for="engineVolume">25%</output></label>
 </aside>
 <div id="hud" hidden><canvas id="itemEffects"></canvas><div id="itemTray" hidden></div><div id="itemNotice" hidden></div><div id="contact"></div><div id="warning"></div><div id="quiz"></div><div id="linkstate"></div><div id="stats"></div><canvas id="map" width="240" height="240"></canvas><div id="speed"></div><div id="place"></div><button id="pause">Ⅱ</button><button id="reset">복귀</button><button id="audio">소리 켬</button><button id="mirror">미러</button><button id="wheel">◀ ⊕ ▶</button><button id="brake">감속<br>후진</button><button id="slide">드리프트</button><button id="fire">BOOST</button><div id="msg"></div></div>
-<div id="panel"><small>GRAMMAR SAGA　 /　 RACING</small><h1>GRAMMAR<br>SAGA <em>RACING</em></h1><div id="info">크로노 마을　·　25대 스피드전 · 3 LAP</div><div id="options"><canvas id="route" width="240" height="240" aria-label="선택한 코스 경로"></canvas><select aria-label="코스" id="course"></select><select aria-label="경기 모드" id="mode"><option value="english">영어 그랑프리</option><option value="speed">스피드전</option></select><label id="difficulty">문제 난이도 <select id="level" aria-label="문제 난이도"><option value="1">Beginner</option><option value="2">Intermediate</option><option value="3">Expert</option></select></label></div><div hidden id="teamResult"></div><div hidden id="review"></div><section id="selection" aria-label="현재 탑승 캐릭터"><img id="driverIcon" alt=""><div><strong id="driverName"></strong><span id="driverCoins"></span></div><button id="shopOpen">캐릭터 상점</button></section><button id="multi">온라인 대전　2~26명</button>
+<div id="panel"><small>GRAMMAR SAGA　 /　 RACING</small><h1>GRAMMAR<br>SAGA <em>RACING</em></h1><div id="info">크로노 마을　·　25대 스피드전 · 3 LAP</div><div id="options"><canvas id="route" width="240" height="240" aria-label="선택한 코스 경로"></canvas><select aria-label="코스" id="course"></select><select aria-label="경기 모드" id="mode"><option value="english">영어 그랑프리</option><option value="speed">스피드전</option></select><label id="difficulty">문제 난이도 <select id="level" aria-label="문제 난이도"><option value="1">Beginner</option><option value="2">Intermediate</option><option value="3">Expert</option></select></label></div><div hidden id="teamResult"></div><div hidden id="review"></div><section id="selection" aria-label="현재 탑승 캐릭터"><img id="driverIcon" alt=""><div><strong id="driverName"></strong><span id="driverCoins"></span><button id="accountBtn" type="button"></button></div><button id="shopOpen">캐릭터 상점</button></section><button id="multi">온라인 대전　2~26명</button>
 <div id="net" hidden>
 <div id="enter">
 <nav id="formats" aria-label="경기 방식"><button id="solo" data-play="single">싱글모드</button><button id="individual" data-play="individual">개인전</button><button id="teams" data-play="teams">팀전</button></nav>
