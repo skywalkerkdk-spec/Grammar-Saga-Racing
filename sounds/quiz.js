@@ -47,20 +47,33 @@ class Room{
   const list=shuffle([...this.players.values()])
   list.forEach((p,i)=>p.team=this.cfg.teams?i%this.cfg.teams+1:0)
  }
+ // 시험 모드: 가상 학생 8명과 선생님이 함께 푼다. 학생이 없어도 시작할 수 있다.
+ purge(){for(const [k,p] of this.players)if(p.bot)this.players.delete(k)}
+ test(){
+  if(!['lobby','end'].includes(this.phase))return
+  if([...this.players.values()].some(p=>p.ws&&!p.bot))return send(this.host,{op:'notice',text:'학생이 들어와 있습니다. 퀴즈 시작을 눌러 주세요.'})
+  this.purge()
+  for(const name of ['선생님','가상 1','가상 2','가상 3','가상 4','가상 5','가상 6','가상 7','가상 8']){
+   const id=this.nextId++
+   this.players.set(id,{id,name,bot:true,me:name==='선생님',team:this.cfg.teams?this.smallest():0,ws:{readyState:0,close(){}}})
+  }
+  this.start(true)
+ }
  lobby(){
-  const msg={op:'lobby',phase:this.phase,cfg:this.cfg,players:[...this.players.values()].map(p=>({id:p.id,name:p.name,team:p.team,on:!!p.ws}))}
+  const msg={op:'lobby',phase:this.phase,cfg:this.cfg,players:[...this.players.values()].filter(p=>!p.bot).map(p=>({id:p.id,name:p.name,team:p.team,on:!!p.ws}))}
   send(this.host,msg)
   for(const p of this.players.values())send(p.ws,{op:'me',phase:this.phase,name:p.name,team:p.team,teams:this.cfg.teams,count:this.players.size})
  }
- start(){
+ start(test=false){
   if(!['lobby','end'].includes(this.phase))return
+  this.testing=test;if(!test)this.purge()
   if(![...this.players.values()].some(p=>p.ws))return send(this.host,{op:'notice',text:'아직 참가한 학생이 없습니다.'})
   for(const [k,p] of this.players)if(!p.ws)this.players.delete(k) // 나간 학생 정리
   if(this.phase==='end'||[...this.players.values()].some(p=>!!p.team!==!!this.cfg.teams||p.team>this.cfg.teams))this.assign()
   for(const p of this.players.values())Object.assign(p,{score:0,right:0,streak:0,last:null,rank:0,ans:null})
   this.teamScore=Array(this.cfg.teams).fill(0);this.log=[]
   this.deck=this.deal();this.n=0;this.phase='count'
-  this.lobby();this.all({op:'count',ms:3500})
+  this.lobby();this.all({op:'count',ms:3500,test})
   this.later(()=>this.ask(),3500)
  }
  deal(){
@@ -85,13 +98,15 @@ class Room{
  }
  question(left){
   const q=this.deck[this.n]
-  return {op:'q',n:this.n,total:this.deck.length,cat:q.cat,q:q.q,word:q.word,pose:q.pose,opts:q.opts,ms:this.cfg.time*1000,left,...(q.listen?{say:q.say}:{})}
+  return {op:'q',n:this.n,total:this.deck.length,cat:q.cat,q:q.q,word:q.word,pose:q.pose,opts:q.opts,ms:this.cfg.time*1000,left,test:this.testing,...(q.listen?{say:q.say}:{})}
  }
  ask(){
   this.phase='q';this.t0=Date.now()
   for(const p of this.players.values()){p.ans=null;p.here=!!p.ws}
   this.all(this.question(this.cfg.time*1000));this.progress()
   this.later(()=>this.reveal(),this.cfg.time*1000+GRACE)
+  const n=this.n,q=this.deck[n]
+  for(const p of this.players.values())if(p.bot&&!p.me)setTimeout(()=>this.answer(p,{n,i:randomInt(100)<60?q.a:randomInt(q.opts.length)}),1500+randomInt(this.cfg.time*600))
  }
  progress(){
   const on=[...this.players.values()].filter(p=>p.ws)
@@ -102,7 +117,7 @@ class Room{
   const t=Date.now()-this.t0
   if(t>this.cfg.time*1000+GRACE)return
   p.ans={i:m.i,t:Math.min(t,this.cfg.time*1000)};p.here=true
-  send(p.ws,{op:'got',n:this.n,i:m.i});this.progress();this.maybeDone()
+  send(p.me?this.host:p.ws,{op:'got',n:this.n,i:m.i});this.progress();this.maybeDone()
  }
  maybeDone(){
   if(this.phase!=='q')return
@@ -149,7 +164,7 @@ class Room{
  }
  final(p){
   const list=this.rank()
-  const o={op:'end',teams:this.teams(),total:this.deck.length,top:list.slice(0,p?5:MAX_PLAYERS).map(x=>({name:x.name,score:x.score,right:x.right,team:x.team,rank:x.rank}))}
+  const o={op:'end',test:this.testing,teams:this.teams(),total:this.deck.length,top:list.slice(0,p?5:MAX_PLAYERS).map(x=>({name:x.name,score:x.score,right:x.right,team:x.team,rank:x.rank}))}
   if(p)o.me={score:p.score,right:p.right,rank:p.rank,of:list.length,team:p.team}
   else o.hard=this.log.filter(l=>l.answered&&l.right<l.answered).sort((a,b)=>a.right/a.answered-b.right/b.answered).slice(0,5)
   return o
@@ -178,7 +193,7 @@ class Room{
 setInterval(()=>{
  const now=Date.now()
  for(const r of rooms.values()){
-  if(r.host||[...r.players.values()].some(p=>p.ws))r.seen=now
+  if(r.host||[...r.players.values()].some(p=>p.ws&&!p.bot))r.seen=now
   if(now-r.seen>IDLE||now-r.born>MAX_AGE)r.close('퀴즈방 시간이 다 되어 닫혔습니다.')
  }
 },30e3).unref()
@@ -254,12 +269,14 @@ function connect(ws){
   }
   if(!isHost||room.host!==ws)return
   if(m.op==='start')room.start()
+  else if(m.op==='test')room.test()
+  else if(m.op==='answer'){const p=[...room.players.values()].find(p=>p.me);if(p)room.answer(p,m)}
   else if(m.op==='next')room.next()
   else if(m.op==='auto'){room.cfg.auto=m.on===true;if(room.phase==='reveal'){if(room.cfg.auto)room.later(()=>room.next(),3000);else{clearTimeout(room.timer);room.deadline=0}}}
-  else if(m.op==='stop'&&room.phase!=='lobby'){clearTimeout(room.timer);room.log.length?room.finish():(room.phase='lobby',room.all({op:'back'}),room.lobby())}
-  else if(m.op==='lobby'&&room.phase==='end'){room.phase='lobby';room.all({op:'back'});room.lobby()}
+  else if(m.op==='stop'&&room.phase!=='lobby'){clearTimeout(room.timer);room.log.length?room.finish():(room.phase='lobby',room.purge(),room.all({op:'back'}),room.lobby())}
+  else if(m.op==='lobby'&&room.phase==='end'){room.phase='lobby';room.purge();room.all({op:'back'});room.lobby()}
   else if(m.op==='config'&&['lobby','end'].includes(room.phase)){
-   const t=room.cfg.teams;room.cfg=config(m);if(room.cfg.teams!==t)room.assign();room.lobby()
+   room.purge();const t=room.cfg.teams;room.cfg=config(m);if(room.cfg.teams!==t)room.assign();room.lobby()
   }
   else if(m.op==='shuffle'&&room.phase==='lobby'){room.assign();room.lobby()}
   else if(m.op==='kick'){const p=room.players.get(m.id);if(p){room.players.delete(m.id);send(p.ws,{op:'closed',text:'선생님이 퀴즈방에서 내보냈습니다.'});p.ws?.close(4000);room.lobby();room.maybeDone()}}
