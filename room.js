@@ -76,7 +76,7 @@ function start(){
   for(const p of list()){
    if(p.watch){send(p.id,{op:'qualify',watch:true,until:QUALIFY_MS});continue}
    p.qual={k:0,ok:0,t:QUALIFY_MS}
-   send(p.id,{op:'qualify',until:QUALIFY_MS,questions:p.car.lesson.qualifier.map(q=>({type:q.type,prompt:q.prompt,choices:q.choices}))})
+   send(p.id,{op:'qualify',until:QUALIFY_MS,questions:p.car.lesson.qualifier.map(q=>({type:q.type,prompt:q.prompt,choices:q.choices,say:q.say}))})
   }
  }else started=performance.now()+3000
  snapshot()
@@ -147,7 +147,7 @@ port.on('message',({id,m})=>{
   send(id,{op:'qres',k:m.k,ok,answer:q.answer,score:p.qual.ok})
  }else if(m.op==='quick'&&frame>0&&!p.rank&&p.car.lesson.canQuick(p.car.i,p.car.lap.number)){
   const q=p.car.lesson.startQuick()
-  send(id,{op:'quick',q:{type:q.type,prompt:q.prompt,choices:q.choices},frames:p.car.lesson.quick.left})
+  send(id,{op:'quick',q:{type:q.type,prompt:q.prompt,choices:q.choices,say:q.say},frames:p.car.lesson.quick.left})
  }else if(m.op==='quickAnswer'&&p.car.lesson.quick){
   const r=p.car.answerQuick(String(m.pick))
   send(id,{op:'quickRes',ok:r.ok,answer:r.answer,count:p.car.lesson.quickLog.filter(x=>x.ok).length})

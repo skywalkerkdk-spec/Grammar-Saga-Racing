@@ -52,12 +52,13 @@ export function showReport(data:Report,end:()=>void){
  const {code,rows,ended,english}=data
  let correct=0,total=0
  const scores=standings(rows)
- const cols=[...(scores.length?['팀','팀 순위','팀 평균']:[]),'순위','번호','이름','캐릭터','상태','완주 기록',...english?[...categoryNames,'예선','부스터','전체 정답/응답','정답률']:[]]
+ const used=categoryNames.map((_,i)=>rows.some(r=>r.scores[i]?.[1])),shown=categoryNames.filter((_,i)=>used[i])
+ const cols=[...(scores.length?['팀','팀 순위','팀 평균']:[]),'순위','번호','이름','캐릭터','상태','완주 기록',...english?[...shown,'예선','부스터','전체 정답/응답','정답률']:[]]
  const body=rows.map(r=>{
  const [n,d]=[...r.scores,r.qual??[0,0],r.quick??[0,0]].reduce(([a,b],[x,y])=>[a+x,b+y],[0,0])
  correct+=n;total+=d
  const team=scores.find(x=>x.team===r.team)
- return [...(scores.length?(team?[team.team+'팀',team.place+'위',team.score.toFixed(2)]:['교사','—','—']):[]),r.rank||'—',r.no+'번',r.name||'—',names[r.driver],r.status,r.rank?clock(r.ticks):'—',...english?[...r.scores.map(([x,y])=>y?x+' / '+y:'—'),...[r.qual,r.quick].map(s=>s?.[1]?s[0]+' / '+s[1]:'—'),n+' / '+d,rate(n,d)]:[]]
+ return [...(scores.length?(team?[team.team+'팀',team.place+'위',team.score.toFixed(2)]:['교사','—','—']):[]),r.rank||'—',r.no+'번',r.name||'—',names[r.driver],r.status,r.rank?clock(r.ticks):'—',...english?[...r.scores.filter((_,i)=>used[i]).map(([x,y])=>y?x+' / '+y:'—'),...[r.qual,r.quick].map(s=>s?.[1]?s[0]+' / '+s[1]:'—'),n+' / '+d,rate(n,d)]:[]]
  })
  const heading=title+(english?' · '+levels[data.level]:'')+' · 방 '+code+' · '+(ended?'최종':'진행 중')
  sheet.querySelector('h2')!.textContent=(english?'영어 그랑프리':'스피드전')+' 결과지'

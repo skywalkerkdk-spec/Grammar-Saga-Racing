@@ -1,7 +1,7 @@
 import {quizGates,QUIZ_APPROACH} from './track.ts'
 export const PER_LAP=6
 export const QUALIFY_COUNT=8,QUALIFY_MS=25000
-export type Question={id:string,grade:number,type:string,prompt:string,choices:string[],answer:string,solution:string,why:string}
+export type Question={id:string,grade:number,type:string,prompt:string,choices:string[],answer:string,solution:string,why:string,say?:string}
 export const fieldSize=25
 export function lane(x:number,count:number){
  if(Math.abs(x)>11||count===2&&Math.abs(x)<=.5)return -1

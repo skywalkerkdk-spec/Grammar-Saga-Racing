@@ -75,7 +75,7 @@ try{
  await sleep(200)
  assert.equal(host.report.rows.length,26)
  assert.equal(host.report.level,3)
- assert.equal(host.report.rows[0].scores.length,6)
+ assert.equal(host.report.rows[0].scores.length,12)
  assert.equal(host.report.rows.find(r=>r.no===back.no).name,'김민'+String.fromCharCode(44044))
  assert.equal(host.room.roster[1].name,'김민각')
  assert(!racers[2].room.roster[1].name)

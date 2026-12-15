@@ -1,6 +1,7 @@
 import data from './bank.json' with {type:'json'}
 import {fieldSize,type Question} from './lesson.ts'
 import {difficulty} from './levels.ts'
+import {PRONUNCIATION,phonicsField,phonicsShort} from './phonics.ts'
 export * from './lesson.ts'
 const bank:Question[]=data
 const opposite:Record<string,string>={is:'are',are:'is',was:'were',were:'was',have:'has',has:'have',do:'does',does:'do'}
@@ -54,6 +55,7 @@ function rng(seed:number){
 export const deckSize=18
 export function dealField(seed:number,size=fieldSize,level=1){
  const {shuffle}=rng(seed)
+ if(level===PRONUNCIATION)return phonicsField(size,shuffle)
  const grade=difficulty(level)
  const groups=pools[grade-1].map(pool=>shuffle([...pool]))
  const oxPool=shuffle([...shortPools[grade-1].ox])
@@ -113,6 +115,7 @@ export function dealField(seed:number,size=fieldSize,level=1){
 // A racer's short questions: OX, vocab and grammar in rotation, grammar points varied, two choices each.
 export function dealShort(seed:number,level=1,count=60):Question[]{
  const {shuffle}=rng(seed^0x5bd1e995)
+ if(level===PRONUNCIATION)return phonicsShort(count,shuffle)
  const p=shortPools[difficulty(level)-1]
  const ox=shuffle([...p.ox]),vocab=shuffle([...p.vocab]),grammar=shuffle([...p.grammar])
  const out:Question[]=[],seen=new Set<string>(),recent:string[]=[]

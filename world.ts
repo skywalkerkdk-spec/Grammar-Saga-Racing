@@ -194,6 +194,21 @@ const portals=quizGates.flatMap((i,k)=>[2,3,4,5].map(n=>{
  box(g,0xffce3b,0,.065,0,22,.04,.75)
  return {g,k,n}
 }))
+function drawLabel(ctx:CanvasRenderingContext2D,label:string){
+ const parts=label.split(/\[|\]/),plain=parts.join('')
+ ctx.font='bold 132px sans-serif'
+ const scale=Math.min(1,960/ctx.measureText(plain).width)
+ ctx.save();ctx.translate(512,0);ctx.scale(scale,1)
+ let x=-ctx.measureText(plain).width/2
+ ctx.textAlign='left'
+ parts.forEach((s,k)=>{
+  const w=ctx.measureText(s).width
+  ctx.fillStyle=k%2?'#ffd84a':'#ffffff';ctx.fillText(s,x,145)
+  if(k%2)ctx.fillRect(x,160,w,10)
+  x+=w
+ })
+ ctx.restore()
+}
 export function showGate(index:number,choices:string[],selected:number){
  for(const pad of padModels)pad.visible=index<0
  portals.forEach(({g,k,n})=>{
@@ -207,7 +222,7 @@ export function showGate(index:number,choices:string[],selected:number){
  mesh.name=label+active
  const map=mesh.material.map!,ctx=(map.image as HTMLCanvasElement).getContext('2d')!
  ctx.fillStyle=active?'#008461':'#172750';ctx.fillRect(0,0,1024,192)
- ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.font='bold 132px sans-serif';ctx.fillText(label,512,145,960)
+ drawLabel(ctx,label)
  map.needsUpdate=true
  }
  j++

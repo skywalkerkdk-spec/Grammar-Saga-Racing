@@ -52,7 +52,7 @@ export function quiz(r:Race,racing:boolean){
  showGate(visible?k:-1,visible?q.choices:[],choice)
  const box=$('quiz')
  const prev=l.log.at(-1)
- const html=visible?'<b>'+levels[q.grade]+' · '+instructions[categories.indexOf(q.type)]+'　'+(l.log.length+1)+'/'+PER_LAP*3+'　·　'+Math.max(0,l.gate-r.i)+' m · 개인 문제</b><div>'+q.prompt.replace(/\[([^\]]+)\]/g,'<mark>$1</mark>')+'</div><section>'+q.choices.map((x,i)=>'<span class="'+(choice===i?'chosen':'')+'">'+x+'</span>').join('')+'</section>':racing&&prev&&l.effect?'<b>'+(prev.ok?'정답 · 가속':'오답 · 감속')+'</b><div>'+prev.q.solution+'</div>':''
+ const html=visible?'<b>'+levels[q.grade]+' · '+instructions[categories.indexOf(q.type)]+'　'+(l.log.length+1)+'/'+PER_LAP*3+'　·　'+Math.max(0,l.gate-r.i)+' m · 개인 문제</b><div>'+q.prompt.replace(/\[([^\]]+)\]/g,'<mark>$1</mark>')+'</div><section>'+q.choices.map((x,i)=>'<span class="'+(choice===i?'chosen':'')+'">'+x.replace(/\[([^\]]+)\]/g,'<mark>$1</mark>')+'</span>').join('')+'</section>':racing&&prev&&l.effect?'<b>'+(prev.ok?'정답 · 가속':'오답 · 감속')+'</b><div>'+prev.q.solution+'</div>':''
  if(html!==shown){box.innerHTML=html;shown=html}
  document.body.classList.toggle('asking',!!html)
 }
@@ -63,7 +63,7 @@ export function results(r:Race){
  review.hidden=false;review.replaceChildren()
  const missed=log.filter(a=>!a.ok)
  const score=document.createElement('div')
- score.textContent='정답 '+(log.length-missed.length)+' / '+log.length+'　'+categoryNames.map((x,i)=>x+' '+log.filter(a=>a.q.type===categories[i]&&a.ok).length+'/'+log.filter(a=>a.q.type===categories[i]).length).join(' · ')
+ score.textContent='정답 '+(log.length-missed.length)+' / '+log.length+'　'+categoryNames.map((x,i)=>[x,log.filter(a=>a.q.type===categories[i]&&a.ok).length,log.filter(a=>a.q.type===categories[i]).length] as const).filter(c=>c[2]).map(([x,n,d])=>x+' '+n+'/'+d).join(' · ')
  review.append(score)
  const detail=document.createElement('details')
  detail.innerHTML='<summary>정답과 해설 보기</summary>'+log.map(({q,pick,ok})=>'<article>'+(ok?'✓ ':'✗ ')+levels[q.grade]+' · '+q.prompt+'<br>내 답 '+pick+' · 정답 '+q.answer+'<br>'+q.solution+'<br>'+q.why+'</article>').join('')
