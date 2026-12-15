@@ -124,3 +124,5 @@ body.qb-has-bar .qrdock{display:none}
 #qbNext.hold,#qbNext:disabled{animation:none}
 @keyframes qbgo{to{background-size:100% 100%}}
 .qb-ch input:disabled{cursor:not-allowed}.qb-ch input:disabled+span{opacity:.35}
+.qb-o span b{text-decoration:underline;text-decoration-thickness:.1em;text-underline-offset:.16em;color:#ffe9a8}
+.qb-list small b,.qb-list .nm>b b{text-decoration:underline;text-underline-offset:3px}

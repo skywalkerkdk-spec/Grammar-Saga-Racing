@@ -4,11 +4,11 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const word=w=>esc(w).replace(/\[(.+?)\]/g,'<b>$1</b>')
 const num=n=>Number(n||0).toLocaleString('ko-KR')
 const team=t=>t?`<span class="tm tm${t|0}">${t|0}팀</span>`:''
-const CAT={vowel:'모음 철자',cons:'자음 철자',mouth:'입 모양',voice:'유성·무성',listen:'듣기'}
+const CAT={vowel:'모음 철자',cons:'자음 철자',odd:'발음 다른 하나',same:'같은 소리 찾기',mouth:'입 모양',voice:'유성·무성',listen:'듣기'}
 const KEY='sounds-battle',VER='__VER__',SIZES=JSON.parse('__SIZES__') // 서버가 채워 넣는다
 document.body.insertAdjacentHTML('beforeend','<div id="qb" role="dialog" aria-modal="true" aria-label="퀴즈배틀"></div><div id="qbBar" hidden></div>')
 const box=$('qb'),bar=$('qbBar')
-let ws=null,st=null,retry=0,retryT=0,lobby=null,me=null,q=null,picked=-1,brd=null,solve=false,endAt=0,goT=0,stuckT=0,hidden=false,view='',tick=0,poseOn=0,lock=null,cfg={cats:['vowel','cons','mouth','voice'],count:20,time:5,teams:0}
+let ws=null,st=null,retry=0,retryT=0,lobby=null,me=null,q=null,picked=-1,brd=null,solve=false,endAt=0,goT=0,stuckT=0,hidden=false,view='',tick=0,poseOn=0,lock=null,cfg={cats:['vowel','cons','odd','same','mouth','voice'],count:20,time:5,teams:0}
 
 const store={get(){try{return JSON.parse(sessionStorage.getItem(KEY))}catch{return null}},set(v){try{v?sessionStorage.setItem(KEY,JSON.stringify(v)):sessionStorage.removeItem(KEY)}catch{}}}
 const tx=o=>{if(ws?.readyState===1)ws.send(JSON.stringify(o))}
@@ -155,7 +155,7 @@ function body(){
 function ask(m){
  hidden=false;q=m;picked=-1
  show(`${top(`<b>${m.n+1} / ${m.total}</b><span>${CAT[m.cat]||''}</span><span id="qbRight">맞힌 개수 ${m.right}</span>`)}<div class="qb-time"><i style="transform:scaleX(${m.n/m.total})"></i></div>
-  <div class="qb-main"><div class="qb-q"><h2>${esc(m.q)}</h2>${body()}</div><div class="qb-opts">${m.opts.map((o,i)=>`<button class="qb-o" data-o="${i}"><kbd>${i+1}</kbd><span>${esc(o)}</span></button>`).join('')}</div><div id="qbFb" aria-live="polite"></div></div>`,'q')
+  <div class="qb-main"><div class="qb-q"><h2>${esc(m.q)}</h2>${body()}</div><div class="qb-opts">${m.opts.map((o,i)=>`<button class="qb-o" data-o="${i}"><kbd>${i+1}</kbd><span>${word(o)}</span></button>`).join('')}</div><div id="qbFb" aria-live="polite"></div></div>`,'q')
  runClock()
  if(m.pose)startPose(m.pose)
  if(m.say)setTimeout(()=>q===m&&view==='q'&&picked<0&&say(m.say),350)
@@ -171,11 +171,11 @@ function result(m){
  box.querySelectorAll('.qb-o').forEach((b,i)=>{b.disabled=true;b.classList.toggle('mine',i===m.i);b.classList.toggle('dim',i!==m.a);if(i===m.a)b.insertAdjacentHTML('beforeend','<em>정답</em>')})
  $('qbRight').textContent='맞힌 개수 '+m.right
  $('qbFb').innerHTML=`<div class="qb-fb ${m.ok?'ok':'no'}"><div><strong>${m.ok?'정답입니다!':'아쉽습니다'}</strong> ${m.right&&m.of>1?`<span>지금 ${m.of}명 중 ${m.rank}위</span>`:''}<p>${esc(m.why)}</p></div>
-  <div class="qb-row"><button class="btn qb-big" data-say="${esc(m.say)}">${esc(m.say)} 듣기</button><button class="btn primary qb-big" data-qb="go" id="qbNext" style="--t:3s">${m.last?'결과 보기':'다음 문제'}</button></div></div>`
+  <div class="qb-row"><button class="btn qb-big" data-say="${esc(m.say)}">${m.say.includes('. ')?'두 단어':esc(m.say)} 듣기</button><button class="btn primary qb-big" data-qb="go" id="qbNext" style="--t:3s">${m.last?'결과 보기':'다음 문제'}</button></div></div>`
  $('qbNext').focus({preventScroll:true});$('qbFb').scrollIntoView({block:'nearest'})
  clearTimeout(goT);goT=setTimeout(go,3000)
 }
-const review=list=>list?.length?`<div><h3>틀린 문제 다시 보기</h3><ol class="qb-list">${list.map(h=>`<li><span class="nm">${h.word?`<span class="qb-mini">${word(h.word)}</span> `:''}${esc(h.q)}<br><b>정답 ${esc(h.ans)}</b> <small>내 답 ${esc(h.mine)}</small><br><small>${esc(h.why)}</small></span><button class="btn" data-say="${esc(h.say)}">듣기</button></li>`).join('')}</ol></div>`:''
+const review=list=>list?.length?`<div><h3>틀린 문제 다시 보기</h3><ol class="qb-list">${list.map(h=>`<li><span class="nm">${h.word?`<span class="qb-mini">${word(h.word)}</span> `:''}${esc(h.q)}<br><b>정답 ${word(h.ans)}</b> <small>내 답 ${word(h.mine)}</small><br><small>${esc(h.why)}</small></span><button class="btn" data-say="${esc(h.say)}">듣기</button></li>`).join('')}</ol></div>`:''
 function finished(m){
  hidden=false
  show(`${top('<b>다 풀었습니다</b>')}<div class="qb-main"><div class="qb-res ok"><strong>${m.total}문제 중 ${m.right}개 정답</strong>다른 친구들이 다 풀면 순위가 나옵니다.</div>${review(m.miss)}</div>`,'done');runClock()
@@ -194,7 +194,7 @@ function end(m){
  hidden=false;solve=false;const win=[...m.teams].sort((a,b)=>b.score-a.score),best=win.length?win.filter(t=>t.score===win[0].score).map(t=>t.team+'팀'):m.top.filter(p=>p.rank===1).map(p=>esc(p.name))
  const title=!best.length?'퀴즈가 끝났습니다':best.length>3?`공동 1위 ${best.length}${win.length?'팀':'명 이상'}`:best.join(', ')+(best.length>1?' 공동 1위':' 1위')
  const mine=m.me?`<div class="qb-res ok"><strong>${m.me.of}명 중 ${m.me.rank}위</strong>${m.total}문제 중 ${m.me.right}개 정답</div>`:''
- const hard=m.hard?.length?`<div><h3>많이 틀린 문제</h3><ol class="qb-list">${m.hard.map(h=>`<li><span class="nm">${h.word?`<span class="qb-mini">${word(h.word)}</span> `:''}${esc(h.q)} <small>정답 ${esc(h.ans)}</small></span><span class="pt">${h.answered}명 중 ${h.right}명 정답</span></li>`).join('')}</ol></div>`:''
+ const hard=m.hard?.length?`<div><h3>많이 틀린 문제</h3><ol class="qb-list">${m.hard.map(h=>`<li><span class="nm">${h.word?`<span class="qb-mini">${word(h.word)}</span> `:''}${esc(h.q)} <small>정답 ${word(h.ans)}</small></span><span class="pt">${h.answered}명 중 ${h.right}명 정답</span></li>`).join('')}</ol></div>`:''
  show(`<div class="qb-top"><b>결과</b><span class="sp"></span>${host()?'<button class="btn" data-tx="lobby">대기실로</button><button class="btn" data-qb="peek">탐색기 보기</button><button class="btn" data-qb="shut">방 닫기</button>':team(me?.team)}</div>
   <div class="qb-main"><h2 style="text-align:center;font-size:clamp(28px,4.6vw,56px);color:var(--accent)">${title}</h2>${mine}
   <div class="qb-cols">${m.teams.length?`<div><h3>팀 점수 (팀원 정답률 평균)</h3>${bars(m.teams)}</div>`:''}<div><h3>맞힌 개수 순위</h3>${board1(m.top)}</div>${hard}${review(m.miss)}</div>

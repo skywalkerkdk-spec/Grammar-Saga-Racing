@@ -5,7 +5,7 @@ const url='ws://127.0.0.1:'+(process.env.PORT||3000)+'/sounds/quiz',sleep=t=>new
 const until=async(f,n=400)=>{for(;n--;){if(f())return;await sleep(50)}throw Error('timeout '+f)}
 function open(first,onq){const u={got:{},log:[]};u.ws=new WebSocket(url);u.tx=o=>u.ws.send(JSON.stringify(o));u.ws.on('open',()=>u.tx(first));u.ws.on('error',()=>{});u.ws.on('close',()=>u.closed=true)
  u.ws.on('message',r=>{const m=JSON.parse(r);u.got[m.op]=m;u.log.push(m);if(m.op==='q'||m.op==='result')onq?.(u,m)});return u}
-const host=open({op:'host',cats:['vowel','cons','mouth','voice','listen'],count:10,time:5,teams:4})
+const host=open({op:'host',cats:['vowel','cons','odd','same','mouth','voice','listen'],count:10,time:5,teams:4})
 await until(()=>host.got.hosted);const {code,token}=host.got.hosted
 const play=i=>(u,m)=>{
  if(m.op==='q'){assert(!('a' in m)&&!('why' in m));if(m.cat!=='listen')assert(!m.say);if(i!==7||m.n<3)setTimeout(()=>{u.tx({op:'answer',n:m.n,i:i%m.opts.length});u.tx({op:'answer',n:m.n,i:0})},20+i*4)}
