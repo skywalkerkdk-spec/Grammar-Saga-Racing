@@ -334,6 +334,8 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 #roomBadge b{font-size:16px;letter-spacing:1px;color:#fff}
 @media(max-height:500px){#roomBadge{top:calc(70px + min(18vw,24vh,170px))}}
 @media(max-width:620px){.asking #roomBadge{display:none}}
+#loginNew{background:#4aedcf;color:#09243c}
+#login menu{flex-wrap:wrap}
 </style>
 <dialog id="guide" aria-labelledby="guideTitle">
 <header><h2 id="guideTitle">레이싱 도감</h2><button hidden id="guideBack">← 합성법</button><button id="guideClose" aria-label="도감 닫기">×</button></header>
@@ -342,7 +344,7 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 <div id="guideScroll" tabindex="0"><div id="guideNote"></div><div id="guideList"></div></div>
 </dialog>
 <dialog id="raceMenu"  aria-label="경기 메뉴"><h3>경기 메뉴</h3><p id="menuNote"></p><div class="menuBtns"><button id="menuResume">▶ 계속 달리기</button><button data-guide>레이싱 도감</button><button id="menuSheet">📋 결과지 보기</button><button id="menuEnd">⏹ 경기 종료 (전원)</button><button id="menuLeave">🚪 나가기</button></div></dialog>
-<dialog id="login" aria-labelledby="loginTitle"><form method="dialog"><h3 id="loginTitle">그래머 사가 계정 로그인</h3><p>그래머 사가와 같은 이름·비밀번호를 쓰면 코인과 캐릭터가 계정에 저장됩니다.</p><input id="loginName" placeholder="이름" autocomplete="username" maxlength="24"><input id="loginPw" type="password" placeholder="비밀번호" autocomplete="current-password"><div id="loginMsg"></div><menu><button id="loginCancel" value="cancel" formnovalidate>닫기</button><button id="loginGo" type="button">로그인</button></menu></form></dialog>
+<dialog id="login" aria-labelledby="loginTitle"><form method="dialog"><h3 id="loginTitle">계정 로그인 · 새로 만들기</h3><p>그래머 사가 계정이 있으면 같은 이름·비밀번호로 로그인하세요. 처음이면 이름과 비밀번호를 정해 <b>새 계정 만들기</b>를 누르세요. 코인과 캐릭터가 계정에 저장되고, 그래머 사가에서도 같은 계정을 씁니다.</p><input id="loginName" placeholder="이름" autocomplete="username" maxlength="24"><input id="loginPw" type="password" placeholder="비밀번호" autocomplete="current-password"><div id="loginMsg"></div><menu><button id="loginCancel" value="cancel" formnovalidate>닫기</button><button id="loginNew" type="button">새 계정 만들기</button><button id="loginGo" type="button">로그인</button></menu></form></dialog>
 <dialog id="shop" aria-labelledby="shopTitle">
 <header><div id="shopTitle">캐릭터 상점</div><span id="shopCoins"></span><button id="shopExit" aria-label="상점 닫기">×</button></header>
 <div id="shopTabs"></div>

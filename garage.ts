@@ -57,7 +57,7 @@ export async function login(name:string,password:string):Promise<string>{
  let r:any
  try{r=await cpost({a:'load',n,p:h})}catch{return '인터넷에 연결되지 않았어요. 잠시 뒤 다시 시도하세요.'}
  if(r?.err==='pw')return '비밀번호가 달라요.'
- if(r?.err==='none')return '그래머 사가에 없는 이름이에요. 그래머 사가에서 먼저 계정을 만드세요.'
+ if(r?.err==='none')return '「'+n+'」 계정이 아직 없어요. 처음이면 아래 [새 계정 만들기]를 누르세요.'
  if(!r?.ok)return '서버 응답 오류예요. 잠시 뒤 다시 시도하세요.'
  account={n,h}
  try{localStorage.setItem(accountKey,JSON.stringify(account))}catch{}
@@ -65,6 +65,23 @@ export async function login(name:string,password:string):Promise<string>{
  // First racing login on this account: keep what this browser already earned.
  if(valid(remote)){current={xp:remote.xp,coins:remote.coins,owned:remote.owned,receipts:remote.receipts};try{localStorage.setItem(key,JSON.stringify(current))}catch{}}
  else queueSync()
+ syncState='ok';notify()
+ return ''
+}
+// New account, created exactly the way Grammar Saga does (same sheet, same hash), so it works in both games.
+const freshSaga=()=>({cry:0,rg:0,skin:'base',skins:['base'],gear:{sword:'s0',armor:'a0',shield:'h0'},gearOwned:['s0','a0','h0'],rcleared:[],mode:'learn',owned:[],pets:['cat'],pet:'cat',eq:{head:null,face:null,back:null,neck:null,mouth:null},cleared:[],rhero:null,cskin:{}})
+export async function register(name:string,password:string):Promise<string>{
+ const n=name.trim()
+ if(!n||n.length>24)return '이름을 입력하세요.'
+ if(password.length<3)return '비밀번호는 3글자 이상으로 정하세요.'
+ const h=await pwHash(n,password)
+ const s={...freshSaga(),racing:{coins:current.coins,owned:current.owned,receipts:current.receipts.slice(-100)},ts:Date.now()}
+ let r:any
+ try{r=await cpost({a:'register',n,p:h,m:{lv:'',cry:0,cl:0},s})}catch{return '인터넷에 연결되지 않았어요. 잠시 뒤 다시 시도하세요.'}
+ if(r?.err==='exists')return '「'+n+'」 이름은 이미 있어요. 본인 계정이면 비밀번호를 확인해 로그인하세요.'
+ if(!r?.ok)return '계정을 만들지 못했어요. 잠시 뒤 다시 시도하세요.'
+ account={n,h}
+ try{localStorage.setItem(accountKey,JSON.stringify(account))}catch{}
  syncState='ok';notify()
  return ''
 }

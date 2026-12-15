@@ -1,7 +1,7 @@
 import {bindGuide} from './guide'
 import {awaken} from './awakening'
 import {openShop} from './shop'
-import {rankFor,wallet,reward,account,login,logout,refresh,listeners,syncState,dev,setDev} from './garage'
+import {rankFor,wallet,reward,account,login,logout,refresh,listeners,syncState,dev,setDev,register} from './garage'
 import {ItemRace,stopTicks} from './items'
 import {bindItems,drawItems} from './item-view'
 import {pickTrack} from './playlist'
@@ -86,13 +86,24 @@ function showDriver(){
  ;($('driverIcon') as HTMLImageElement).src=portraits[selected]
  $('driverName').textContent=names[selected]
  $('driverCoins').textContent='🪙 '+wallet().coins+' C · Lv.'+rank.level+' '+rank.title
- $('accountBtn').textContent=dev?'🛠️ 개발자 모드 · 전부 보유 (끄기)':account?'☁ '+account.n+(syncState==='saving'?' · 저장 중':syncState==='error'?' · 저장 실패':' · 계정 저장')+' (로그아웃)':'🔑 계정 로그인 (그래머 사가)'
+ $('accountBtn').textContent=dev?'🛠️ 개발자 모드 · 전부 보유 (끄기)':account?'☁ '+account.n+(syncState==='saving'?' · 저장 중':syncState==='error'?' · 저장 실패':' · 계정 저장')+' (로그아웃)':'🔑 로그인 · 계정 만들기'
 }
 listeners.push(()=>{if(!wallet().owned.includes(selected))choose(0);showDriver()})
 $('accountBtn').onclick=()=>{
  if(dev){setDev(false);return}
  if(account){if(confirm(account.n+' 계정에서 로그아웃할까요? 이 기기의 코인 표시는 비워집니다.'))logout();return}
  const d=$('login') as HTMLDialogElement;$('loginMsg').textContent='';d.showModal()
+}
+$('loginNew').onclick=async()=>{
+ const n=($('loginName') as HTMLInputElement).value.trim(),pw=($('loginPw') as HTMLInputElement).value
+ if(!n||pw.length<3){$('loginMsg').textContent='이름과 비밀번호(3글자 이상)를 먼저 입력하세요.';return}
+ if(!confirm('「'+n+'」 이름으로 새 계정을 만들까요?\n그래머 사가에서도 이 이름과 비밀번호로 로그인합니다.\n비밀번호를 잊으면 선생님께 말씀드려야 해요.'))return
+ const b=$('loginNew') as HTMLButtonElement;b.disabled=true;$('loginMsg').textContent='계정을 만드는 중…'
+ const err=await register(n,pw)
+ b.disabled=false
+ if(err){$('loginMsg').textContent=err;return}
+ ;($('loginPw') as HTMLInputElement).value='';($('login') as HTMLDialogElement).close()
+ const box=$('student') as HTMLInputElement|null;if(box&&!box.value)box.value=n
 }
 $('loginGo').onclick=async()=>{
  const go=$('loginGo') as HTMLButtonElement;go.disabled=true;$('loginMsg').textContent='확인하는 중… (처음엔 몇 초 걸릴 수 있어요)'
