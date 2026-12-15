@@ -10,8 +10,8 @@ const FILES={'/sounds':['index.html','text/html; charset=utf-8'],'/sounds/':['in
 for(const f of Object.values(FILES))f.push(readFileSync(new URL(f[0],dir)))
 // 배포 뒤에도 열려 있던 옛 화면은 방에 들어올 때 새로 고치게 한다
 const js=FILES['/sounds/battle.js'],VER=createHash('sha1').update(js[2]).digest('hex').slice(0,8)
-js[2]=Buffer.from(String(js[2]).replace('__VER__',VER))
 const BANK=JSON.parse(readFileSync(new URL('bank.json',dir),'utf8'))
+js[2]=Buffer.from(String(js[2]).replace('__VER__',VER).replace('__SIZES__',JSON.stringify(Object.fromEntries(Object.entries(BANK).map(([k,v])=>[k,v.length])))))
 const CATS=Object.keys(BANK)
 const MAX_ROOMS=30,MAX_PLAYERS=60,IDLE=10*60e3,MAX_AGE=4*3600e3
 
@@ -31,7 +31,7 @@ const pick=(v,list,d)=>list.includes(v)?v:d
 
 function config(m){
  const cats=Array.isArray(m.cats)?CATS.filter(c=>m.cats.includes(c)):[]
- return {cats:cats.length?cats:CATS.filter(c=>c!=='listen'),count:pick(m.count,[5,10,15,20],10),time:pick(m.time,[0,3,5,10],5), // time: 제한 시간(분), 0이면 없음
+ return {cats:cats.length?cats:CATS.filter(c=>c!=='listen'),count:pick(m.count,[5,10,20,30,40,50,60,70,80,90,100],20),time:pick(m.time,[0,3,5,10,15,20,30],5), // time: 제한 시간(분), 0이면 없음
   teams:pick(m.teams,[0,2,3,4,5,6],0)}
 }
 
@@ -80,10 +80,11 @@ class Room{
  }
  deal(){
   const deck=[]
+  // 이 방에서 아직 안 나온 문제를 먼저 쓰고, 모자라면 나왔던 문제로 채운다
   const piles=this.cfg.cats.map(c=>{
-   const fresh=BANK[c].map((q,i)=>({...q,cat:c,key:c+i})).filter(q=>!this.used.has(q.key))
-   if(fresh.length<this.cfg.count)for(const k of [...this.used])if(k.startsWith(c))this.used.delete(k)
-   return shuffle(fresh.length<this.cfg.count?BANK[c].map((q,i)=>({...q,cat:c,key:c+i})):fresh)
+   const all=BANK[c].map((q,i)=>({...q,cat:c,key:c+i})),fresh=all.filter(q=>!this.used.has(q.key))
+   if(!fresh.length)for(const q of all)this.used.delete(q.key)
+   return [...shuffle(all.filter(q=>!fresh.includes(q))),...shuffle(fresh)]
   })
   // 한 판 안에서 정답 단어가 겹치지 않게 고루 뽑는다
   const said=new Set()

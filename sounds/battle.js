@@ -5,10 +5,10 @@ const word=w=>esc(w).replace(/\[(.+?)\]/g,'<b>$1</b>')
 const num=n=>Number(n||0).toLocaleString('ko-KR')
 const team=t=>t?`<span class="tm tm${t|0}">${t|0}팀</span>`:''
 const CAT={vowel:'모음 철자',cons:'자음 철자',mouth:'입 모양',voice:'유성·무성',listen:'듣기'}
-const KEY='sounds-battle',VER='__VER__'
+const KEY='sounds-battle',VER='__VER__',SIZES=JSON.parse('__SIZES__') // 서버가 채워 넣는다
 document.body.insertAdjacentHTML('beforeend','<div id="qb" role="dialog" aria-modal="true" aria-label="퀴즈배틀"></div><div id="qbBar" hidden></div>')
 const box=$('qb'),bar=$('qbBar')
-let ws=null,st=null,retry=0,retryT=0,lobby=null,me=null,q=null,picked=-1,brd=null,solve=false,endAt=0,goT=0,stuckT=0,hidden=false,view='',tick=0,poseOn=0,lock=null,cfg={cats:['vowel','cons','mouth','voice'],count:10,time:5,teams:0}
+let ws=null,st=null,retry=0,retryT=0,lobby=null,me=null,q=null,picked=-1,brd=null,solve=false,endAt=0,goT=0,stuckT=0,hidden=false,view='',tick=0,poseOn=0,lock=null,cfg={cats:['vowel','cons','mouth','voice'],count:20,time:5,teams:0}
 
 const store={get(){try{return JSON.parse(sessionStorage.getItem(KEY))}catch{return null}},set(v){try{v?sessionStorage.setItem(KEY,JSON.stringify(v)):sessionStorage.removeItem(KEY)}catch{}}}
 const tx=o=>{if(ws?.readyState===1)ws.send(JSON.stringify(o))}
@@ -93,12 +93,23 @@ function setup(edit){
  show(`<div class="qb-main"><form class="qb-mid" id="qbForm" style="max-width:640px"><h2>${edit?'퀴즈 설정 바꾸기':'퀴즈방 만들기'}</h2>
   <fieldset class="qb-set"><legend>대결 방식</legend>${radios('teams',[[0,'개인전'],[2,'2팀'],[3,'3팀'],[4,'4팀'],[5,'5팀'],[6,'6팀']],cfg.teams)}</fieldset>
   <fieldset class="qb-set"><legend>문제 종류 (여러 개 선택)</legend><div class="qb-ch">${Object.entries(CAT).map(([k,t])=>`<label><input type="checkbox" name="cats" value="${k}"${cfg.cats.includes(k)?' checked':''}><span>${t}</span></label>`).join('')}</div></fieldset>
-  <fieldset class="qb-set"><legend>문제 수</legend>${radios('count',[[5,'5문제'],[10,'10문제'],[15,'15문제'],[20,'20문제']],cfg.count)}</fieldset>
-  <fieldset class="qb-set"><legend>전체 제한 시간</legend>${radios('time',[[3,'3분'],[5,'5분'],[10,'10분'],[0,'제한 없음']],cfg.time)}</fieldset>
+  <fieldset class="qb-set"><legend>문제 수</legend>${radios('count',Array.from({length:10},(_,i)=>[i*10+10,i*10+10+'개']),cfg.count)}<p id="qbPool" style="margin-top:7px"></p></fieldset>
+  <fieldset class="qb-set"><legend>전체 제한 시간</legend>${radios('time',[[3,'3분'],[5,'5분'],[10,'10분'],[15,'15분'],[20,'20분'],[30,'30분'],[0,'제한 없음']],cfg.time)}</fieldset>
   <p>듣기 문제는 학생 기기에서 소리가 나옵니다. 이어폰을 끼거나 소리를 켜게 해 주세요.</p>
   <p class="qb-err" id="qbErr" role="alert"></p>
   <button class="btn primary qb-big" id="qbGo" data-t="${edit?'저장':'퀴즈방 열기'}">${edit?'저장':'퀴즈방 열기'}</button>
   <button class="btn qb-big" type="button" data-qb="${edit?'lobby':'exit'}">취소</button></form></div>`,'set')
+ const F=$('qbForm');let timeSet=edit
+ // 고른 종류의 문제가 모자라면 그보다 많은 개수는 막고, 개수에 맞는 시간을 골라 준다 (한 문제 10초쯤)
+ const fit=()=>{
+  const all=[...F.querySelectorAll('[name=cats]:checked')].reduce((n,x)=>n+SIZES[x.value],0),cs=[...F.querySelectorAll('[name=count]')]
+  cs.forEach(x=>x.disabled=+x.value>all)
+  if(!cs.some(x=>x.checked&&!x.disabled)){const x=cs.filter(x=>!x.disabled).pop();if(x)x.checked=true}
+  const n=+(cs.find(x=>x.checked)?.value||0),need=Math.ceil(n/6)
+  $('qbPool').textContent=all?`고른 종류의 문제는 모두 ${all}개입니다. ${n}개를 푸는 데 약 ${need}분 걸립니다.`:''
+  if(!timeSet){const t=[3,5,10,15,20,30].find(t=>t>=need);F.querySelector(`[name=time][value="${t}"]`).checked=true}
+ }
+ F.onchange=e=>{if(e.target.name==='time')timeSet=true;fit()};fit()
  $('qbForm').onsubmit=e=>{
   e.preventDefault()
   const f=new FormData(e.target),c=f.getAll('cats')

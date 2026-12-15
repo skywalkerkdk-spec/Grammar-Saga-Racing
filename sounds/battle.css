@@ -123,3 +123,4 @@ body.qb-has-bar .qrdock{display:none}
 #qbNext{background:linear-gradient(#9c3f22,#9c3f22) left/0 100% no-repeat var(--accent);animation:qbgo var(--t) linear forwards}
 #qbNext.hold,#qbNext:disabled{animation:none}
 @keyframes qbgo{to{background-size:100% 100%}}
+.qb-ch input:disabled{cursor:not-allowed}.qb-ch input:disabled+span{opacity:.35}
