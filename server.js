@@ -8,6 +8,7 @@ import {readFile} from 'node:fs/promises'
 import {randomInt,randomUUID} from 'node:crypto'
 import {Worker} from 'node:worker_threads'
 import {WebSocketServer} from 'ws'
+import {soundsPage,soundsUpgrade} from './sounds/quiz.js'
 
 const rooms=new Map(),clients=new Map()
 const http=createServer(async(req,res)=>{
@@ -34,6 +35,7 @@ const http=createServer(async(req,res)=>{
  res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(deck))
  return
  }
+ if(soundsPage(path,req,res))return
  if(path==='/healthz')return res.writeHead(200).end('ok')
  if(path==='/karts/masks.json'){
   const data=await readFile(new URL('./dist/karts/masks.json',import.meta.url)).catch(()=>null)
@@ -57,7 +59,13 @@ const http=createServer(async(req,res)=>{
  res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':'text/html; charset=utf-8','Cache-Control':'no-cache'}).end(data)
  }catch{res.writeHead(404).end()}
 })
-const wss=new WebSocketServer({server:http,path:'/race',maxPayload:2048,perMessageDeflate:false})
+const wss=new WebSocketServer({noServer:true,maxPayload:2048,perMessageDeflate:false})
+http.on('upgrade',(req,socket,head)=>{
+ const path=req.url.split('?')[0]
+ if(path==='/race')wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws,req))
+ else if(path==='/sounds/quiz')soundsUpgrade(req,socket,head)
+ else socket.destroy()
+})
 function send(ws,data){
  if(ws?.readyState!==1)return
  if(ws.bufferedAmount>=128000&&data.startsWith('{"op":"state"'))return

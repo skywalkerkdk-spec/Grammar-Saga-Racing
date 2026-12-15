@@ -1,0 +1,6 @@
+# 영어 발음 조음 탐색기 · 퀴즈배틀
+- 주소: /sounds (퀴즈방 QR은 /sounds?room=번호)
+- index.html 탐색기, battle.js·battle.css 대결 화면, quiz.js 대결 서버, bank.json 문제
+- 탐색기의 단어나 음소를 고친 뒤 `node sounds/make-bank.mjs`로 문제를 다시 만듭니다.
+- 시험: 서버를 켜고 `node sounds/quiz-test.js`
+- 이름과 점수는 서버 메모리에만 있고 저장하지 않습니다. 서버가 다시 시작되면 방이 사라집니다.

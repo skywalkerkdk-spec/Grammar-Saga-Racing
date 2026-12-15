@@ -1,0 +1,104 @@
+/* 퀴즈배틀 화면 */
+.qb-entry{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.qb-entry .btn{min-height:44px;font-size:15px;padding:8px 18px}
+#qb{position:fixed;inset:0;z-index:200;background:var(--bg);display:none;flex-direction:column;overflow:auto}
+#qb.show{display:flex}
+body.qb-open{overflow:hidden}
+#qb [hidden],#qbBar[hidden]{display:none!important}
+.qb-top{display:flex;align-items:center;gap:6px 14px;background:var(--ink);color:#fff;padding:10px 18px;font-size:15px;min-height:56px;flex-wrap:wrap}
+.qb-top b{font-size:17px}
+.qb-top .sp{flex:1}
+.qb-top .btn{min-height:38px}
+.qb-top label{display:inline-flex;align-items:center;gap:6px;min-height:38px;cursor:pointer}
+.qb-top input{width:18px;height:18px;accent-color:var(--accent)}
+.qb-time{height:10px;background:var(--line);flex:none}
+.qb-time i{display:block;height:100%;background:var(--accent);transform-origin:left}
+.qb-main{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:18px;display:flex;flex-direction:column;gap:16px}
+.qb-mid{margin:auto;width:100%;max-width:480px;display:flex;flex-direction:column;gap:14px}
+.qb-mid h2,.qb-main h2{margin:0;font-size:clamp(22px,3vw,34px);line-height:1.3;letter-spacing:-.5px;text-wrap:balance}
+.qb-mid p{margin:0;color:var(--muted)}
+.qb-f{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--muted)}
+.qb-f input{font:500 20px "Noto Sans KR",sans-serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);width:100%}
+.qb-f input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+#qbCode{letter-spacing:8px;font-size:28px;text-align:center}
+.qb-big{min-height:54px;font-size:18px!important;font-weight:700!important;border-radius:12px!important}
+.qb-err{color:#a83636!important;font-weight:500;min-height:1.5em}
+.qb-set{border:0;margin:0;padding:0}
+.qb-set legend{padding:0;font-weight:700;margin-bottom:7px}
+.qb-ch{display:flex;flex-wrap:wrap;gap:8px}
+.qb-ch label{position:relative;cursor:pointer}
+.qb-ch input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.qb-ch span{display:flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:11px;background:#fff;font-size:15px}
+.qb-ch input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.qb-ch input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+/* 대기실 */
+.qb-lob{display:grid;grid-template-columns:minmax(240px,400px) minmax(0,1fr);gap:28px;align-items:start}
+.qb-qr{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+.qb-qr svg{width:min(100%,44vh);height:auto;display:block;margin:0 auto}
+.qb-code{font:700 clamp(48px,7vw,84px)/1.1 "Noto Sans",sans-serif;letter-spacing:6px;color:var(--accent);font-variant-numeric:tabular-nums}
+.qb-qr small{font-size:14px;color:var(--muted);word-break:break-all;display:block}
+.qb-names{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.qb-names button{font:500 17px "Noto Sans KR",sans-serif;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;color:var(--ink);min-height:44px}
+.qb-names button.off{opacity:.45}
+.qb-names button.ask{background:#a83636;border-color:#a83636;color:#fff}
+.qb-tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+.qb-tg section{background:#fff;border-radius:14px;padding:12px 14px;border:1px solid var(--line)}
+.qb-tg .qb-names button{font-size:15px;padding:5px 10px}
+.qb-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tm{font-weight:700;color:#fff;border-radius:7px;padding:2px 10px;display:inline-block;white-space:nowrap}
+.tm1{background:#b5432a}.tm2{background:#2f5d8a}.tm3{background:#2e7a3f}.tm4{background:#6a3fa0}.tm5{background:#8a5a00}.tm6{background:#4a4640}
+/* 문제 */
+.qb-q{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;flex:1}
+.qb-q h2{font-size:clamp(19px,2.6vw,32px)}
+.qb-word{font:600 clamp(52px,10vw,124px)/1.2 "Noto Sans",sans-serif;letter-spacing:1px;overflow-wrap:anywhere}
+.qb-word b{color:var(--accent);text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.14em}
+.qb-pose{width:100%;max-width:min(760px,86vh);background:#fcfaf7;border:1px solid var(--line);border-radius:14px}
+.qb-pose .views{grid-template-columns:1.55fr 1fr!important}
+.qb-pose .view.front{border-left:1px dashed var(--line);border-top:0}
+.qb-pose svg{width:100%;height:auto;display:block;max-height:44vh}
+.qb-ear{font-size:clamp(18px,2.4vw,28px)!important;padding:18px 34px!important;border-radius:16px!important;min-height:72px}
+.qb-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qb-o{position:relative;border:0;border-radius:14px;color:#fff;font:700 clamp(21px,3vw,40px)/1.25 "Noto Sans","Noto Sans KR",sans-serif;padding:14px 12px;min-height:clamp(74px,12vh,128px);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;overflow-wrap:anywhere}
+.qb-o:disabled{cursor:default}
+.qb-o kbd{font:700 15px "Noto Sans",sans-serif;background:rgba(255,255,255,.22);border-radius:7px;padding:3px 9px;flex:none}
+.qb-o:nth-child(1){background:#b5432a}.qb-o:nth-child(2){background:#2f5d8a}.qb-o:nth-child(3){background:#2e7a3f}.qb-o:nth-child(4){background:#6a3fa0}
+.qb-o:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+.qb-o.dim{opacity:.3}
+.qb-o.mine{box-shadow:0 0 0 4px var(--bg),0 0 0 8px var(--ink)}
+.qb-o em{font:600 15px "Noto Sans KR",sans-serif;background:rgba(255,255,255,.95);color:var(--ink);border-radius:7px;padding:3px 9px;white-space:nowrap;flex:none}
+.qb-note{text-align:center;font-size:17px;min-height:1.6em;color:var(--muted)}
+/* 정답 · 순위 */
+.qb-res{border-radius:16px;padding:16px;text-align:center;color:#fff;background:#4a4640}
+.qb-res.ok{background:#2e7a3f}.qb-res.no{background:#a83636}
+.qb-res strong{display:block;font-size:28px;line-height:1.3}
+.qb-why{background:#fff7e6;border:1px solid #f1dfb3;border-radius:12px;padding:12px 16px;font-size:clamp(15px,1.7vw,20px)}
+.qb-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;align-items:start}
+.qb-list{list-style:none;margin:8px 0 0;padding:0}
+.qb-list li{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line);font-size:clamp(16px,1.8vw,21px)}
+.qb-list .r{width:2em;font-weight:700;color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
+.qb-list li:first-child .r{color:var(--accent)}
+.qb-list .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.qb-list .pt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qb-list small{font-size:14px;color:var(--muted);font-weight:400}
+.qb-bar{display:grid;grid-template-columns:64px minmax(0,1fr) 5em;gap:10px;align-items:center;margin-top:10px;font-size:clamp(16px,1.8vw,20px)}
+.qb-bar div{height:30px;background:var(--line);border-radius:8px;overflow:hidden}
+.qb-bar i{display:block;height:100%;border-radius:8px}
+.qb-bar b{text-align:right;font-variant-numeric:tabular-nums}
+.qb-main h3{margin:0;font-size:17px}
+.qb-count{margin:auto;text-align:center;font:700 clamp(110px,28vw,260px)/1 "Noto Sans",sans-serif;color:var(--accent)}
+.qb-count small{display:block;font:500 22px "Noto Sans KR",sans-serif;color:var(--ink);margin-bottom:14px}
+#qbBar{position:fixed;left:0;right:0;bottom:0;z-index:150;background:var(--ink);color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:center;gap:6px 14px;flex-wrap:wrap;font-size:15px}
+#qbBar .btn{min-height:40px}
+body.qb-has-bar{padding-bottom:90px}
+body.qb-has-bar .qrdock{display:none}
+@media (max-width:760px){
+ .qb-main{padding:12px;gap:12px}
+ .qb-lob{grid-template-columns:1fr}
+ .qb-top{padding:8px 12px;font-size:14px;min-height:48px}
+ .qb-pose .lbl{font-size:13px}
+ .qb-pose svg{max-height:34vh}
+ .qb-opts{gap:9px}
+ .qb-o{flex-wrap:wrap;gap:4px 8px;padding:10px 8px}
+ .qb-o kbd{display:none}
+}
+@media (prefers-reduced-motion:reduce){.qb-time i{transition:none!important}}

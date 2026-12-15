@@ -1,0 +1,3385 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영어 발음 조음 탐색기</title>
+<meta name="claude:search" content="미국 영어 자음 24개와 모음 16개의 조음 방법을 보여 주는 한국어 발음 학습 페이지. 음소를 누르면 입 안 단면도와 정면 입 모양이 움직이고, 조음 단계와 한국 학습자 포인트가 음소표 아래에 나온다. 철자와 소리 규칙, 최소대립쌍, 소리 탐정 퀴즈가 있다. English phonetics, IPA chart, sounds of speech.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f3ee; --card:#ffffff; --ink:#24221f; --muted:#6f6a62; --line:#e3ddd3;
+  --accent:#c4512d; --accent-soft:#fbe9e2; --blue:#2f5d8a; --blue-soft:#e6eef6;
+  --tongue:#e58f8f; --skin:#f3dcc8; --skin-line:#b88d6c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Noto Sans",system-ui,sans-serif;line-height:1.55}
+.ipa{font-family:"Noto Sans","Noto Sans KR",sans-serif}
+header{padding:22px 28px 10px;max-width:1280px;margin:0 auto}
+header h1{margin:0;font-size:22px;letter-spacing:-.3px}
+header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+main{max-width:1280px;margin:0 auto;padding:12px 28px 40px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:980px){main{grid-template-columns:minmax(0,1fr);padding:12px 14px 40px}header{padding:18px 14px 6px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tab{border:1px solid var(--line);background:#fff;padding:7px 16px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px;color:var(--muted)}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+table.chart{border-collapse:collapse;width:100%;font-size:12px}
+table.chart th{font-weight:500;color:var(--muted);padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}
+table.chart th.row{text-align:left;white-space:nowrap;padding-right:8px}
+table.chart td{border-bottom:1px solid #f0ebe3;padding:3px 2px;text-align:center;height:40px}
+.cellpair{display:flex;justify-content:center;gap:3px}
+.sym{min-width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;font-family:"Noto Sans",sans-serif;font-size:18px;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;padding:0 5px;transition:.15s}
+.sym:hover{border-color:var(--accent);color:var(--accent)}
+.sym.voiced{background:var(--blue-soft);border-color:#cddcec}
+.sym.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:4px;border:1px solid var(--line);display:inline-block}
+.scroll{overflow-x:auto}
+.vowelwrap{position:relative;max-width:470px;margin:0 auto}
+.vowelwrap svg{width:100%;height:auto;display:block}
+.diph{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.diph .lab{font-size:13px;color:var(--muted);margin-right:4px}
+/* detail */
+.detail-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.big{font-size:54px;font-weight:600;line-height:1;color:var(--accent)}
+.title{font-size:17px;font-weight:700}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:12px;padding:2px 9px;border-radius:999px;background:#f1ece4;color:#5a554d}
+.tag.v{background:var(--blue-soft);color:var(--blue)}
+.diagram{background:#fcfaf7;border:1px solid var(--line);border-radius:12px;margin-top:14px;position:relative}
+.diagram svg{width:100%;height:auto;display:block}
+.views{display:grid;grid-template-columns:1.55fr 1fr;align-items:center}
+.view{position:relative}
+.view.front{border-left:1px dashed var(--line);align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.vlab{position:absolute;top:8px;left:12px;font-size:12px;color:var(--muted);background:rgba(252,250,247,.9);padding:1px 6px;border-radius:6px;z-index:1}
+@media (max-width:560px){.views{grid-template-columns:1fr}.view.front{border-left:0;border-top:1px dashed var(--line)}.view.front svg{max-width:260px;margin:0 auto}}
+.stagecap{border-top:1px solid var(--line);padding:9px 13px;font-size:13.5px;min-height:44px;background:#fff;border-radius:0 0 12px 12px}
+.stagecap b{color:var(--accent);margin-right:6px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 13px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(.95)}
+.btn.toggle.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.controls label{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.section{margin-top:18px}
+.section h3{font-size:14px;margin:0 0 8px;color:var(--muted);font-weight:600}
+ol.steps{margin:0;padding-left:20px;font-size:14.5px}
+ol.steps li{margin:3px 0;cursor:pointer;border-radius:6px;padding:1px 4px}
+ol.steps li.cur{background:var(--accent-soft)}
+.words{display:flex;gap:8px;flex-wrap:wrap}
+.word{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;cursor:pointer;font-family:"Noto Sans",sans-serif;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.word:hover{border-color:var(--accent)}
+.word b{color:var(--accent)}
+.word .spk{font-size:12px;opacity:.6}
+.pairs{display:flex;flex-direction:column;gap:6px}
+.pair{display:flex;align-items:center;gap:8px;font-size:14px}
+.pair .vs{color:var(--muted);font-size:12px}
+.tip{background:#fff7e6;border:1px solid #f1dfb3;border-radius:10px;padding:10px 13px;font-size:14px}
+.tip strong{color:#8a5a00}
+.note{font-size:12px;color:var(--muted);margin-top:14px}
+.ttsbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted);margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+select,input[type=range]{font:inherit;font-size:13px}
+select{border:1px solid var(--line);border-radius:7px;padding:4px 6px;background:#fff;max-width:220px}
+
+#guideLeft .guide{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.guide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.guide h3{font-size:14px;margin:0 0 8px;color:var(--muted);font-weight:600}
+.guide h3 span{font-weight:400}
+.guide .steps,.guide .tip{font-size:15.5px}
+@media (max-width:560px){.guide{grid-template-columns:1fr}}
+
+/* ===== 철자 → 소리 ===== */
+.big4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+@media (max-width:640px){.big4{grid-template-columns:repeat(2,1fr)}}
+.bi{border-radius:11px;padding:9px 10px;font-size:12.5px;line-height:1.45;border:1px solid transparent}
+.bi .n{font-weight:700;font-size:13.5px;display:block;margin-bottom:2px}
+.bi .ex{font-family:"Noto Sans",sans-serif;font-size:14px;margin-top:3px;display:block}
+.bi .ex b{font-weight:700}
+.ty-short{background:#e8f4ea;border-color:#cfe6d3}.ty-short .n,.ty-short b{color:#2e7a3f}
+.ty-open{background:#e6eef8;border-color:#cddcef}.ty-open .n,.ty-open b{color:#2f5d8a}
+.ty-magic{background:#efe8f8;border-color:#ddd0ef}.ty-magic .n,.ty-magic b{color:#6a3fa0}
+.ty-team{background:#fdf0e1;border-color:#f3dcbf}.ty-team .n,.ty-team b{color:#a35a10}
+.ty-r{background:#fbe7e7;border-color:#f1cccc}.ty-r .n,.ty-r b{color:#a83636}
+.ty-weak{background:#f1efec;border-color:#e2ddd6}.ty-weak .n,.ty-weak b{color:#6f6a62}
+.ty-extra{background:#fff;border:1px dashed #d8d0c4}.ty-extra .n{color:#6f6a62}
+.spnav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}
+.spnav .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.spnav .grp{font-size:12px;color:var(--muted);width:30px;flex:none}
+.lt.wide.en{font-family:"Noto Sans","Noto Sans KR",sans-serif;font-size:14px}
+.qmode{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
+.qmode .btn{padding:4px 12px;font-size:12.5px}
+.lt{min-width:40px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font:600 19px "Noto Sans",sans-serif;color:var(--ink)}
+.lt.wide{font:500 13.5px "Noto Sans KR",sans-serif;padding:0 12px}
+.lt.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pcards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:640px){.pcards{grid-template-columns:1fr}}
+.pc{border-radius:12px;padding:11px 12px}
+.pc .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pc .n{font-weight:700;font-size:14px}
+.pc .pat{font-family:"Noto Sans",sans-serif;font-size:13px;background:rgba(255,255,255,.75);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.pc .cond{font-size:12.5px;color:#4d4842;margin:4px 0 8px}
+.pc .row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.chip{height:30px;min-width:30px;padding:0 8px;border-radius:8px;border:1px solid rgba(0,0,0,.12);background:#fff;cursor:pointer;font:600 16px "Noto Sans",sans-serif;color:var(--ink)}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.on,.chip.on:hover{color:#fff}
+.chipgrp{display:inline-flex;align-items:center;gap:2px;margin-right:6px}
+.chipgrp .sl{color:#9a9288;font-size:15px}
+.pc .word{padding:4px 10px;font-size:14px;background:rgba(255,255,255,.85)}
+.lab-intro{font-size:13.5px;color:#4d4842;margin:0 0 10px}
+.labgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.lb{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:#fff;cursor:pointer;user-select:none;transition:.15s}
+.lb:hover{border-color:#bda6dd}
+.lb .w{font:600 26px "Noto Sans",sans-serif;letter-spacing:.5px}
+.lb .w .ge{color:#d8d0c4}
+.lb.on{background:#efe8f8;border-color:#ddd0ef}
+.lb.on .w .ge{color:#6a3fa0}
+.lb .snd{font:500 14px "Noto Sans",sans-serif;color:var(--muted);margin-top:2px}
+.lb.on .snd{color:#6a3fa0}
+.quiz{border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+.quiz .qw{font:600 44px "Noto Sans",sans-serif;margin:6px 0 4px;letter-spacing:1px}
+.quiz .qw b{color:var(--accent);text-decoration:underline;text-underline-offset:6px}
+.quiz .qq{color:var(--muted);font-size:14px}
+.quiz .opts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 8px}
+.quiz .opt{min-width:90px;height:52px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:600 22px "Noto Sans",sans-serif;cursor:pointer}
+.quiz .opt:hover{border-color:var(--ink)}
+.quiz .opt.ok{background:#e8f4ea;border-color:#2e7a3f;color:#2e7a3f}
+.quiz .opt.no{background:#fbe7e7;border-color:#a83636;color:#a83636}
+.quiz .fb{min-height:48px;font-size:14px;margin-top:6px}
+.quiz .score{font-size:13px;color:var(--muted)}
+.sightlist{display:flex;flex-wrap:wrap;gap:6px}
+
+.qrbtn{position:fixed;top:14px;right:16px;z-index:50;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.qrbtn:hover{border-color:var(--ink)}
+#qrOv{position:fixed;inset:0;z-index:100;background:rgba(246,243,238,.97);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:20px;text-align:center}
+#qrOv.show{display:flex}
+#qrOv h2{margin:0;font-size:clamp(20px,3.2vw,34px);letter-spacing:-.5px}
+#qrOv .sub{color:var(--muted);font-size:clamp(14px,1.8vw,19px)}
+#qrBox{background:#fff;padding:18px;border-radius:18px;border:1px solid var(--line);line-height:0}
+#qrBox svg{width:min(62vh,78vw);height:min(62vh,78vw);display:block}
+#qrOv .url{font:500 clamp(13px,1.6vw,17px) "Noto Sans",sans-serif;color:var(--ink);word-break:break-all}
+#qrOv .close{position:absolute;top:16px;right:18px;font-size:15px}
+
+.qrdock{position:fixed;left:16px;bottom:16px;z-index:60;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 10px 8px;box-shadow:0 4px 16px rgba(0,0,0,.10);text-align:center;width:220px}
+.qrdock .qd-svg{line-height:0;cursor:zoom-in}
+.qrdock .qd-svg svg{width:200px;height:200px;display:block}
+.qrdock .qd-t{font-size:13px;font-weight:700;margin-top:4px}
+.qrdock .qd-s{font-size:11px;color:var(--muted)}
+.qrdock .qd-x{position:absolute;top:-10px;right:-10px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:13px;line-height:1;padding:0}
+.qrdock.min{width:auto;padding:0;border-radius:999px;left:auto;right:16px}
+.qrdock.min .qd-svg,.qrdock.min .qd-t,.qrdock.min .qd-s,.qrdock.min .qd-x{display:none}
+.qrdock .qd-show{display:none;border:0;background:none;font:inherit;font-size:13.5px;padding:8px 14px;cursor:pointer}
+.qrdock.min .qd-show{display:block}
+body.has-dock{padding-bottom:270px}
+@media (min-width:1800px){.qrdock{width:300px}.qrdock .qd-svg svg{width:280px;height:280px}.qrdock .qd-t{font-size:16px}}
+@media (max-width:760px){.qrdock{display:none}body.has-dock{padding-bottom:0}}
+
+.pcpairs{display:flex;flex-direction:column;gap:5px;margin-top:9px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.12)}
+.pcpairs .word,.pcpairs .btn{white-space:nowrap}
+.pcpairs .pair{flex-wrap:wrap}
+.pc .lng{white-space:nowrap;font:500 11px 'Noto Sans KR',sans-serif;color:var(--muted)}
+/* svg anim */
+.vib circle{animation:ring 0.6s infinite ease-out;transform-origin:center;transform-box:fill-box}
+.vib circle:nth-child(2){animation-delay:.2s}
+.vib circle:nth-child(3){animation-delay:.4s}
+@keyframes ring{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(1.6)}}
+.flow{stroke-dasharray:6 8;animation:flow .8s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.lbl{font-size:10.5px;fill:#8b8378;font-family:"Noto Sans KR",sans-serif}
+.lbl-line{stroke:#c9c0b3;stroke-width:.8}
+.hide{display:none}
+</style>
+<link rel="stylesheet" href="/sounds/battle.css">
+</head>
+<body class="has-dock">
+<header>
+  <h1>영어 발음 조음 탐색기 <span class="ipa" style="color:var(--muted);font-weight:400;font-size:16px">· American English</span></h1>
+  <p>음소를 누르면 입 안 단면도에서 혀·입술·연구개·성대가 어떻게 움직이는지 단계별로 보여 줍니다. 예시 단어는 브라우저 음성으로 들을 수 있습니다.</p>
+  <div id="qbEntry" class="qb-entry"><button class="btn primary" id="qbJoin">퀴즈배틀 참가하기</button><button class="btn" id="qbHost">선생님: 퀴즈방 만들기</button></div>
+</header>
+<div class="qrdock" id="qrDock">
+  <button class="qd-x" id="qdMin" title="작게 접기">－</button>
+  <div class="qd-svg" id="qdSvg" title="눌러서 크게 보기"></div>
+  <div class="qd-t">📱 학생 접속 QR</div>
+  <div class="qd-s">누르면 크게 보기</div>
+  <button class="qd-show" id="qdShow">📱 접속 QR 펼치기</button>
+</div>
+<div id="qrOv" role="dialog" aria-label="학생 접속 QR 코드">
+  <button class="btn close" id="qrClose">✕ 닫기</button>
+  <h2>📱 휴대폰 카메라로 QR을 찍어 들어오세요</h2>
+  <div id="qrBox"></div>
+  <div class="url" id="qrUrl"></div>
+  <div class="sub">영어 발음 조음 탐색기 · 닫으면 바로 수업 화면으로 돌아갑니다</div>
+</div>
+<main>
+  <section class="card" id="left">
+    <div class="tabs">
+      <button class="tab on" data-tab="cons">자음 (24)</button>
+      <button class="tab" data-tab="vow">모음 (16)</button>
+      <button class="tab" data-tab="sp">철자 → 소리</button>
+    </div>
+    <div id="consPane" class="scroll"></div>
+    <div id="vowPane" class="hide"></div>
+    <div id="spPane" class="hide"></div>
+    <div class="legend" id="legend">
+      <span><i class="sw" style="background:#fff"></i>무성음</span>
+      <span><i class="sw" style="background:var(--blue-soft)"></i>유성음</span>
+    </div>
+    <div id="guideLeft"><div class="guide" id="guide">
+      <div><h3>조음 단계 <span>(누르면 그 모양에서 멈춥니다)</span></h3><ol class="steps" id="dSteps"></ol></div>
+      <div class="tip" id="dTip" aria-live="polite"></div>
+    </div></div>
+  </section>
+
+  <section class="card" id="right">
+    <div class="detail-head">
+      <div class="big ipa" id="dSym">p</div>
+      <div>
+        <div class="title" id="dName"></div>
+        <div class="tags" id="dTags"></div>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="views">
+        <div class="view"><div class="vlab">측면 · 입 안 단면</div><svg id="vt" viewBox="20 30 320 330" aria-label="조음 단면도"></svg></div>
+        <div class="view front"><div class="vlab">정면 · 입 모양</div><svg id="fv" viewBox="18 18 164 172" aria-label="정면 입 모양"></svg></div>
+      </div>
+      <div class="stagecap" id="cap"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn primary" id="play">▶ 동작 재생</button>
+      <button class="btn" id="iso">🔈 이 소리만 듣기</button>
+      <button class="btn" id="hear">🗣 대표 단어 듣기</button>
+      <button class="btn toggle on" id="tSound">재생 시 소리</button>
+      <label>속도 <input type="range" id="speed" min="0.4" max="1.6" step="0.1" value="1"></label>
+      <button class="btn toggle on" id="tLabels">부위 이름</button>
+      <button class="btn toggle on" id="tFlow">공기 흐름</button>
+    </div>
+
+    <div class="section hide" id="guideRight"></div>
+    <div class="section">
+      <h3>예시 단어</h3>
+      <div class="words" id="dWords"></div>
+    </div>
+    <div class="section" id="pairSec">
+      <h3>헷갈리기 쉬운 짝 (최소대립쌍)</h3>
+      <div class="pairs" id="dPairs"></div>
+    </div>
+
+    <div class="ttsbar">
+      <span>음성</span><select id="voice"></select>
+      <label>말하기 속도 <input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="0.85"></label>
+    </div>
+    <div class="note">음소 소리(🔈, 동작 재생)는 혀·입술 위치에 맞춰 브라우저에서 직접 합성한 소리이므로 기계음처럼 들릴 수 있습니다. 실제 원어민 발음은 예시 단어(기기의 영어 음성)로 확인하세요. 그림은 교육용 도식입니다.</div>
+  </section>
+</main>
+
+<script>
+/* ================= 조음 파라미터 =================
+ jaw: 턱 벌림(0~1), lipGap: 입술 틈(px), round: 원순(0~1), dental: 아랫입술-윗니 접촉(0~1)
+ tx,ty: 혀끝 좌표, bx,by: 혓몸(가장 높은 부분) 좌표, velum: 0=올라감(구강음) 1=내려감(비음)
+ voice: 성대 진동 0/1, flow: 'oral' | 'nasal' | 'none' */
+const REST = {jaw:.15, lipGap:5, round:0, dental:0, tx:106, ty:232, bx:188, by:206, velum:1, voice:0, flow:'none'};
+const JAWPX = 28;
+const ALV = {tx:110, ty:184, bx:186, by:200};        // 치경 접촉
+const VEL = {tx:104, ty:234, bx:236, by:165};        // 연구개 접촉
+function V(bx,by,jaw,lipGap,round=0,extra={}){        // 모음 헬퍼
+  return Object.assign({bx,by,jaw,lipGap,round,velum:0,voice:1,flow:'oral',tx:104,ty:229+jaw*JAWPX},extra);
+}
+
+/* ================= 자음 데이터 ================= */
+const C = {
+ p:{name:'무성 양순 파열음', place:'양순음', manner:'파열음', v:0,
+    stages:[
+     ['입술 닫기','두 입술을 꼭 닫고 연구개를 올려 코로 가는 길도 막습니다.',{lipGap:0,velum:0,flow:'none'}],
+     ['터뜨리기','막았던 공기를 "퍽" 하고 터뜨립니다. 단어 첫머리에서는 숨(기식)이 세게 나옵니다.',{lipGap:9,jaw:.2,velum:0,flow:'oral'}]],
+    words:['[p]en','[p]ark','ha[pp]y','sto[p]'], pairs:[['pan','fan'],['pine','fine']],
+    tip:'한국어 ㅍ과 비슷하지만 <b>stop, speak</b>처럼 s 뒤에서는 숨이 거의 없어 ㅃ에 가깝게 들립니다. f와 혼동하지 않도록 아랫입술을 윗니에 대지 않습니다.'},
+ b:{name:'유성 양순 파열음', place:'양순음', manner:'파열음', v:1, from:'p',
+    words:['[b]ed','[b]oy','ra[bb]it','jo[b]'], pairs:[['ban','van'],['berry','very']],
+    tip:'한국어 ㅂ은 첫소리에서 성대가 거의 울리지 않습니다. 영어 b는 입술을 닫은 상태에서 <b>목이 먼저 울리기 시작</b>해야 합니다. v와 구별하세요.'},
+ t:{name:'무성 치경 파열음', place:'치경음', manner:'파열음', v:0,
+    stages:[
+     ['혀끝 붙이기','혀끝을 윗니 바로 뒤 잇몸(치경)에 붙이고 공기를 막습니다.',Object.assign({},ALV,{velum:0,lipGap:6,flow:'none'})],
+     ['떼며 터뜨리기','혀끝을 떼면서 공기를 터뜨립니다. 첫소리에서는 기식이 강합니다.',{tx:108,ty:200,bx:186,by:204,velum:0,lipGap:8,jaw:.2,flow:'oral'}]],
+    words:['[t]ea','[t]ime','be[tt]er','ca[t]'], pairs:[['tank','thank'],['tree','three']],
+    tip:'미국 영어에서 모음 사이의 t(<b>water, better</b>)는 혀를 살짝 튕기는 소리가 되어 한국어 "ㄹ"처럼 들립니다. 혀끝은 이 뒤가 아니라 <b>잇몸</b>에 닿습니다.'},
+ d:{name:'유성 치경 파열음', place:'치경음', manner:'파열음', v:1, from:'t',
+    words:['[d]og','[d]ay','la[dd]er','be[d]'], pairs:[['den','then'],['day','they']],
+    tip:'혀를 잇몸에 붙인 채로 성대를 울립니다. 단어 끝 d(<b>bed</b>)를 "베드"처럼 모음을 덧붙이지 않도록 주의하세요.'},
+ k:{name:'무성 연구개 파열음', place:'연구개음', manner:'파열음', v:0,
+    stages:[
+     ['혓몸 올리기','혀 뒷부분을 들어 연구개(여린입천장)에 붙여 공기를 막습니다.',Object.assign({},VEL,{velum:0,flow:'none'})],
+     ['떼며 터뜨리기','혓몸을 내리며 공기를 터뜨립니다.',{bx:228,by:184,tx:104,ty:236,velum:0,jaw:.22,lipGap:9,flow:'oral'}]],
+    words:['[k]ey','[c]at','ba[k]er','boo[k]'], pairs:[['came','game']],
+    tip:'첫소리 k는 한국어 ㅋ과 비슷하게 숨이 나오지만, <b>sky, school</b>처럼 s 뒤에서는 ㄲ에 가깝습니다.'},
+ g:{name:'유성 연구개 파열음', place:'연구개음', manner:'파열음', v:1, from:'k',
+    words:['[g]o','[g]ame','bi[gg]er','do[g]'], pairs:[['goat','coat']],
+    tip:'혓몸을 연구개에 붙인 채 성대를 먼저 울립니다. 단어 끝 g(<b>dog</b>)에 "으"를 붙이지 마세요.'},
+ f:{name:'무성 순치 마찰음', place:'순치음', manner:'마찰음', v:0,
+    stages:[
+     ['아랫입술 대기','아랫입술 안쪽을 윗니 끝에 가볍게 댑니다.',{dental:1,lipGap:0,velum:0,flow:'none'}],
+     ['바람 내보내기','이와 입술 사이 좁은 틈으로 바람을 계속 흘려 "ㅍ-" 아닌 "f-" 마찰 소리를 냅니다.',{dental:1,lipGap:0,velum:0,flow:'oral'}]],
+    words:['[f]ish','[f]un','co[ff]ee','lau[gh]'], pairs:[['fan','pan'],['fine','pine'],['coffee','copy']],
+    tip:'한국 학습자가 가장 자주 p(ㅍ)로 바꾸는 소리입니다. 입술을 <b>닫지 말고</b>, 윗니에 아랫입술을 대고 바람이 새는 소리를 길게 낼 수 있어야 합니다.'},
+ v:{name:'유성 순치 마찰음', place:'순치음', manner:'마찰음', v:1, from:'f',
+    words:['[v]an','[v]oice','ne[v]er','lo[v]e'], pairs:[['van','ban'],['very','berry'],['vest','best']],
+    tip:'f 입 모양 그대로 성대를 울리면 v입니다. 아랫입술이 간질간질 떨리는 느낌이 나야 합니다. b로 발음하면 다른 단어가 됩니다.'},
+ θ:{name:'무성 치간 마찰음', place:'치음', manner:'마찰음', v:0,
+    stages:[
+     ['혀끝 내밀기','혀끝을 윗니와 아랫니 사이에 살짝 내밀거나 윗니 뒤에 댑니다.',{tx:88,ty:211,bx:182,by:206,jaw:.22,lipGap:14,velum:0,flow:'none'}],
+     ['바람 내보내기','혀와 윗니 사이 틈으로 바람을 흘립니다.',{tx:88,ty:211,bx:182,by:206,jaw:.22,lipGap:14,velum:0,flow:'oral'}]],
+    words:['[th]ink','[th]ree','no[th]ing','ba[th]'], pairs:[['think','sink'],['thank','tank'],['mouth','mouse']],
+    tip:'s나 t로 바꾸기 쉽습니다. <b>혀끝이 이에 닿아 있는지</b> 거울로 확인하세요. 혀를 깨물 듯이 세게 내밀 필요는 없습니다.'},
+ ð:{name:'유성 치간 마찰음', place:'치음', manner:'마찰음', v:1, from:'θ',
+    words:['[th]is','[th]ey','mo[th]er','brea[th]e'], pairs:[['then','den'],['they','day'],['breathe','breeze']],
+    tip:'θ와 입 모양은 같고 성대만 울립니다. <b>the, this, that</b>처럼 기능어에 아주 자주 나오므로 d나 z로 바꾸지 않도록 연습하세요.'},
+ s:{name:'무성 치경 마찰음', place:'치경음', manner:'마찰음', v:0,
+    stages:[
+     ['혀끝을 잇몸 가까이','혀끝을 잇몸 가까이 올리되 붙이지 않고, 가운데에 좁은 홈을 만듭니다.',{tx:110,ty:189,bx:182,by:197,lipGap:4,velum:0,flow:'none'}],
+     ['바람 내보내기','좁은 홈으로 바람을 세게 밀어 이에 부딪히게 합니다.',{tx:110,ty:189,bx:182,by:197,lipGap:4,velum:0,flow:'oral'}]],
+    words:['[s]un','[s]ee','mi[ss]ing','bu[s]'], pairs:[['sea','she'],['sink','think'],['sip','ship']],
+    tip:'한국어 ㅅ은 i 앞에서 "시(ʃi)"처럼 변합니다. 영어 <b>see, sit</b>은 "씨"에 가깝게, 혀를 뒤로 빼지 말고 내야 she와 구별됩니다.'},
+ z:{name:'유성 치경 마찰음', place:'치경음', manner:'마찰음', v:1, from:'s',
+    words:['[z]oo','[z]ero','ea[s]y','no[s]e'], pairs:[['zoo','Jew'],['zip','sip'],['rise','rice']],
+    tip:'한국어에 없는 소리라 ㅈ(dʒ)으로 바꾸기 쉽습니다. s를 길게 내다가 성대만 울려 "벌 소리(zzz)"를 만드세요. 혀가 입천장에 붙으면 안 됩니다.'},
+ ʃ:{name:'무성 후치경 마찰음', place:'후치경음', manner:'마찰음', v:0,
+    stages:[
+     ['혀를 조금 뒤로','혀끝·혀날을 잇몸 바로 뒤쪽으로 올리되 붙이지 않고, 입술을 살짝 내밉니다.',{tx:127,ty:181,bx:174,by:183,round:.6,lipGap:6,velum:0,flow:'none'}],
+     ['바람 내보내기','넓은 틈으로 바람을 내보내 "쉬-" 소리를 냅니다.',{tx:127,ty:181,bx:174,by:183,round:.6,lipGap:6,velum:0,flow:'oral'}]],
+    words:['[sh]e','[sh]op','wa[sh]ing','fi[sh]'], pairs:[['she','sea'],['ship','sip']],
+    tip:'s보다 혀가 조금 뒤에 있고 <b>입술이 둥글게 앞으로</b> 나옵니다. "쉬" 할 때의 입 모양을 떠올리면 됩니다.'},
+ ʒ:{name:'유성 후치경 마찰음', place:'후치경음', manner:'마찰음', v:1, from:'ʃ',
+    words:['mea[s]ure','vi[s]ion','u[s]ual','bei[g]e'], pairs:[],
+    tip:'ʃ 모양으로 성대를 울립니다. 주로 단어 중간(<b>measure, television</b>)에 나오며, ㅈ처럼 혀를 붙였다 떼지 않습니다.'},
+ h:{name:'무성 성문 마찰음', place:'성문음', manner:'마찰음', v:0,
+    stages:[
+     ['입 벌리고 숨 준비','혀와 입술은 뒤에 올 모음 모양을 미리 잡고, 성대는 열어 둡니다.',{jaw:.32,lipGap:13,velum:0,tx:104,ty:238,bx:192,by:210,flow:'none'}],
+     ['숨 내쉬기','성대 사이로 숨을 "하-" 하고 내쉽니다.',{jaw:.32,lipGap:13,velum:0,tx:104,ty:238,bx:192,by:210,flow:'oral'}]],
+    words:['[h]at','[h]ome','be[h]ind','[wh]o'], pairs:[['hat','at'],['hair','air']],
+    tip:'한국어 ㅎ과 거의 같습니다. 다만 <b>hour, honest</b>처럼 h를 발음하지 않는 단어가 있으니 주의하세요.'},
+ tʃ:{name:'무성 후치경 파찰음', place:'후치경음', manner:'파찰음', v:0,
+    stages:[
+     ['혀 붙이기','혀끝·혀날을 잇몸 뒤쪽에 붙여 막고, 입술을 살짝 내밉니다.',{tx:127,ty:174,bx:170,by:174,round:.5,lipGap:6,velum:0,flow:'none'}],
+     ['떼며 마찰','혀를 천천히 떼면서 ʃ 같은 마찰 소리로 풀어 줍니다.',{tx:128,ty:183,bx:174,by:184,round:.55,lipGap:7,velum:0,flow:'oral'}]],
+    words:['[ch]air','[ch]eese','tea[ch]er','wa[tch]'], pairs:[['cheap','sheep'],['chip','ship']],
+    tip:'한국어 ㅊ보다 혀가 조금 뒤에 닿고 <b>입술이 둥글게</b> 나옵니다. 단어 끝(<b>watch</b>)에서 "치"로 모음을 붙이지 마세요.'},
+ dʒ:{name:'유성 후치경 파찰음', place:'후치경음', manner:'파찰음', v:1, from:'tʃ',
+    words:['[j]ob','[g]ym','ma[g]ic','a[g]e'], pairs:[['jello','yellow'],['Jew','zoo']],
+    tip:'tʃ 모양으로 성대를 울립니다. z와 구별하려면 dʒ는 혀가 <b>붙었다 떨어지고</b>, z는 붙지 않는다는 점을 기억하세요.'},
+ m:{name:'양순 비음', place:'양순음', manner:'비음', v:1,
+    stages:[['입술 닫고 콧소리','두 입술을 닫고 연구개를 내려 공기가 코로 나가게 하며 성대를 울립니다.',{lipGap:0,velum:1,voice:1,flow:'nasal'}]],
+    words:['[m]an','[m]oon','su[mm]er','ti[m]e'], pairs:[],
+    tip:'한국어 ㅁ과 같습니다. 단어 끝 m(<b>time</b>)은 입술을 닫은 채로 끝까지 울려 주세요.'},
+ n:{name:'치경 비음', place:'치경음', manner:'비음', v:1,
+    stages:[['혀끝 붙이고 콧소리','혀끝을 잇몸에 붙이고 연구개를 내려 공기를 코로 보냅니다.',Object.assign({},ALV,{velum:1,voice:1,flow:'nasal',lipGap:6})]],
+    words:['[n]o','[n]ice','di[nn]er','su[n]'], pairs:[['sun','sung'],['thin','thing']],
+    tip:'한국어 ㄴ과 비슷합니다. 단어 끝 n과 ŋ(<b>sin / sing</b>)을 구별해야 합니다. n은 혀끝, ŋ은 혓몸이 닿습니다.'},
+ ŋ:{name:'연구개 비음', place:'연구개음', manner:'비음', v:1,
+    stages:[['혓몸 붙이고 콧소리','혀 뒷부분을 연구개에 붙이고, 연구개를 내려 공기를 코로 보냅니다.',{tx:104,ty:234,bx:232,by:172,velum:1,voice:1,flow:'nasal'}]],
+    words:['si[ng]','lo[ng]','thi[n]k','ki[ng]'], pairs:[['sing','sin'],['thing','thin']],
+    tip:'한국어 받침 ㅇ과 같은 소리입니다. <b>sing</b>을 "싱그"처럼 g를 터뜨리지 않습니다.'},
+ l:{name:'치경 설측 접근음', place:'치경음', manner:'설측음', v:1,
+    stages:[
+     ['혀끝 붙이기','혀끝을 잇몸에 붙이되 혀의 양옆은 내려 공기가 옆으로 흐르게 합니다.',{tx:110,ty:184,bx:196,by:212,velum:0,voice:1,lipGap:8,jaw:.2,flow:'oral'}],
+     ['(단어 끝) 어두운 L','단어 끝(<b>feel, ball</b>)에서는 혓몸 뒤쪽도 올라가 "으"에 가까운 어두운 소리가 납니다.',{tx:110,ty:186,bx:222,by:188,velum:0,voice:1,lipGap:8,jaw:.2,flow:'oral'}]],
+    words:['[l]ight','[l]ove','ye[ll]ow','fee[l]'], pairs:[['light','right'],['lead','read'],['glass','grass']],
+    tip:'혀끝이 반드시 <b>잇몸에 닿아야</b> 합니다. r과 구별이 안 되면 l을 낼 때 혀끝을 1초 정도 붙여 두는 연습부터 하세요.'},
+ ɹ:{name:'치경(후치경) 접근음', place:'치경음', manner:'접근음', v:1,
+    stages:[['혀끝 말아 올리기','혀끝을 들어 뒤로 살짝 말되 입천장에는 닿지 않게 하고, 입술을 둥글게 내밉니다.',{tx:124,ty:197,bx:206,by:193,round:.6,lipGap:7,velum:0,voice:1,flow:'oral'}]],
+    words:['[r]ed','[r]ight','ca[rr]y','[wr]ite'], pairs:[['right','light'],['rice','lice'],['grass','glass']],
+    tip:'한국어 ㄹ처럼 혀를 튕기면 안 됩니다. 혀끝이 <b>어디에도 닿지 않게</b> 하고, 입술을 "우" 모양으로 살짝 내밀면서 시작하면 쉽습니다.'},
+ w:{name:'양순 연구개 접근음', place:'연구개음', manner:'접근음', v:1,
+    stages:[
+     ['입술 둥글게','입술을 작게 오므려 내밀고 혓몸 뒤쪽을 올립니다("우" 모양).',{round:1,lipGap:4,bx:224,by:177,tx:104,ty:232,velum:0,voice:1,flow:'oral'}],
+     ['다음 모음으로 미끄러지기','입술을 풀면서 뒤 모음으로 빠르게 넘어갑니다.',{round:.2,lipGap:12,jaw:.3,bx:196,by:202,tx:104,ty:237,velum:0,voice:1,flow:'oral'}]],
+    words:['[w]e','[w]ater','a[w]ay','[wh]at'], pairs:[['wine','vine'],['west','vest']],
+    tip:'<b>wood, woman</b>처럼 w 뒤에 "우" 계열 모음이 오면 입술을 확실히 오므렸다 풀어야 합니다. v처럼 윗니를 대지 않습니다.'},
+ j:{name:'경구개 접근음', place:'경구개음', manner:'접근음', v:1,
+    stages:[
+     ['혓몸을 입천장 가까이','혓몸 앞부분을 경구개 가까이 올립니다("이" 모양).',{bx:168,by:168,tx:104,ty:226,lipGap:7,velum:0,voice:1,flow:'oral'}],
+     ['다음 모음으로 미끄러지기','혀를 내리면서 뒤 모음으로 넘어갑니다.',{bx:196,by:202,tx:104,ty:237,jaw:.3,lipGap:13,velum:0,voice:1,flow:'oral'}]],
+    words:['[y]es','[y]ou','be[y]ond','[u]se'], pairs:[['yeast','east'],['year','ear'],['yellow','jello']],
+    tip:'<b>year / ear</b>처럼 j가 i 앞에 올 때 한국 학습자는 j를 빠뜨리기 쉽습니다. "이어"처럼 혓몸을 먼저 높이 올렸다가 시작하세요.'}
+};
+// 유성음은 무성 짝의 단계를 물려받아 성대 진동만 켬
+for(const k in C){const s=C[k]; if(s.from){s.stages=C[s.from].stages.map(([t,d,p])=>[t,d.replace('"ㅍ-" 아닌 "f-"','"v-"'),Object.assign({},p,{voice:1})]);}
+  else s.stages=s.stages.map(([t,d,p])=>[t,d,Object.assign({voice:s.v},p)]);}
+C.b.stages[1][1]='입술을 열며 공기를 내보냅니다. 입술을 닫은 동안부터 성대가 울립니다.';
+C.d.stages[1][1]='혀끝을 떼며 공기를 내보냅니다. 붙어 있는 동안부터 성대가 울립니다.';
+C.g.stages[1][1]='혓몸을 내리며 공기를 내보냅니다. 붙어 있는 동안부터 성대가 울립니다.';
+C.ʃ.stages[1][1]; C.ʒ.stages[1][1]='넓은 틈으로 바람을 내보내며 성대를 울립니다.';
+C.ð.stages[1][1]='혀와 윗니 사이 틈으로 바람을 흘리며 성대를 울립니다.';
+C.z.stages[1][1]='좁은 홈으로 바람을 밀어 내면서 성대를 울립니다(벌 소리 zzz).';
+C.dʒ.stages[1][1]='혀를 떼면서 ʒ 같은 마찰 소리로 풀어 주며 성대를 계속 울립니다.';
+
+/* ================= 모음 데이터 ================= */
+const W = {
+ i:{name:'고전설 비원순 긴장 모음',pos:[0,0],stages:[['혀 높이 앞으로','혓몸 앞부분을 입천장 가까이 높이 올리고 입술을 옆으로 당깁니다.',V(165,172,.1,8)]],
+   words:['s[ee]','m[ee]t','[ea]t','k[ey]'],pairs:[['sheep','ship'],['leave','live'],['beat','bit']],
+   tip:'한국어 "이"보다 <b>더 길고 팽팽하게</b> 냅니다. ɪ(ship)와 길이·긴장도가 다르다는 점이 핵심입니다.'},
+ ɪ:{name:'고전설 비원순 이완 모음',pos:[.18,.17],stages:[['혀를 조금 낮게','i보다 혀를 살짝 낮추고 힘을 뺍니다. 입술은 편하게 둡니다.',V(173,181,.18,10)]],
+   words:['s[i]t','b[i]g','f[i]sh','g[y]m'],pairs:[['ship','sheep'],['live','leave'],['bit','bet']],
+   tip:'"이"와 "에" 사이로 짧고 느슨하게 냅니다. 한국어 "이"로 내면 <b>sheep</b>처럼 들립니다.'},
+ eɪ:{name:'이중모음 (e → ɪ)',diph:1,pos:[.2,.33],stages:[['e에서 시작','혀를 중간 높이 앞쪽에 두고 "에"로 시작합니다.',V(172,187,.25,13)],['ɪ로 미끄러지기','혀를 올리며 "이" 쪽으로 미끄러집니다.',V(170,178,.16,9)]],
+   words:['d[ay]','m[a]ke','r[ai]n','th[ey]'],pairs:[['late','let'],['pain','pen']],
+   tip:'한국어 "에"로 짧게 끊지 말고 <b>"에이"</b>로 미끄러져야 합니다. late를 "렛"처럼 내면 let이 됩니다.'},
+ ɛ:{name:'중저전설 비원순 모음',pos:[.3,.55],stages:[['턱을 조금 내리기','혀를 중간 높이 앞쪽에 두고 턱을 약간 벌립니다.',V(175,195,.35,16)]],
+   words:['b[e]d','p[e]n','h[ea]d','s[ai]d'],pairs:[['bed','bad'],['pen','pan'],['bet','bait']],
+   tip:'한국어 "에"와 거의 같습니다. æ(bad)와의 차이는 <b>턱을 얼마나 벌리는가</b>입니다.'},
+ æ:{name:'저전설 비원순 모음',pos:[.42,1],stages:[['턱 크게 벌리기','턱을 크게 벌리고 혀는 앞쪽 낮게, 입술은 옆으로 당깁니다.',V(180,207,.58,25,0,{tx:104,ty:246})]],
+   words:['c[a]t','b[a]d','h[a]nd','[a]pple'],pairs:[['bad','bed'],['man','men'],['cap','cup']],
+   tip:'한국어 "애"로 내면 ɛ처럼 들립니다. "에" 입 모양에서 <b>턱을 한 번 더 떨어뜨리며</b> 약간 길게 내세요.'},
+ ə:{name:'중앙 모음 (슈와)',pos:[.56,.53],stages:[['힘 빼고 가운데','혀·입술·턱 모두 힘을 빼고 가장 편한 위치에서 짧게 냅니다.',V(198,197,.28,12)]],
+   words:['[a]bout','sof[a]','penc[i]l','t[o]day'],pairs:[],
+   tip:'강세 없는 음절의 모음은 대부분 ə로 약해집니다. 철자대로 또박또박 읽지 않는 것이 <b>자연스러운 리듬</b>의 핵심입니다.'},
+ ʌ:{name:'중저후설 비원순 모음',pos:[.72,.58],stages:[['턱 약간 벌리고 가운데','ə와 비슷한 위치에서 턱을 조금 더 벌리고 강세를 줘 짧게 냅니다.',V(206,201,.4,16)]],
+   words:['c[u]p','l[o]ve','b[u]s','m[o]ney'],pairs:[['cup','cap'],['cut','cot'],['luck','lock']],
+   tip:'한국어 "어"와 "아" 사이 소리입니다. 입술을 둥글게 하면 안 되고, <b>짧고 강하게</b> 냅니다.'},
+ ɑ:{name:'저후설 비원순 모음',pos:[1,1],stages:[['턱 크게, 혀 뒤로 낮게','턱을 크게 벌리고 혓몸을 뒤쪽 아래로 내립니다. 입술은 둥글게 하지 않습니다.',V(228,216,.62,27,0,{tx:104,ty:248})]],
+   words:['h[o]t','f[a]ther','st[o]p','c[a]r'],pairs:[['cot','cut'],['lock','luck']],
+   tip:'미국 영어 <b>hot, stop</b>의 o는 "오"가 아니라 입을 크게 벌린 "아"입니다.'},
+ ɔ:{name:'중저후설 원순 모음',pos:[1,.6],stages:[['턱 벌리고 입술 둥글게','혓몸을 뒤쪽 중간 아래에 두고 입술을 둥글게 내밉니다.',V(230,201,.5,15,.7)]],
+   words:['th[ou]ght','l[aw]','d[o]g','c[au]ght'],pairs:[['caught','cot']],
+   tip:'미국 여러 지역에서는 ɑ와 합쳐져 같은 소리로 냅니다(<b>caught = cot</b>). 둘 다 알아들을 수 있으면 됩니다.'},
+ oʊ:{name:'이중모음 (o → ʊ)',diph:1,pos:[.95,.35],stages:[['o에서 시작','혀를 뒤쪽 중간에 두고 입술을 둥글게 "오"로 시작합니다.',V(226,193,.32,11,.7)],['ʊ로 미끄러지기','입술을 더 오므리며 "우" 쪽으로 미끄러집니다.',V(220,180,.18,6,1)]],
+   words:['g[o]','h[o]me','b[oa]t','sn[ow]'],pairs:[['coat','caught'],['low','law']],
+   tip:'한국어 "오"로 끊지 말고 <b>"오우"</b>로 입술을 움직여야 합니다. 그래야 caught와 구별됩니다.'},
+ ʊ:{name:'고후설 원순 이완 모음',pos:[.82,.17],stages:[['혀 조금 낮게, 입술 살짝','u보다 혀를 조금 낮추고 입술도 덜 오므립니다. 힘을 뺍니다.',V(217,183,.2,8,.55)]],
+   words:['b[oo]k','p[u]t','g[oo]d','c[ou]ld'],pairs:[['full','fool'],['pull','pool'],['look','Luke']],
+   tip:'짧고 느슨한 "으우"에 가깝습니다. 한국어 "우"로 길게 내면 <b>fool</b>처럼 들립니다.'},
+ u:{name:'고후설 원순 긴장 모음',pos:[1,0],stages:[['혀 뒤로 높게, 입술 오므리기','혓몸 뒤쪽을 높이 올리고 입술을 작게 오므려 내밉니다.',V(222,172,.12,5,1)]],
+   words:['f[oo]d','bl[ue]','m[oo]n','t[wo]'],pairs:[['pool','pull'],['fool','full']],
+   tip:'한국어 "우"보다 <b>입술을 더 내밀고 길게</b> 냅니다.'},
+ ɝ:{name:'r 음색 모음',pos:[.47,.3],stages:[['혀끝 들고 입술 살짝','ə 위치에서 혀끝을 들어 뒤로 말고(또는 혓몸을 뭉치고) 입술을 살짝 둥글게 합니다.',V(205,193,.28,10,.5,{tx:124,ty:197})]],
+   words:['b[ir]d','w[or]k','h[er]','t[ur]n'],pairs:[['bird','bud'],['word','ward']],
+   tip:'"어"를 낸 뒤 r을 붙이는 것이 아니라 <b>처음부터 끝까지 r 혀 모양</b>을 유지하는 하나의 모음입니다.'},
+ aɪ:{name:'이중모음 (a → ɪ)',diph:1,pos:[.62,.95],stages:[['a에서 시작','턱을 크게 벌리고 혀를 낮게 두어 "아"로 시작합니다.',V(202,212,.58,24,0,{tx:104,ty:245})],['ɪ로 미끄러지기','턱을 올리고 혀를 앞쪽 위로 올려 "이" 쪽으로 미끄러집니다.',V(172,180,.2,10)]],
+   words:['m[y]','t[i]me','n[igh]t','b[uy]'],pairs:[],
+   tip:'"아"에 강세를 두고 "이"는 가볍게 붙입니다. 두 음절 "아-이"로 나누지 않습니다.'},
+ aʊ:{name:'이중모음 (a → ʊ)',diph:1,pos:[.62,.95],stages:[['a에서 시작','턱을 크게 벌리고 "아"로 시작합니다.',V(202,212,.58,24,0,{tx:104,ty:245})],['ʊ로 미끄러지기','입술을 오므리고 혀를 뒤쪽 위로 올려 "우" 쪽으로 갑니다.',V(218,180,.2,6,1)]],
+   words:['n[ow]','h[ou]se','[ou]t','c[ow]'],pairs:[],
+   tip:'"아우"를 한 음절로 빠르게 미끄러지듯 냅니다.'},
+ ɔɪ:{name:'이중모음 (ɔ → ɪ)',diph:1,pos:[1,.6],stages:[['ɔ에서 시작','입술을 둥글게 하고 혀를 뒤쪽에 두어 "오"로 시작합니다.',V(230,201,.45,14,.7)],['ɪ로 미끄러지기','입술을 풀고 혀를 앞쪽 위로 올려 "이" 쪽으로 갑니다.',V(172,180,.2,10)]],
+   words:['b[oy]','c[oi]n','t[oy]','v[oi]ce'],pairs:[],
+   tip:'"오이"를 한 음절처럼 이어서 냅니다.'}
+};
+
+/* ================= 차트 ================= */
+const PLACES=['양순음','순치음','치음','치경음','후치경음','경구개음','연구개음','성문음'];
+const PLACE_EN=['bilabial','labiodental','dental','alveolar','post-alv.','palatal','velar','glottal'];
+const MANNERS=['파열음','마찰음','파찰음','비음','설측음','접근음'];
+function buildCons(){
+  let h='<table class="chart"><thead><tr><th></th>'+PLACES.map((p,i)=>`<th>${p}<br><span class="ipa" style="font-size:10px;opacity:.7">${PLACE_EN[i]}</span></th>`).join('')+'</tr></thead><tbody>';
+  for(const m of MANNERS){
+    h+=`<tr><th class="row">${m}</th>`;
+    for(const p of PLACES){
+      const ks=Object.keys(C).filter(k=>C[k].place===p&&C[k].manner===m).sort((a,b)=>C[a].v-C[b].v);
+      h+='<td><div class="cellpair">'+ks.map(k=>`<button class="sym${C[k].v?' voiced':''}" data-k="${k}">${k}</button>`).join('')+'</div></td>';
+    }
+    h+='</tr>';
+  }
+  document.getElementById('consPane').innerHTML=h+'</tbody></table>';
+}
+function buildVow(){
+  // 사다리꼴: 왼쪽 위(전설 고) ~ 오른쪽 아래(후설 저)
+  const W0=520,H0=340, x0=60,y0=52, top=420, bot=250, botx=230;
+  const pt=(f,h)=>{const y=y0+h*(H0-90);const left=x0+h*(botx-x0);const right=x0+top;return [left+f*(right-left),y];};
+  let s=`<svg viewBox="0 0 ${W0} ${H0}" role="img" aria-label="모음 사각도">
+   <polygon points="${pt(0,0)} ${pt(1,0)} ${pt(1,1)} ${pt(0,1)}" fill="#fcfaf7" stroke="#d8d0c4"/>
+   <line x1="${pt(0,.5)[0]}" y1="${pt(0,.5)[1]}" x2="${pt(1,.5)[0]}" y2="${pt(1,.5)[1]}" stroke="#ece6dc" stroke-dasharray="4 4"/>
+   <line x1="${pt(.5,0)[0]}" y1="${pt(.5,0)[1]}" x2="${pt(.5,1)[0]}" y2="${pt(.5,1)[1]}" stroke="#ece6dc" stroke-dasharray="4 4"/>
+   <text x="${pt(0,0)[0]}" y="22" class="lbl" font-size="12">전설 (front)</text>
+   <text x="${pt(.5,0)[0]-20}" y="22" class="lbl" font-size="12">중설</text>
+   <text x="${pt(1,0)[0]-50}" y="22" class="lbl" font-size="12">후설 (back)</text>
+   <text x="6" y="${pt(0,0)[1]+4}" class="lbl" font-size="12">고</text>
+   <text x="6" y="${pt(0,.5)[1]+4}" class="lbl" font-size="12">중</text>
+   <text x="6" y="${pt(0,1)[1]+4}" class="lbl" font-size="12">저</text>`;
+  const mono=['i','ɪ','ɛ','æ','ə','ʌ','ɑ','ɔ','ʊ','u','ɝ'];
+  for(const k of mono){const [x,y]=pt(...W[k].pos);
+    s+=`<g class="vbtn" data-k="${k}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="19" fill="#fff" stroke="#cddcec" class="vc"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="20" class="ipa vt">${k}</text></g>`;}
+  // 이중모음 화살표
+  const arrows=[['eɪ',[.25,.38],[.15,.12]],['oʊ',[.92,.4],[.85,.12]]];
+  s+='<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b8ae9f"/></marker></defs>';
+  s+='</svg>';
+  document.getElementById('vowPane').innerHTML=`<div class="vowelwrap">${s}</div>
+   <div class="diph"><span class="lab">이중모음</span>${['eɪ','aɪ','ɔɪ','aʊ','oʊ'].map(k=>`<button class="sym voiced" data-k="${k}">${k}</button>`).join('')}</div>
+   <p class="note" style="margin-top:10px">점의 위치는 혀의 높이(고·중·저)와 앞뒤(전설·후설)를 나타냅니다. 모든 모음은 유성음입니다.</p>`;
+}
+
+/* ================= 단면도 ================= */
+const svg=document.getElementById('vt');
+const NS='http://www.w3.org/2000/svg';
+svg.innerHTML=`
+ <defs><marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3a7bbf"/></marker></defs>
+ <path id="head" fill="var(--skin)" stroke="none" opacity=".35"/>
+ <path d="M150 34 C112 38 96 66 93 98 L79 122 L50 160 Q50 172 68 172 L73 179" fill="none" stroke="var(--skin-line)" stroke-width="2.2" stroke-linecap="round"/>
+ <path d="M98 150 C140 126 220 122 290 142" fill="none" stroke="#d9cbbb" stroke-width="1.5"/>
+ <path d="M74 158 C82 152 92 150 98 150" fill="none" stroke="#d9cbbb" stroke-width="1.5"/>
+ <path d="M290 142 C293 200 291 262 286 360" fill="none" stroke="var(--skin-line)" stroke-width="2.2"/>
+ <path d="M100 188 C108 186 112 180 120 176 C140 166 170 156 205 158 C220 159 232 162 240 165" fill="none" stroke="var(--skin-line)" stroke-width="3.2" stroke-linecap="round"/>
+ <path id="velum" fill="none" stroke="#d98585" stroke-width="9" stroke-linecap="round"/>
+ <path id="flowO" class="flow" fill="none" stroke="#3a7bbf" stroke-width="2.2" marker-end="url(#arr)"/>
+ <path id="flowN" class="flow" fill="none" stroke="#3a7bbf" stroke-width="2.2" marker-end="url(#arr)"/>
+ <path id="tongue" fill="var(--tongue)" stroke="#c56b6b" stroke-width="1.6"/>
+ <path id="lteeth" fill="#fff" stroke="#a9a196" stroke-width="1.2"/>
+ <path d="M90 186 L100 188 L98 207 L92 207 Z" fill="#fff" stroke="#a9a196" stroke-width="1.2"/>
+ <path id="ulip" fill="#e9a99a" stroke="var(--skin-line)" stroke-width="1.6"/>
+ <path id="llip" fill="#e9a99a" stroke="var(--skin-line)" stroke-width="1.6"/>
+ <path id="lface" fill="none" stroke="var(--skin-line)" stroke-width="2.2" stroke-linecap="round"/>
+ <g id="glottis"><ellipse cx="284" cy="336" rx="9" ry="4" fill="#fff" stroke="#9d8f80"/><path id="folds" stroke="#7a6a5b" stroke-width="2" fill="none"/></g>
+ <g id="vib" class="vib"><circle cx="284" cy="336" r="10" fill="none" stroke="#2f5d8a" stroke-width="1.4"/><circle cx="284" cy="336" r="10" fill="none" stroke="#2f5d8a" stroke-width="1.4"/><circle cx="284" cy="336" r="10" fill="none" stroke="#2f5d8a" stroke-width="1.4"/></g>
+ <text id="vtext" x="302" y="352" class="lbl" text-anchor="middle"></text>
+ <g id="labels">
+  <line x1="70" y1="194" x2="42" y2="214" class="lbl-line"/><text x="24" y="224" class="lbl">입술</text>
+  <line x1="96" y1="196" x2="108" y2="140" class="lbl-line"/><text x="88" y="136" class="lbl">윗니</text>
+  <line x1="114" y1="179" x2="132" y2="146" class="lbl-line"/><text x="122" y="142" class="lbl" style="display:none"></text>
+  <text x="130" y="144" class="lbl">치경</text>
+  <line x1="175" y1="158" x2="178" y2="140" class="lbl-line"/><text x="160" y="136" class="lbl">경구개</text>
+  <line x1="252" y1="168" x2="246" y2="140" class="lbl-line"/><text x="230" y="134" class="lbl">연구개</text>
+  <text x="240" y="70" class="lbl">비강</text><text x="296" y="250" class="lbl">인두</text>
+  <text x="304" y="330" class="lbl">성대</text>
+  <text id="tlab" class="lbl" fill="#9c4b4b">혀</text>
+ </g>`;
+const $=id=>document.getElementById(id);
+document.getElementById('fv').innerHTML=`
+ <defs><clipPath id="mclip"><path id="mclipP"/></clipPath></defs>
+ <path id="fface" fill="var(--skin)" fill-opacity=".45" stroke="var(--skin-line)" stroke-width="1.8"/>
+ <path d="M86 30 Q82 46 88 52 Q94 50 100 54 Q106 50 112 52 Q118 46 114 30" fill="none" stroke="var(--skin-line)" stroke-width="1.6" stroke-linecap="round"/>
+ <ellipse cx="92" cy="50" rx="4" ry="2" fill="#b98f73"/><ellipse cx="108" cy="50" rx="4" ry="2" fill="#b98f73"/>
+ <path d="M95 58 L94 76 M105 58 L106 76" stroke="#d6b79e" stroke-width="1.3" fill="none"/>
+ <path id="mopen" fill="#5e2b2b"/>
+ <g clip-path="url(#mclip)">
+   <rect id="uteeth" x="74" width="52" height="9" rx="2" fill="#fff" stroke="#c9c2b8" stroke-width=".8"/>
+   <path id="uteethL" stroke="#d8d1c6" stroke-width=".8"/>
+   <ellipse id="ftongue" cx="100" fill="var(--tongue)"/>
+   <rect id="lteethF" x="78" width="44" height="7" rx="2" fill="#fff" stroke="#c9c2b8" stroke-width=".8"/>
+   <ellipse id="ftip" cx="100" rx="11" ry="4.5" fill="#e07f7f" stroke="#c56b6b" stroke-width=".8"/>
+ </g>
+ <path id="flipU" fill="#e2998a" stroke="var(--skin-line)" stroke-width="1.4"/>
+ <path id="flipL" fill="#e9a99a" stroke="var(--skin-line)" stroke-width="1.4"/>
+ <rect id="dteeth" x="86" width="28" height="6" rx="1.5" fill="#fff" stroke="#c9c2b8" stroke-width=".8"/>`;
+function drawFront(p){
+  const cx=100, cy=98, jo=p.jaw*JAWPX, dent=p.dental;
+  const H=Math.max(0,(p.lipGap*1.15+4*p.round)*(1-dent));
+  const hw=34-15*p.round, tu=8+3*p.round, tl=10+4*p.round;
+  const top=cy-H*.5, bot=cy+H*.75, Lx=cx-hw, Rx=cx+hw;
+  const inner=`M${Lx} ${cy} C${cx-hw*.55} ${top} ${cx+hw*.55} ${top} ${Rx} ${cy} C${cx+hw*.55} ${bot} ${cx-hw*.55} ${bot} ${Lx} ${cy} Z`;
+  $('mopen').setAttribute('d',inner); $('mclipP').setAttribute('d',inner);
+  $('flipU').setAttribute('d',`M${Lx-2} ${cy} C${cx-hw*.75} ${cy-tu*.9} ${cx-16} ${cy-tu-3} ${cx-8} ${cy-tu-3} Q${cx} ${cy-tu+1} ${cx+8} ${cy-tu-3} C${cx+16} ${cy-tu-3} ${cx+hw*.75} ${cy-tu*.9} ${Rx+2} ${cy} C${cx+hw*.55} ${top} ${cx-hw*.55} ${top} ${Lx-2} ${cy} Z`);
+  const bo=cy+H*.75+tl*1.9-dent*4;
+  $('flipL').setAttribute('d',`M${Lx-2} ${cy} C${cx-hw*.55} ${bot} ${cx+hw*.55} ${bot} ${Rx+2} ${cy} C${cx+hw*.7} ${bo} ${cx-hw*.7} ${bo} ${Lx-2} ${cy} Z`);
+  const uy=cy-H*.375-1;
+  $('uteeth').setAttribute('y',uy);
+  $('uteethL').setAttribute('d',[86,93,100,107,114].map(x=>`M${x} ${uy} L${x} ${uy+9}`).join(''));
+  const by=cy+H*.56;
+  $('lteethF').setAttribute('y',by-6); $('lteethF').style.opacity=Math.max(0,Math.min(1,(p.jaw-.25)*4));
+  $('ftongue').setAttribute('cy',by+1); $('ftongue').setAttribute('rx',hw*.72); $('ftongue').setAttribute('ry',Math.max(1,H*.32));
+  $('ftip').setAttribute('cy',cy+H*.12); $('ftip').style.opacity=Math.max(0,Math.min(1,(98-p.tx)/7));
+  $('dteeth').setAttribute('y',cy-2); $('dteeth').style.opacity=dent;
+  $('fface').setAttribute('d',`M24 0 C20 80 50 ${168+jo*.6} 100 ${172+jo*.6} C150 ${168+jo*.6} 180 80 176 0`);
+}
+const L=(a,b,t)=>a+(b-a)*t;
+function draw(p){
+  const jo=p.jaw*JAWPX, px=-8*p.round, dx=20*p.dental;
+  const Ly=L(199+p.lipGap,203,p.dental);
+  // 입술
+  $('ulip').setAttribute('d',`M73 178 C${64+px} 181 ${59+px} 189 ${62+px} 197 Q${70+px} 200 91 199 L93 188 Z`);
+  $('llip').setAttribute('d',`M${92+dx*.4} ${Ly+1} L${64+px+dx} ${Ly} C${58+px+dx} ${Ly+8} ${61+px*.5+dx*.6} ${Ly+17} ${74+dx*.3} ${Ly+21} L${95} ${Ly+19} Z`);
+  $('lface').setAttribute('d',`M${74+dx*.3} ${Ly+21} C68 ${Ly+31} 70 ${244+jo} 76 ${262+jo} C82 ${284+jo} 100 ${292+jo} 130 ${294+jo} C170 ${296+jo} 205 ${300+jo} 218 330 L226 360`);
+  $('lteeth').setAttribute('d',`M92 ${212+jo} L99 ${213+jo} L101 ${232+jo} L93 ${232+jo} Z`);
+  // 혀
+  const F={x:104,y:242+jo}, T={x:p.tx,y:p.ty}, B={x:p.bx,y:p.by}, R={x:262,y:252};
+  $('tongue').setAttribute('d',`M${F.x} ${F.y} C${F.x-8} ${F.y-10} ${T.x-7} ${T.y+11} ${T.x} ${T.y} C${T.x+18} ${T.y-13} ${B.x-48} ${B.y-1} ${B.x} ${B.y} C${B.x+30} ${B.y+1} ${R.x-2} ${R.y-42} ${R.x} ${R.y} C${R.x+6} ${R.y+30} ${R.x+2} ${R.y+56} 250 ${314} C222 ${312+jo*.4} 150 ${300+jo} ${F.x} ${F.y} Z`);
+  $('tlab').setAttribute('x',B.x-10); $('tlab').setAttribute('y',B.y+28);
+  // 연구개
+  const v=p.velum;
+  $('velum').setAttribute('d',`M238 165 Q${L(262,256,v)} ${L(159,182,v)} ${L(283,258,v)} ${L(157,206,v)}`);
+  // 성대
+  const vo=p.voice>.5;
+  $('folds').setAttribute('d',vo?'M276 336 L292 336':'M277 333 L284 337 L291 333');
+  $('vib').style.display=vo?'':'none';
+  $('vtext').textContent='';
+  // 공기 흐름
+  const showFlow=$('tFlow').classList.contains('on');
+  const out=Math.min(p.lipGap+20*p.dental,20)/20;
+  $('flowO').setAttribute('d',`M284 326 C284 270 262 ${236+jo*.5} 215 ${226+jo*.5} S120 ${214} ${48+px} ${200+p.lipGap/2}`);
+  $('flowN').setAttribute('d',`M284 326 C286 230 278 170 240 148 S120 140 60 162`);
+  $('flowO').style.display=(showFlow&&p.flow==='oral')?'':'none';
+  $('flowN').style.display=(showFlow&&p.flow==='nasal')?'':'none';
+  $('labels').style.display=$('tLabels').classList.contains('on')?'':'none';
+  drawFront(p);
+}
+function lerpP(a,b,t){const o={};for(const k in REST){o[k]=(typeof REST[k]==='number')?L(a[k]??REST[k],b[k]??REST[k],t):(t<.5?a[k]:b[k]);}return o;}
+const full=p=>Object.assign({},REST,p);
+
+
+/* ================= 음소 합성기 (Web Audio, 포먼트 합성) ================= */
+const Synth=(()=>{
+  let ctx=null, master, noiseBuf, glot;
+  function setup(c){
+    ctx=c; const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-10; comp.ratio.value=4;
+    master=ctx.createGain(); master.gain.value=0.75; master.connect(comp); comp.connect(ctx.destination);
+    const n=ctx.sampleRate*2; noiseBuf=ctx.createBuffer(1,n,ctx.sampleRate); const d=noiseBuf.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+    const N=64,re=new Float32Array(N+1),im=new Float32Array(N+1); for(let k=1;k<=N;k++)im[k]=1/Math.pow(k,1.25);
+    glot=ctx.createPeriodicWave(re,im,{disableNormalization:false});
+  }
+  function ensure(){
+    if(!ctx){const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return null; setup(new AC());}
+    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+    return ctx;
+  }
+  const ramp=(param,keys,t0,get)=>keys.forEach((k,j)=>{const t=t0+k.t,v=get(k); j? param.linearRampToValueAtTime(v,t):param.setValueAtTime(v,t);});
+  // 유성 음원 → 포먼트 3개(병렬 대역통과)
+  function voiced(t0,keys,o={}){
+    const end=t0+keys[keys.length-1].t;
+    const osc=ctx.createOscillator(); osc.setPeriodicWave(glot);
+    osc.frequency.setValueAtTime(o.f0||125,t0); osc.frequency.linearRampToValueAtTime(o.f1||100,end);
+    const amp=ctx.createGain(); osc.connect(amp);
+    ramp(amp.gain,keys,t0,k=>k.g??1);
+    const out=ctx.createGain(); out.gain.value=(o.level??1)*2.2; out.connect(master);
+    const BW=[90,120,180];
+    for(let i=0;i<3;i++){
+      const bp=ctx.createBiquadFilter(); bp.type='bandpass'; const g=ctx.createGain();
+      ramp(bp.frequency,keys,t0,k=>k.F[i]); ramp(bp.Q,keys,t0,k=>k.F[i]/BW[i]);
+      ramp(g.gain,keys,t0,k=>(k.A||[1,.6,.35])[i]);
+      amp.connect(bp); bp.connect(g); g.connect(out);
+    }
+    osc.start(t0); osc.stop(end+.05);
+  }
+  // 잡음 음원 → 필터
+  function noise(t0,keys,filt,level=1){
+    const end=t0+keys[keys.length-1].t;
+    const src=ctx.createBufferSource(); src.buffer=noiseBuf; src.loop=true;
+    const amp=ctx.createGain(); ramp(amp.gain,keys,t0,k=>k.g);
+    const out=ctx.createGain(); out.gain.value=level; out.connect(master);
+    src.connect(amp);
+    if(filt.formant){filt.formant.forEach((f,i)=>{const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=f/[150,180,250][i];const g=ctx.createGain();g.gain.value=[1,.8,.6][i]*3;amp.connect(b);b.connect(g);g.connect(out);});}
+    else{let node=amp;for(const f of filt){const b=ctx.createBiquadFilter();b.type=f.type;b.frequency.value=f.f;if(f.Q!=null)b.Q.value=f.Q;if(f.gain!=null)b.gain.value=f.gain;node.connect(b);node=b;}node.connect(out);}
+    src.start(t0,Math.random()); src.stop(end+.05);
+  }
+  const env=(d,a=.05,r=.08,g=1)=>[{t:0,g:0},{t:a,g},{t:Math.max(a,d-r),g},{t:d,g:0}];
+  const fk=(F,d,a=.04,r=.09,A)=>[{t:0,F,A,g:0},{t:a,F,A,g:1},{t:Math.max(a,d-r),F,A,g:1},{t:d,F,A,g:0}];
+  const SCHWA=[500,1450,2500];
+  const R={
+    vowel(t,F,d){voiced(t,fk(F,d),{level:1+(F[0]-300)/400});},
+    diph(t,Fa,steady,glide,Fb,tail){voiced(t,[{t:0,F:Fa,g:0},{t:.04,F:Fa,g:1},{t:steady,F:Fa,g:1},{t:steady+glide,F:Fb,g:1},{t:steady+glide+tail,F:Fb,g:1},{t:steady+glide+tail+.08,F:Fb,g:0}],{f0:128,f1:98});},
+    voiceBar(t,d){voiced(t,fk([200,1000,2500],d,.03,.01,[1,.03,.01]),{level:.45,f0:118,f1:112});},
+    fric(t,k,d){
+      const voiced_=/[vðzʒ]/.test(k);
+      const F={s:[{type:'highpass',f:3800,Q:.7},{type:'peaking',f:7000,Q:1,gain:9}],
+               ʃ:[{type:'bandpass',f:3000,Q:1.3},{type:'peaking',f:2600,Q:1,gain:6},{type:'lowpass',f:6500}],
+               f:[{type:'highpass',f:1400,Q:.5}], θ:[{type:'highpass',f:1900,Q:.5}], h:{formant:SCHWA}};
+      const base={v:'f',ð:'θ',z:'s',ʒ:'ʃ'}[k]||k;
+      const L={s:.55,ʃ:.75,f:.26,θ:.22,h:.5}[base]*(voiced_?.55:1);
+      noise(t,env(d,.07,.1),F[base],L);
+      if(voiced_)voiced(t,fk([260,1300,2500],d,.05,.1,[1,.12,.05]),{level:.6,f0:120,f1:108});
+    },
+    stop(t,k){
+      const place={p:'p',b:'p',t:'t',d:'t',k:'k',g:'k'}[k], vo=/[bdg]/.test(k);
+      const BF={p:[{type:'bandpass',f:800,Q:.7}],t:[{type:'highpass',f:2800,Q:.7},{type:'peaking',f:4500,Q:1,gain:8}],k:[{type:'bandpass',f:1900,Q:2.5}]}[place];
+      const loc={p:900,t:1800,k:1900}[place];
+      noise(t,[{t:0,g:0},{t:.003,g:1},{t:.018,g:.35},{t:.03,g:0}],BF,vo?.5:.8);
+      if(!vo){noise(t+.012,[{t:0,g:0},{t:.01,g:.7},{t:.07,g:.35},{t:.11,g:0}],{formant:[650,loc,2500]},.55);
+              voiced(t+.1,[{t:0,F:[450,loc*.6+1450*.4,2500],g:0},{t:.03,F:SCHWA,g:.55},{t:.1,F:SCHWA,g:.35},{t:.16,F:SCHWA,g:0}]);}
+      else voiced(t+.008,[{t:0,F:[250,loc,2400],g:.4},{t:.05,F:SCHWA,g:1},{t:.15,F:SCHWA,g:.8},{t:.22,F:SCHWA,g:0}]);
+    },
+    affr(t,vo){
+      noise(t,[{t:0,g:0},{t:.003,g:1},{t:.02,g:.4},{t:.03,g:0}],[{type:'bandpass',f:3000,Q:1.2}],.7);
+      noise(t+.01,[{t:0,g:0},{t:.02,g:1},{t:.13,g:.7},{t:.2,g:0}],[{type:'bandpass',f:3000,Q:1.3},{type:'peaking',f:2600,Q:1,gain:6},{type:'lowpass',f:6500}],vo?.45:.75);
+      if(vo)voiced(t,[{t:0,F:[260,1900,2500],g:.6},{t:.1,F:[400,1700,2500],g:1},{t:.24,F:SCHWA,g:.7},{t:.3,F:SCHWA,g:0}]);
+    },
+    nasal(t,k,d){voiced(t,fk({m:[250,1000,2200],n:[250,1500,2500],ŋ:[250,2000,2700]}[k],d,.05,.1,[1,.1,.05]),{level:.65});},
+    approx(t,F,d,A){voiced(t,fk(F,d,.05,.1,A));},
+    glide(t,F,steady,glide){voiced(t,[{t:0,F,g:0},{t:.04,F,g:1},{t:steady,F,g:1},{t:steady+glide,F:SCHWA,g:1},{t:steady+glide+.18,F:SCHWA,g:1},{t:steady+glide+.26,F:SCHWA,g:0}]);}
+  };
+  return {ensure,setup,R,get ctx(){return ctx}};
+})();
+
+const VF={i:[300,2300,3000],ɪ:[430,2000,2650],e:[480,2100,2700],ɛ:[580,1800,2600],æ:[690,1700,2500],ɑ:[760,1180,2500],
+  ɔ:[600,900,2450],o:[500,900,2450],ʊ:[460,1100,2400],u:[320,900,2300],ʌ:[640,1200,2550],ə:[500,1450,2500],ɝ:[480,1350,1700],a:[760,1300,2500]};
+const VSPEC={i:['i'],ɪ:['ɪ'],ɛ:['ɛ'],æ:['æ'],ə:['ə'],ʌ:['ʌ'],ɑ:['ɑ'],ɔ:['ɔ'],ʊ:['ʊ'],u:['u'],ɝ:['ɝ'],
+  eɪ:['e','ɪ'],oʊ:['o','ʊ'],aɪ:['a','ɪ'],aʊ:['a','ʊ'],ɔɪ:['ɔ','ɪ']};
+// 애니메이션 단계에 소리 묶기: {'0start':[fn], '1held':[fn]}  (T=이동 시간, H=멈춤 시간, 초)
+function soundPlan(k,T,H){
+  const P={}, at=(i,ph,fn)=>(P[i+ph]=P[i+ph]||[]).push(fn), R=Synth.R;
+  if(VSPEC[k]){const sp=VSPEC[k];
+    if(sp.length===1){const tense=/[iuɑɔɝ]/.test(k); at(0,'held',t=>R.vowel(t,VF[sp[0]],Math.min(H*.85,tense?.75:.5)));}
+    else at(0,'held',t=>R.diph(t+H*.45,VF[sp[0]],H*.55,T,VF[sp[1]],.25));
+    return P;}
+  if(/^[pbtdkg]$/.test(k)){ if(/[bdg]/.test(k))at(0,'held',t=>R.voiceBar(t+H*.5,H*.5)); at(1,'start',t=>R.stop(t,k)); return P;}
+  if(k==='tʃ'||k==='dʒ'){ if(k==='dʒ')at(0,'held',t=>R.voiceBar(t+H*.5,H*.5)); at(1,'start',t=>R.affr(t,k==='dʒ')); return P;}
+  if(/^[fvθðszʃʒh]$/.test(k)){at(1,'held',t=>R.fric(t,k,Math.min(H*.8,.85))); return P;}
+  if(/^[mnŋ]$/.test(k)){at(0,'held',t=>R.nasal(t,k,Math.min(H*.8,.75))); return P;}
+  if(k==='l'){at(0,'held',t=>R.approx(t,[360,1050,2700],Math.min(H*.8,.65),[1,.35,.15])); return P;}
+  if(k==='ɹ'){at(0,'held',t=>R.approx(t,[450,1150,1650],Math.min(H*.8,.65),[1,.55,.4])); return P;}
+  if(k==='w'){at(0,'held',t=>R.glide(t+H-.18,[300,650,2200],.18,T)); return P;}
+  if(k==='j'){at(0,'held',t=>R.glide(t+H-.18,[280,2250,3000],.18,T)); return P;}
+  return P;
+}
+let userActed=false; document.addEventListener('pointerdown',()=>userActed=true,{capture:true}); document.addEventListener('keydown',()=>userActed=true,{capture:true});
+function fireSound(plan,key){
+  if(!userActed||!$('tSound').classList.contains('on'))return;
+  const c=Synth.ensure(); if(!c||!plan[key])return;
+  const t=c.currentTime+.02; plan[key].forEach(fn=>fn(t));
+}
+// 애니메이션 없이 소리만: 단계 타임라인을 빠르게 시뮬레이션
+function playIsolated(k){
+  const c=Synth.ensure(); if(!c)return;
+  const T=.2,H=.8,plan=soundPlan(k,T,H),n=getSound(k).stages.length;
+  const ev=[];let t=0;
+  for(let i=0;i<n;i++){(plan[i+'start']||[]).forEach(f=>ev.push([t,f]));t+=T;(plan[i+'held']||[]).forEach(f=>ev.push([t,f]));t+=H;}
+  if(!ev.length)return; const first=Math.min(...ev.map(e=>e[0])), base=c.currentTime+.05;
+  ev.forEach(([tt,f])=>f(base+tt-first));
+}
+
+/* ================= 재생 ================= */
+let cur=null, curParams=full({}), anim=null;
+function getSound(k){return C[k]||W[k];}
+function tweenTo(target,ms){return new Promise(res=>{
+  const from=Object.assign({},curParams), t0=performance.now();
+  // 이산값(flow)은 도착 시점에 반영
+  function step(now){const t=Math.min(1,(now-t0)/ms), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    const p=lerpP(from,target,e); p.flow=t<1?(target.flow==='none'?from.flow:target.flow):target.flow; if(from.flow==='none'&&t<.7)p.flow='none';
+    p.voice=target.voice; curParams=p; draw(p); if(t<1)anim=requestAnimationFrame(step); else res();}
+  cancelAnimationFrame(anim); anim=requestAnimationFrame(step);
+});}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let playToken=0;
+async function play(){
+  const s=getSound(cur); const tok=++playToken; const sp=+$('speed').value;
+  setCap(null,'준비 자세'); await tweenTo(full({}),300/sp); if(tok!==playToken)return;
+  await wait(250/sp);
+  const T=650/sp, H=1100/sp, plan=soundPlan(cur,T/1000,H/1000);
+  for(let i=0;i<s.stages.length;i++){
+    if(tok!==playToken)return;
+    setCap(i); fireSound(plan,i+'start'); await tweenTo(full(s.stages[i][2]),T); if(tok!==playToken)return;
+    fireSound(plan,i+'held'); await wait(H);
+  }
+  if(tok===playToken)setCap(s.stages.length-1,null,true);
+}
+function setCap(i,text,idle){
+  const s=getSound(cur);
+  document.querySelectorAll('#dSteps li').forEach((li,j)=>li.classList.toggle('cur',j===i&&!idle));
+  if(idle){$('cap').innerHTML='<span style="color:var(--muted)">마지막 동작에서 멈췄습니다. ▶ 다시 재생하거나 아래 단계를 눌러 보세요.</span>';return;}
+  $('cap').innerHTML=i==null?`<span style="color:var(--muted)">${text}</span>`:`<b>${i+1}. ${s.stages[i][0]}</b>${s.stages[i][1]}`;
+}
+function freeze(i){playToken++;const s=getSound(cur);setCap(i);tweenTo(full(s.stages[i][2]),350);}
+
+/* ================= 상세 ================= */
+const plain=w=>w.replace(/[\[\]]/g,'');
+const fmt=w=>'<span>'+w.replace(/\[(.+?)\]/g,'<b>$1</b>')+'</span>';
+function select(k){
+  cur=k; const s=getSound(k); const isV=!!W[k];
+  document.querySelectorAll('.sym').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  document.querySelectorAll('.vbtn').forEach(g=>{const on=g.dataset.k===k;g.querySelector('.vc').setAttribute('fill',on?'var(--accent)':'#fff');g.querySelector('.vc').setAttribute('stroke',on?'var(--accent)':'#cddcec');g.querySelector('.vt').setAttribute('fill',on?'#fff':'var(--ink)');});
+  $('dSym').textContent='/'+k+'/';
+  $('dName').textContent=s.name;
+  const tags=isV?[s.diph?'이중모음':'단모음','유성음']:[s.place,s.manner,s.v?'유성음':'무성음'];
+  $('dTags').innerHTML=tags.map(t=>`<span class="tag${t==='유성음'?' v':''}">${t}</span>`).join('');
+  $('dSteps').innerHTML=s.stages.map((st,i)=>`<li data-i="${i}"><b>${st[0]}</b> — ${st[1]}</li>`).join('');
+  $('dWords').innerHTML=s.words.map(w=>`<button class="word" data-say="${plain(w)}">${fmt(w)}<span class="spk">🔊</span></button>`).join('');
+  const pairs=s.pairs||[];
+  $('pairSec').style.display=pairs.length?'':'none';
+  $('dPairs').innerHTML=pairs.map(([a,b])=>`<div class="pair"><button class="word" data-say="${a}">${a}<span class="spk">🔊</span></button><span class="vs">vs</span><button class="word" data-say="${b}">${b}<span class="spk">🔊</span></button><button class="btn" style="padding:4px 10px;font-size:12px" data-pair="${a}|${b}">연달아 듣기</button></div>`).join('');
+  $('dTip').innerHTML=`<strong>/${k}/ 한국 학습자 포인트 · </strong>`+s.tip;
+  try{history.replaceState(null,'','#'+(isV?'v-':'c-')+encodeURIComponent(k).replace(/%/g,''))}catch(e){}
+  play();
+}
+
+/* ================= 음성 ================= */
+let voices=[];
+function loadVoices(){
+  if(!('speechSynthesis' in window)){$('voice').innerHTML='<option>이 브라우저는 음성을 지원하지 않습니다</option>';return;}
+  voices=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
+  voices.sort((a,b)=>(b.lang.startsWith('en-US')-a.lang.startsWith('en-US'))||((/google|natural|samantha|aria|jenny/i.test(b.name))-(/google|natural|samantha|aria|jenny/i.test(a.name))));
+  $('voice').innerHTML=voices.length?voices.map((v,i)=>`<option value="${i}">${v.name} (${v.lang})</option>`).join(''):'<option>영어 음성을 찾는 중…</option>';
+}
+function say(text){
+  if(!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text); u.lang='en-US';
+  const v=voices[+$('voice').value]; if(v)u.voice=v;
+  u.rate=+$('rate').value; speechSynthesis.speak(u);
+}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}else loadVoices();
+
+
+/* ================= 철자 → 소리 데이터 =================
+ ipa: 소리 묶음 배열. 각 묶음은 음소 키 배열 (예: ['j','u'] = /ju/) */
+const TYNAME={short:'짧은 소리',open:'열린 음절',magic:'마법의 e',team:'모음 짝꿍',r:'r 이 붙으면',weak:'힘 빠진 모음',extra:'알아 두면 좋아요'};
+const SP={
+ a:[
+  {ty:'short',pat:'a + 자음',cond:'뒤에 자음이 와서 음절이 닫히면 짧게',ipa:[['æ']],words:['c[a]t','m[a]p','h[a]nd','b[a]g']},
+  {ty:'magic',pat:'a + 자음 + e',cond:'끝의 e는 소리 없이 a를 "에이"로 바꿔요',ipa:[['eɪ']],words:['c[a]k[e]','n[a]m[e]','l[a]t[e]','g[a]m[e]']},
+  {ty:'open',pat:'a로 음절이 끝남',cond:'모음으로 음절이 끝나면 알파벳 이름대로',ipa:[['eɪ']],words:['p[a]·per','b[a]·by','t[a]·ble']},
+  {ty:'team',pat:'ai · ay',cond:'두 글자가 한 소리 "에이" (ay는 주로 단어 끝)',ipa:[['eɪ']],words:['r[ai]n','w[ai]t','d[ay]','pl[ay]']},
+  {ty:'r',pat:'ar',cond:'a 뒤에 r이 오면 "아r"',ipa:[['ɑ','ɹ']],words:['c[ar]','p[ar]k','st[ar]','f[ar]m']},
+  {ty:'weak',pat:'강세 없는 a',cond:'힘을 안 주는 음절에선 "어"로 약해져요',ipa:[['ə']],words:['[a]·bout','ba·nan·[a]','sof·[a]']},
+  {ty:'extra',pat:'al · aw · au',cond:'all, aw, au 는 입을 크게 벌린 "오/아"',ipa:[['ɔ']],words:['b[al]l','s[aw]','[Au]·gust']}],
+ e:[
+  {ty:'short',pat:'e + 자음',cond:'뒤에 자음이 와서 닫히면 짧게 "에"',ipa:[['ɛ']],words:['b[e]d','p[e]n','r[e]d','t[e]n']},
+  {ty:'magic',pat:'e + 자음 + e',cond:'드물지만 마법의 e가 붙으면 "이-"',ipa:[['i']],words:['th[e]s[e]','P[e]t[e]','[e]v[e]']},
+  {ty:'open',pat:'e로 음절이 끝남',cond:'모음으로 끝나면 이름대로 "이-"',ipa:[['i']],words:['m[e]','h[e]','b[e]','[e]·qual']},
+  {ty:'team',pat:'ee · ea',cond:'대부분 "이-" (ea는 가끔 "에": bread, head)',ipa:[['i'],['ɛ']],words:['s[ee]','tr[ee]','[ea]t','t[ea]','br[ea]d']},
+  {ty:'r',pat:'er',cond:'e 뒤에 r이 오면 혀를 만 "어r"',ipa:[['ɝ']],words:['h[er]','t[er]m','v[er]b']},
+  {ty:'weak',pat:'강세 없는 e',cond:'힘을 안 주는 음절에선 "어/이"로 약해져요',ipa:[['ə'],['ɪ']],words:['tak·[e]n','prob·l[e]m','b[e]·gin']},
+  {ty:'extra',pat:'단어 끝 e',cond:'단어 맨 끝 e는 대부분 소리가 없어요',ipa:[],words:['mak[e]','hom[e]','hav[e]']}],
+ i:[
+  {ty:'short',pat:'i + 자음',cond:'닫히면 짧고 느슨한 "이"',ipa:[['ɪ']],words:['s[i]t','b[i]g','f[i]sh','m[i]lk']},
+  {ty:'magic',pat:'i + 자음 + e',cond:'마법의 e가 붙으면 "아이"',ipa:[['aɪ']],words:['b[i]k[e]','t[i]m[e]','l[i]k[e]','r[i]d[e]']},
+  {ty:'open',pat:'i로 음절이 끝남',cond:'모음으로 끝나면 이름대로 "아이"',ipa:[['aɪ']],words:['h[i]','t[i]·ger','s[i]·lent']},
+  {ty:'team',pat:'igh · ie',cond:'igh, ie 는 "아이" (gh는 소리 없음)',ipa:[['aɪ']],words:['n[igh]t','l[igh]t','p[ie]','t[ie]']},
+  {ty:'r',pat:'ir',cond:'i 뒤에 r이 오면 "어r"',ipa:[['ɝ']],words:['b[ir]d','g[ir]l','f[ir]st','sh[ir]t']},
+  {ty:'weak',pat:'강세 없는 i',cond:'힘을 안 주는 음절에선 "어"로 약해져요',ipa:[['ə']],words:['pen·c[i]l','an·[i]·mal']},
+  {ty:'extra',pat:'i + nd · ld',cond:'ind, ild 는 닫혀 있어도 "아이"',ipa:[['aɪ']],words:['k[i]nd','f[i]nd','ch[i]ld']}],
+ o:[
+  {ty:'short',pat:'o + 자음',cond:'닫히면 입을 크게 벌린 "아" (미국식)',ipa:[['ɑ']],words:['h[o]t','st[o]p','b[o]x','d[o]g']},
+  {ty:'magic',pat:'o + 자음 + e',cond:'마법의 e가 붙으면 "오우"',ipa:[['oʊ']],words:['h[o]m[e]','n[o]t[e]','r[o]s[e]','h[o]p[e]']},
+  {ty:'open',pat:'o로 음절이 끝남',cond:'모음으로 끝나면 이름대로 "오우"',ipa:[['oʊ']],words:['g[o]','n[o]','[o]·pen','m[o]·ment']},
+  {ty:'team',pat:'oa · ow',cond:'"오우" (ow는 "아우"일 때도: cow, now)',ipa:[['oʊ'],['aʊ']],words:['b[oa]t','r[oa]d','sn[ow]','c[ow]']},
+  {ty:'team',pat:'oo',cond:'길면 "우-", 짧으면 "으우"',ipa:[['u'],['ʊ']],words:['m[oo]n','f[oo]d','b[oo]k','g[oo]d']},
+  {ty:'team',pat:'ou · oi · oy',cond:'ou는 "아우", oi·oy는 "오이"',ipa:[['aʊ'],['ɔɪ']],words:['[ou]t','h[ou]se','c[oi]n','b[oy]']},
+  {ty:'r',pat:'or',cond:'o 뒤에 r이 오면 "오r"',ipa:[['ɔ','ɹ']],words:['f[or]','sh[or]t','h[or]se']},
+  {ty:'weak',pat:'강세 없는 o',cond:'힘을 안 주는 음절에선 "어"로 약해져요',ipa:[['ə']],words:['t[o]·day','lem·[o]n','sec·[o]nd']},
+  {ty:'extra',pat:'o = "어"',cond:'자주 쓰는 몇 단어는 o를 짧은 "어"로',ipa:[['ʌ']],words:['s[o]n','l[o]ve','m[o]th·er','c[o]me']}],
+ u:[
+  {ty:'short',pat:'u + 자음',cond:'닫히면 짧고 강한 "어"',ipa:[['ʌ']],words:['c[u]p','s[u]n','b[u]s','j[u]mp']},
+  {ty:'magic',pat:'u + 자음 + e',cond:'마법의 e가 붙으면 "유-" 또는 "우-"',ipa:[['j','u'],['u']],words:['c[u]t[e]','[u]s[e]','r[u]l[e]','fl[u]t[e]']},
+  {ty:'open',pat:'u로 음절이 끝남',cond:'모음으로 끝나면 이름대로 "유-"',ipa:[['j','u']],words:['m[u]·sic','[u]·nit','st[u]·dent']},
+  {ty:'team',pat:'ue · ew',cond:'"우-" 또는 "유-"',ipa:[['u'],['j','u']],words:['bl[ue]','tr[ue]','n[ew]','f[ew]']},
+  {ty:'r',pat:'ur',cond:'u 뒤에 r이 오면 "어r"',ipa:[['ɝ']],words:['t[ur]n','n[ur]se','b[ur]n','ch[ur]ch']},
+  {ty:'weak',pat:'강세 없는 u',cond:'힘을 안 주는 음절에선 "어"로 약해져요',ipa:[['ə']],words:['fo·c[u]s','[u]p·on']},
+  {ty:'extra',pat:'u = "으우"',cond:'put, push, pull 처럼 짧은 "으우"',ipa:[['ʊ']],words:['p[u]t','p[u]sh','f[u]ll']}],
+ y:[
+  {ty:'extra',pat:'단어 첫 y',cond:'단어 앞에서는 자음 "이어"',ipa:[['j']],words:['[y]es','[y]ou','[y]el·low']},
+  {ty:'open',pat:'짧은 단어 끝 y',cond:'1음절 단어 끝이면 "아이"',ipa:[['aɪ']],words:['m[y]','fl[y]','wh[y]','sk[y]']},
+  {ty:'weak',pat:'긴 단어 끝 y',cond:'2음절 이상 단어 끝이면 "이"',ipa:[['i']],words:['hap·p[y]','ba·b[y]','ci·t[y]']},
+  {ty:'short',pat:'단어 중간 y',cond:'자음 사이에 있으면 짧은 "이"',ipa:[['ɪ']],words:['g[y]m','m[y]th']}]
+};
+
+// ----- 자음 철자 그룹 -----
+Object.assign(TYNAME,{hard:'딱딱한 소리',soft:'부드러운 소리',duo:'두 글자 한 소리',silent:'소리 안 나는 글자',end:'끝소리 규칙',basic:'기본 소리',change:'위치에 따라 변신'});
+const TYCLS={short:'short',open:'open',magic:'magic',team:'team',r:'r',weak:'weak',extra:'extra',hard:'short',soft:'open',duo:'team',silent:'weak',end:'magic',basic:'short',change:'r'};
+const CG=[['k_c','c · k'],['k_g','g · j'],['k_s','s · z'],['k_x','x · qu'],['k_th','th'],['k_ch','sh · ch'],['k_ph','ph · gh · wh'],['k_ng','ng · nk'],['k_sil','묵음 글자'],['k_ed','-ed'],['k_es','-s · -es'],['k_tion','-tion · -ture'],['k_t','t · d 변신'],['k_dbl','겹자음']];
+Object.assign(SP,{
+ k_c:[
+  {ty:'hard',pat:'c + a·o·u·자음',cond:'뒤에 a, o, u 나 자음이 오면 [k]',ipa:[['k']],words:['[c]at','[c]up','[c]old','[c]lass']},
+  {ty:'soft',pat:'c + e·i·y',cond:'뒤에 e, i, y 가 오면 [s]',ipa:[['s']],words:['[c]ity','[c]ent','ri[c]e','fan[c]y']},
+  {ty:'basic',pat:'k',cond:'e, i, y 앞의 [k] 소리는 c 대신 k로 써요',ipa:[['k']],words:['[k]id','[k]ey','s[k]y','ma[k]e']},
+  {ty:'duo',pat:'ck',cond:'짧은 모음 바로 뒤의 [k] 소리는 ck',ipa:[['k']],words:['ba[ck]','du[ck]','clo[ck]','ki[ck]']},
+  {ty:'extra',pat:'cc',cond:'cc 뒤에 e·i 가 오면 [ks], 아니면 [k]',ipa:[['k','s'],['k']],words:['a[cc]ept','su[cc]ess','a[cc]ount']}],
+ k_g:[
+  {ty:'hard',pat:'g + a·o·u·자음',cond:'뒤에 a, o, u 나 자음이 오면 [g]',ipa:[['g']],words:['[g]o','[g]ame','[g]un','[g]reen']},
+  {ty:'soft',pat:'g + e·i·y',cond:'뒤에 e, i, y 가 오면 대개 [dʒ]',ipa:[['dʒ']],words:['[g]ym','[g]iant','pa[g]e','ener[g]y']},
+  {ty:'extra',pat:'예외: get · give · girl',cond:'자주 쓰는 기본 단어는 e·i 앞에서도 [g]',ipa:[['g']],words:['[g]et','[g]ive','[g]irl','be[g]in']},
+  {ty:'duo',pat:'dge',cond:'짧은 모음 바로 뒤의 [dʒ] 소리는 dge',ipa:[['dʒ']],words:['bri[dge]','ba[dge]','ju[dge]']},
+  {ty:'basic',pat:'j',cond:'j 는 언제나 [dʒ]',ipa:[['dʒ']],words:['[j]ob','[j]ump','en[j]oy']}],
+ k_s:[
+  {ty:'basic',pat:'s',cond:'기본은 [s] — 단어 처음, 무성 자음 옆',ipa:[['s']],words:['[s]un','[s]it','de[s]k','fa[s]t']},
+  {ty:'change',pat:'모음 사이 s',cond:'모음과 모음 사이에서는 주로 [z]',ipa:[['z']],words:['ea[s]y','mu[s]ic','vi[s]it','no[s]e']},
+  {ty:'duo',pat:'ss',cond:'ss 는 [s]',ipa:[['s']],words:['cla[ss]','mi[ss]','dre[ss]']},
+  {ty:'basic',pat:'z · zz',cond:'z 는 언제나 [z] — ㅈ으로 바꾸지 않아요',ipa:[['z']],words:['[z]oo','[z]ero','si[z]e','bu[zz]']},
+  {ty:'extra',pat:'s + ure · ual · ion',cond:'sure 는 [ʃ], 모음 뒤 sure·sual·sion 은 [ʒ]',ipa:[['ʃ'],['ʒ']],words:['[s]ure','[s]ugar','mea[s]ure','u[s]ual']}],
+ k_x:[
+  {ty:'basic',pat:'x',cond:'대부분 두 소리 [ks]',ipa:[['k','s']],words:['bo[x]','si[x]','ta[x]i','ne[x]t']},
+  {ty:'change',pat:'ex + 강세 모음',cond:'강세 있는 모음 앞의 ex- 는 [gz]',ipa:[['g','z']],words:['e[x]am','e[x]act','e[x]ist']},
+  {ty:'change',pat:'단어 첫 x',cond:'단어 맨 앞 x 는 [z]',ipa:[['z']],words:['[X]e·rox','[x]y·lo·phone']},
+  {ty:'duo',pat:'qu',cond:'q 뒤에는 항상 u, 소리는 [kw]',ipa:[['k','w']],words:['[qu]een','[qu]ick','[qu]iz','s[qu]are']}],
+ k_th:[
+  {ty:'basic',pat:'th (내용어)',cond:'명사·동사·형용사 등 대부분 [θ]',ipa:[['θ']],words:['[th]ink','[th]ree','ba[th]','mou[th]']},
+  {ty:'change',pat:'th (기능어·모음 사이)',cond:'the, this, that 같은 기능어와 모음 사이는 [ð]',ipa:[['ð']],words:['[th]e','[th]is','mo[th]er','wi[th]']},
+  {ty:'extra',pat:'th = [t]',cond:'몇몇 이름은 그냥 [t]',ipa:[['t']],words:['[Th]omas','[Th]ai·land']}],
+ k_ch:[
+  {ty:'duo',pat:'sh',cond:'sh 는 [ʃ]',ipa:[['ʃ']],words:['[sh]ip','fi[sh]','wa[sh]','[sh]e']},
+  {ty:'duo',pat:'ch',cond:'ch 는 대부분 [tʃ]',ipa:[['tʃ']],words:['[ch]air','lun[ch]','tea[ch]','[ch]eese']},
+  {ty:'duo',pat:'tch',cond:'짧은 모음 바로 뒤의 [tʃ] 소리는 tch',ipa:[['tʃ']],words:['ca[tch]','wa[tch]','ki[tch]·en']},
+  {ty:'extra',pat:'ch = [k]',cond:'그리스어에서 온 단어 (과학·음악·학교)',ipa:[['k']],words:['s[ch]ool','[ch]o·rus','stom·a[ch]','[Ch]rist·mas']},
+  {ty:'extra',pat:'ch = [ʃ]',cond:'프랑스어에서 온 단어',ipa:[['ʃ']],words:['[ch]ef','ma[ch]ine']}],
+ k_ph:[
+  {ty:'duo',pat:'ph',cond:'ph 는 [f] (그리스어에서 온 단어)',ipa:[['f']],words:['[ph]one','[ph]o·to','gra[ph]','al·[ph]a·bet']},
+  {ty:'change',pat:'단어 끝 gh',cond:'몇 단어에서는 [f]',ipa:[['f']],words:['lau[gh]','e·nou[gh]','rou[gh]','cou[gh]']},
+  {ty:'silent',pat:'igh · ough · augh',cond:'이런 자리의 gh 는 소리가 없어요',ipa:[],words:['ni[gh]t','dau[gh]·ter','thou[gh]','hi[gh]']},
+  {ty:'duo',pat:'wh',cond:'wh 는 대부분 [w]',ipa:[['w']],words:['[wh]at','[wh]en','[wh]ite','[wh]y']},
+  {ty:'extra',pat:'wh + o',cond:'o 앞의 wh 는 [h]',ipa:[['h']],words:['[wh]o','[wh]ole','[wh]ose']}],
+ k_ng:[
+  {ty:'duo',pat:'ng',cond:'[ŋ] 한 소리 — g 를 터뜨리지 않아요 ("싱그" ✕)',ipa:[['ŋ']],words:['si[ng]','lo[ng]','ki[ng]','sitti[ng]']},
+  {ty:'duo',pat:'nk',cond:'n 이 [ŋ] 으로 바뀌어 [ŋk]',ipa:[['ŋ','k']],words:['thi[nk]','ba[nk]','pi[nk]','dri[nk]']},
+  {ty:'extra',pat:'ng 다음 음절',cond:'finger, English 처럼 g 가 다음 음절로 가면 [ŋg]',ipa:[['ŋ','g']],words:['fi[ng]·er','E[ng]·lish','hu[ng]·ry']}],
+ k_sil:[
+  {ty:'silent',pat:'kn',cond:'k 는 소리 없이 [n] 만',ipa:[['n']],words:['[kn]ow','[kn]ife','[kn]ee','[kn]ock']},
+  {ty:'silent',pat:'wr',cond:'w 는 소리 없이 [ɹ] 만',ipa:[['ɹ']],words:['[wr]ite','[wr]ong','[wr]ap']},
+  {ty:'silent',pat:'mb (끝)',cond:'단어 끝 mb 의 b 는 소리 없음',ipa:[['m']],words:['cli[mb]','la[mb]','bo[mb]','thu[mb]']},
+  {ty:'silent',pat:'gn',cond:'g 는 소리 없이 [n] 만',ipa:[['n']],words:['si[gn]','for·ei[gn]','[gn]aw']},
+  {ty:'silent',pat:'묵음 h',cond:'몇 단어는 첫 h 를 읽지 않아요 → an hour',ipa:[],words:['[h]our','[h]on·est','[h]on·or']},
+  {ty:'silent',pat:'묵음 t · l',cond:'stle, sten 의 t, alk·alf 의 l 은 소리 없음',ipa:[],words:['lis[t]en','cas[t]le','wa[l]k','ha[l]f']}],
+ k_ed:[
+  {ty:'end',pat:'-ed → [t]',cond:'무성음(p, k, s, ʃ, tʃ, f) 뒤에서는 [t]',ipa:[['t']],words:['walk[ed]','stopp[ed]','wash[ed]','laugh[ed]']},
+  {ty:'end',pat:'-ed → [d]',cond:'모음·유성음(b, g, v, m, n, l, r 등) 뒤에서는 [d]',ipa:[['d']],words:['play[ed]','call[ed]','liv[ed]','o·pen[ed]']},
+  {ty:'end',pat:'-ed → [ɪd]',cond:'t, d 뒤에서는 [ɪd] — 음절이 하나 늘어요',ipa:[['ɪ','d']],words:['want[ed]','need[ed]','vis·it[ed]','end[ed]']}],
+ k_es:[
+  {ty:'end',pat:'-s → [s]',cond:'무성음(p, t, k, f, θ) 뒤에서는 [s]',ipa:[['s']],words:['cat[s]','book[s]','stop[s]','laugh[s]']},
+  {ty:'end',pat:'-s → [z]',cond:'모음·유성음 뒤에서는 [z]',ipa:[['z']],words:['dog[s]','bed[s]','play[s]','car[s]']},
+  {ty:'end',pat:'-es → [ɪz]',cond:'s, z, ʃ, tʃ, dʒ 소리 뒤에서는 [ɪz] — 음절이 하나 늘어요',ipa:[['ɪ','z']],words:['bus[es]','box[es]','watch[es]','pag[es]']},
+  {ty:'extra',pat:'끝 [z]가 [s]처럼 들려요',cond:'단어 끝 [z]는 성대 울림이 약해져 [s]처럼 들리기도 해요. 원어민은 끝소리보다 <b>앞 모음 길이</b>로 구별해요 — [z] 앞 모음은 길게, [s] 앞 모음은 짧게! 뒤에 모음이 이어지면 [z]가 살아나요 (dogs are).',ipa:[['z']],words:['dogs are','bags are'],pairs:[['dogs','docks'],['bags','backs'],['eyes','ice'],['peas','peace']]}],
+ k_tion:[
+  {ty:'duo',pat:'-tion',cond:'tion 은 [ʃən] "션"',ipa:[['ʃ','ə','n']],words:['na[tion]','sta[tion]','ac[tion]','in·for·ma[tion]']},
+  {ty:'duo',pat:'-sion',cond:'모음 뒤는 [ʒən], 자음·ss 뒤는 [ʃən]',ipa:[['ʒ','ə','n'],['ʃ','ə','n']],words:['vi[sion]','de·ci[sion]','mis[sion]','ten[sion]']},
+  {ty:'duo',pat:'-ture',cond:'ture 는 [tʃər] "쳐r"',ipa:[['tʃ','ɝ']],words:['pic[ture]','na[ture]','fu[ture]','cul[ture]']},
+  {ty:'duo',pat:'-cial · -cian',cond:'ci 가 [ʃ] 로',ipa:[['ʃ']],words:['spe[c]ial','so[c]ial','mu·si[c]ian']}],
+ k_t:[
+  {ty:'change',pat:'모음 사이 t · d',cond:'강세 모음 뒤 모음 사이의 t·d 는 혀를 한 번 튕기는 "ㄹ" 같은 소리',ipa:[],none:'[ɾ] 혀 튕김',words:['wa[t]er','be[tt]er','ci[t]y','la[dd]er']},
+  {ty:'change',pat:'n 뒤 t',cond:'n 뒤의 t 는 약해지거나 사라지기도',ipa:[],none:'약해짐',words:['win[t]er','in[t]er·net','twen[t]y']},
+  {ty:'change',pat:'단어 끝 t',cond:'끝 t 는 터뜨리지 않고 숨을 막듯 짧게 끊어요 ("트" ✕)',ipa:[['t']],words:['ca[t]','ho[t]','wha[t]','ge[t]']},
+  {ty:'extra',pat:'tr · dr',cond:'r 앞의 t·d 는 "츄·쥬"에 가깝게',ipa:[['tʃ'],['dʒ']],words:['[tr]ee','[tr]ain','[dr]eam','[dr]ive']}],
+ k_dbl:[
+  {ty:'basic',pat:'ff · ll · ss · zz',cond:'짧은 모음 바로 뒤의 f, l, s, z 는 두 번 써요 — 소리는 하나',ipa:[],none:'소리는 하나',words:['o[ff]','be[ll]','cla[ss]','bu[zz]']},
+  {ty:'basic',pat:'가운데 겹자음',cond:'단어 가운데 겹자음은 "앞 모음이 짧다"는 신호 — 소리는 하나',ipa:[],none:'소리는 하나',words:['ha[pp]y','su[mm]er','di[nn]er','li[tt]le']},
+  {ty:'extra',pat:'비교: 겹자음 있고 없고',cond:'자음 하나면 앞 모음이 이름 소리 (열린 음절)',ipa:[],none:'모음이 달라짐',words:['hop·[p]ing','ho·[p]ing','din·[n]er','di·[n]er']}]
+});
+
+const MAGIC=[['hop','ɑ','oʊ'],['cap','æ','eɪ'],['kit','ɪ','aɪ'],['cut','ʌ','ju'],['not','ɑ','oʊ'],['tap','æ','eɪ'],['bit','ɪ','aɪ'],['tub','ʌ','u'],['can','æ','eɪ'],['rid','ɪ','aɪ'],['cub','ʌ','ju'],['pet','ɛ','i'],['mad','æ','eɪ'],['rob','ɑ','oʊ'],['us','ʌ','ju'],['fin','ɪ','aɪ']];
+const SIGHT=['said','says','was','of','one','two','do','does','have','give','live','are','were','where','there','who','what','friend','eye','again','any','many','could','would','great','break'];
+
+const ipaLabel=g=>g.join('');
+function chips(ipa){return ipa.map(g=>`<span class="chipgrp"><span class="sl">/</span>${g.map(k=>`<button class="chip sym" data-k="${k}" title="/${k}/ 입 모양 보기">${k}</button>`).join('')}<span class="sl">/</span></span>`).join('');}
+let spView='a';
+const BIG_V=`<div class="big4">
+   <div class="bi ty-short"><span class="n">① 닫히면 짧게</span>모음 뒤를 자음이 막으면 짧은 소리<span class="ex">c<b>a</b>p · s<b>i</b>t · h<b>o</b>t</span></div>
+   <div class="bi ty-open"><span class="n">② 열리거나 e가 붙으면 이름대로</span>알파벳 이름(에이·이·아이·오우·유)<span class="ex">p<b>a</b>·per · c<b>a</b>p<b>e</b></span></div>
+   <div class="bi ty-r"><span class="n">③ r이 붙으면 r 소리</span>모음+r은 한 덩어리 소리<span class="ex">c<b>ar</b> · b<b>ir</b>d · h<b>er</b></span></div>
+   <div class="bi ty-weak"><span class="n">④ 힘 빠지면 "어"</span>강세 없는 모음은 대부분 /ə/<span class="ex"><b>a</b>·bout · lem·<b>o</b>n</span></div></div>`;
+const BIG_C=`<div class="big4">
+   <div class="bi ty-short"><span class="n">① 뒤 글자를 보세요</span>c·g 는 e, i, y 앞에서 부드럽게<span class="ex"><b>c</b>at ↔ <b>c</b>ity · <b>g</b>o ↔ <b>g</b>ym</span></div>
+   <div class="bi ty-team"><span class="n">② 두 글자가 한 소리</span>sh, ch, th, ph, ng 는 한 덩어리<span class="ex"><b>sh</b>ip · <b>ph</b>one · si<b>ng</b></span></div>
+   <div class="bi ty-weak"><span class="n">③ 소리 안 나는 글자</span>kn, wr, mb, gh 의 한 글자는 쉬어요<span class="ex"><b>k</b>now · <b>w</b>rite · clim<b>b</b></span></div>
+   <div class="bi ty-magic"><span class="n">④ 끝소리는 앞소리 따라</span>-s, -ed 는 앞 소리에 맞춰 바뀌어요<span class="ex">walk<b>ed</b>[t] · play<b>ed</b>[d]</span></div></div>`;
+function buildSpelling(){
+  const nav=`<div class="spnav"><span class="grp">모음</span>${['a','e','i','o','u','y'].map(l=>`<button class="lt" data-sp="${l}">${l}</button>`).join('')}</div>
+   <div class="spnav"><span class="grp">자음</span>${CG.map(([k,l])=>`<button class="lt wide en" data-sp="${k}">${l}</button>`).join('')}</div>
+   <div class="spnav"><span class="grp">활동</span><button class="lt wide" data-sp="lab">✨ 마법의 e 실험실</button><button class="lt wide" data-sp="quiz">🔍 소리 탐정 퀴즈</button><button class="lt wide" data-sp="sight">📌 그냥 외우는 단어</button></div>`;
+  $('spPane').innerHTML='<div id="spBig"></div>'+nav+'<div id="spBody"></div>';
+  showSp(spView);
+}
+function showSp(v){
+  spView=v; document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',b.dataset.sp===v));
+  if(SP[v]) $('spBig').innerHTML=v.startsWith('k_')?BIG_C:BIG_V; else if(v==='lab') $('spBig').innerHTML=BIG_V;
+  const B=$('spBody');
+  if(SP[v]){
+    B.innerHTML='<div class="pcards">'+SP[v].map(p=>`<div class="pc ty-${TYCLS[p.ty]}">
+      <div class="hd"><span class="n">${TYNAME[p.ty]}</span><span class="pat">${p.pat}</span></div>
+      <div class="cond">${p.cond}</div>
+      <div class="row">${p.ipa.length?chips(p.ipa):`<span class="pat" style="color:#9a9288">${p.none||'소리 없음'}</span>`}</div>
+      <div class="row" style="margin-top:7px">${p.words.map(w=>`<button class="word" data-say="${plain(w).replace(/·/g,'')}">${fmt(w)}</button>`).join('')}</div>${p.pairs?`<div class="pcpairs">${p.pairs.map(([a,b])=>`<div class="pair"><button class="word" data-say="${a}">${a} <span class="lng">길게</span></button><span class="vs">vs</span><button class="word" data-say="${b}">${b} <span class="lng">짧게</span></button><button class="btn" style="padding:3px 9px;font-size:12px" data-pair="${a}|${b}">▶ 비교</button></div>`).join('')}</div>`:''}</div>`).join('')+'</div>'
+      +'<p class="note">기호(/æ/ 등)를 누르면 오른쪽에서 입 모양과 소리를, 단어를 누르면 단어 발음을 들을 수 있습니다.</p>';
+  }else if(v==='lab'){
+    B.innerHTML=`<p class="lab-intro">단어를 눌러 끝에 <b style="color:#6a3fa0">e</b>를 붙였다 떼 보세요. e는 소리가 없지만 앞의 모음을 <b>알파벳 이름 소리</b>로 바꿉니다.</p>
+     <div class="labgrid">${MAGIC.map(([w,a,b],i)=>`<div class="lb" data-lab="${i}"><div class="w">${w}<span class="ge">e</span></div><div class="snd">/${a}/</div></div>`).join('')}</div>`;
+  }else if(v==='quiz'){ B.innerHTML='<div class="quiz" id="quiz"></div>'; quizScore={ok:0,n:0}; newQ(); }
+  else if(v==='sight'){
+    B.innerHTML=`<p class="lab-intro">아래 단어들은 규칙을 따르지 않는데 아주 자주 나옵니다. 규칙으로 풀지 말고 <b>통째로 소리와 함께</b> 익히세요. (영어 단어 대부분은 규칙으로 읽을 수 있고, 이런 단어는 일부입니다.)</p>
+     <div class="sightlist">${SIGHT.map(w=>`<button class="word" data-say="${w}">${w}<span class="spk">🔊</span></button>`).join('')}</div>`;
+  }
+}
+// 마법의 e 토글
+function toggleLab(el){
+  const [w,a,b]=MAGIC[+el.dataset.lab]; const on=!el.classList.contains('on'); el.classList.toggle('on',on);
+  el.querySelector('.snd').textContent='/'+(on?b:a)+'/';
+  say(on?w+'e':w);
+}
+// 소리 탐정 퀴즈
+let quizScore={ok:0,n:0}, curQ=null;
+let quizMode='v';
+function newQ(){
+  const keys=quizMode==='v'?['a','e','i','o','u']:quizMode==='c'?CG.map(g=>g[0]):['a','e','i','o','u'].concat(CG.map(g=>g[0]));
+  let l,p,w,correct,dis=[];
+  for(let tries=0;tries<50;tries++){
+    l=keys[Math.floor(Math.random()*keys.length)];
+    const pats=SP[l].filter(q=>q.ty!=='extra'&&q.ty!=='weak'&&q.ipa.length===1);
+    if(!pats.length)continue;
+    p=pats[Math.floor(Math.random()*pats.length)];
+    correct=ipaLabel(p.ipa[0]);
+    dis=[...new Set(SP[l].filter(q=>q.ipa.length).flatMap(q=>q.ipa.map(ipaLabel)))].filter(x=>x!==correct);
+    if(dis.length)break;
+  }
+  w=p.words[Math.floor(Math.random()*p.words.length)];
+  const opts=[correct,...dis.sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);
+  curQ={l,p,w,correct,done:false};
+  $('quiz').innerHTML=`<div class="qmode">${[['v','모음'],['c','자음'],['all','섞어서']].map(([m,t])=>`<button class="btn toggle${quizMode===m?' on':''}" data-qm="${m}">${t}</button>`).join('')}</div>
+    <div class="qq">밑줄 친 부분은 어떤 소리일까요?</div>
+    <div class="qw">${fmt(w.replace(/·/g,''))}</div>
+    <div class="opts">${opts.map(o=>`<button class="opt" data-opt="${o}">/${o}/</button>`).join('')}</div>
+    <div class="fb" id="qfb"><button class="btn" data-say="${plain(w).replace(/·/g,'')}">🔊 힌트: 단어 듣기</button></div>
+    <div class="score">맞힌 개수 ${quizScore.ok} / ${quizScore.n}</div>`;
+}
+function answer(btn){
+  if(!curQ||curQ.done)return; curQ.done=true; quizScore.n++;
+  const ok=btn.dataset.opt===curQ.correct; if(ok)quizScore.ok++;
+  document.querySelectorAll('.opt').forEach(b=>{if(b.dataset.opt===curQ.correct)b.classList.add('ok');else if(b===btn)b.classList.add('no');});
+  const p=curQ.p, word=plain(curQ.w).replace(/·/g,'');
+  $('qfb').innerHTML=`<div style="margin-bottom:8px">${ok?'⭕ 정답!':'❌ 아쉬워요.'} <span class="tag" style="vertical-align:1px">${TYNAME[p.ty]}</span> <b>${p.pat}</b> — ${p.cond}</div>
+    <button class="btn" data-say="${word}">🔊 ${word}</button> <button class="btn primary" id="nextQ">다음 문제 →</button>`;
+  $('nextQ').onclick=newQ;
+  document.querySelector('.score').textContent=`맞힌 개수 ${quizScore.ok} / ${quizScore.n}`;
+  say(word);
+}
+
+/* ================= 이벤트 ================= */
+document.addEventListener('click',e=>{
+  const spb=e.target.closest('[data-sp]'); if(spb){showSp(spb.dataset.sp);return;}
+  const lab=e.target.closest('[data-lab]'); if(lab){toggleLab(lab);return;}
+  const opt=e.target.closest('[data-opt]'); if(opt){answer(opt);return;}
+  const qm=e.target.closest('[data-qm]'); if(qm){quizMode=qm.dataset.qm;quizScore={ok:0,n:0};newQ();return;}
+  const chip=e.target.closest('.chip'); if(chip){select(chip.dataset.k); if(innerWidth<980)$('right').scrollIntoView({behavior:'smooth'}); return;}
+  const sym=e.target.closest('[data-k]'); if(sym&&(sym.classList.contains('sym')||sym.classList.contains('vbtn'))){select(sym.dataset.k);return;}
+  const w=e.target.closest('[data-say]'); if(w){say(w.dataset.say);return;}
+  const pr=e.target.closest('[data-pair]'); if(pr){const [a,b]=pr.dataset.pair.split('|');say(a+'. . . '+b+'. . . '+a+'. . . '+b);return;}
+  const li=e.target.closest('#dSteps li'); if(li){freeze(+li.dataset.i);return;}
+  const tab=e.target.closest('.tab'); if(tab){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===tab));
+    ['cons','vow','sp'].forEach(n=>$(n+'Pane').classList.toggle('hide',tab.dataset.tab!==n)); $('legend').classList.toggle('hide',tab.dataset.tab==='sp');
+    const sp=tab.dataset.tab==='sp'; $('guideRight').classList.toggle('hide',!sp); $(sp?'guideRight':'guideLeft').appendChild($('guide'));}
+});
+$('play').onclick=play;
+$('hear').onclick=()=>say(plain(getSound(cur).words[0]));
+$('iso').onclick=()=>playIsolated(cur);
+$('tSound').onclick=()=>$('tSound').classList.toggle('on');
+['tLabels','tFlow'].forEach(id=>$(id).onclick=()=>{$(id).classList.toggle('on');draw(curParams);});
+
+
+/* ================= 학생 접속 QR ================= */
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+const SHARE_URL=location.origin+'/sounds';
+(function(){
+  try{const q=qrcode(0,'M');q.addData(SHARE_URL);q.make();
+    $('qrBox').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});}catch(e){$('qrBox').textContent='QR을 만들지 못했습니다.';}
+})();
+$('qrUrl').textContent=SHARE_URL;
+function showQR(on){$('qrOv').classList.toggle('show',on);}
+$('qdSvg').innerHTML=$('qrBox').innerHTML;
+$('qdSvg').onclick=()=>showQR(true);
+$('qdMin').onclick=()=>{$('qrDock').classList.add('min');document.body.classList.remove('has-dock');};
+$('qdShow').onclick=()=>{$('qrDock').classList.remove('min');document.body.classList.add('has-dock');};
+// 좁은 화면에서는 왼쪽 조음 단계를 가리지 않도록 접어 둔 채 시작
+if(innerWidth<1800)$('qdMin').onclick();
+$('qrClose').onclick=()=>showQR(false);
+$('qrOv').addEventListener('click',e=>{if(e.target.id==='qrOv')showQR(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')showQR(false);});
+
+buildCons(); buildVow(); buildSpelling(); draw(curParams);
+// 시작 음소: 해시가 있으면 그것, 없으면 /f/
+(function(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(h==='qr'){showQR(true);}
+  let k='f';
+  const all=Object.keys(C).concat(Object.keys(W));
+  const found=all.find(x=>('c-'+encodeURIComponent(x).replace(/%/g,''))===h||('v-'+encodeURIComponent(x).replace(/%/g,''))===h);
+  if(found){k=found; if(W[k]){document.querySelector('.tab[data-tab=vow]').click();}}
+  select(k);
+})();
+</script>
+<script src="/sounds/battle.js"></script>
+</body>
+</html>
