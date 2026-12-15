@@ -24,7 +24,7 @@ function send(m:object){if(ws?.readyState===1)ws.send(JSON.stringify(m))}
 export function useItem(index:number){send({op:'item',index})}
 export function recover(){send({op:'recover'})}
 export function leave(){
- closed=true;send({op:'leave'});sessionStorage.removeItem('gs-session');ws?.close()
+ closed=true;$('roomBadge').hidden=true;send({op:'leave'});sessionStorage.removeItem('gs-session');ws?.close()
  location.href='./online.html?course='+course
 }
 export function init(driver:()=>number,update:(s:Snapshot)=>void){
@@ -57,7 +57,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  const notify=(s:string)=>{$('notice').textContent=s}
  const status=(s:string)=>{$('linkstate').textContent=s}
  function fail(message:string){
- closed=true;sessionStorage.removeItem('gs-session')
+ closed=true;$('roomBadge').hidden=true;sessionStorage.removeItem('gs-session')
  if($('hud').hidden){notify(message);$('enter').hidden=true;$('leave').hidden=false}
  else status(message+' · 나가기를 눌러 주세요')
  }
@@ -82,6 +82,8 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  sessionStorage.setItem('gs-session',JSON.stringify(session))
  history.replaceState(null,'','?course='+course)
  $('room').textContent=m.code
+ // Stays on the race screen so a student who dropped out can come back with the same code
+ $('roomBadge').innerHTML='방 코드 <b>'+m.code+'</b>';$('roomBadge').hidden=false
  // Big QR for the teacher's screen: opens this page with the room code filled in
  if(me===1){
   const qr=qrcode(0,'M');qr.addData(location.origin+location.pathname+'?room='+m.code);qr.make()
@@ -97,6 +99,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  ready=!!roster.find(x=>x.no===me)?.ready
  $('ready').textContent=ready?'준비 취소':'준비'
  $('launch').hidden=m.host!==me
+ $('forceStart').hidden=m.host!==me||roster.every(x=>x.ready&&x.connected)
  const humans=roster.filter(x=>!x.bot),bots=roster.length-humans.length
  const key=roster.map(x=>x.no).join(',')
  if(key!==previous)verified.checked=false
@@ -105,6 +108,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  const enough=!teams||new Set(roster.map(x=>x.team).filter(Boolean)).size>=2
  function refresh(){
  ;($('launch') as HTMLButtonElement).disabled=!enough||roster.length<2||!roster.every(x=>x.ready&&x.connected)||(me===1&&!verified.checked)
+ ;($('forceStart') as HTMLButtonElement).disabled=!enough||roster.filter(x=>x.connected).length<2||(me===1&&!verified.checked)
  }
  verified.onchange=refresh;refresh()
  const members=$('members')
@@ -201,6 +205,11 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  $('leave').onclick=leave
  $('ready').onclick=()=>{sound.enable();sound.unlockMusic();send({op:'ready',value:!ready})}
  $('launch').onclick=()=>{sound.enable();sound.unlockMusic();send({op:'start'})}
+ $('forceStart').onclick=()=>{
+  const waiting=roster.filter(x=>!x.bot&&x.connected&&!x.ready&&x.no!==me).length,gone=roster.filter(x=>!x.bot&&!x.connected).length
+  if(!confirm('지금 바로 출발할까요?'+(waiting?'\n준비하지 않은 '+waiting+'명도 함께 출발합니다.':'')+(gone?'\n연결이 끊긴 '+gone+'명은 빠집니다.':'')))return
+  sound.enable();sound.unlockMusic();send({op:'start',force:true})
+ }
  $('backHome').onclick=()=>location.reload()
  const join=new URLSearchParams(location.search).get('join')
  try{session=JSON.parse(sessionStorage.getItem('gs-session')||'null')}catch{}

@@ -13,7 +13,7 @@ export function showReport(data:Report,end:()=>void){
  const style=document.createElement('style')
  style.textContent=`
  body.racing #openSheet{display:none}
- #openSheet{position:fixed;z-index:50;top:calc(92px + min(18vw,24vh,170px));right:12px;background:#ffdd62;color:#142545;padding:0 13px;font-size:14px;min-height:36px}
+ #openSheet{position:fixed;z-index:50;top:calc(118px + min(18vw,24vh,170px));right:12px;background:#ffdd62;color:#142545;padding:0 13px;font-size:14px;min-height:36px}
  #sheet{width:min(920px,96vw);max-height:90vh;border:0;border-radius:18px;padding:20px;color:#132950;background:white;font:14px Arial,sans-serif}
  #sheet::backdrop{background:#061533aa}
  #sheet,#sheet *{touch-action:auto;user-select:text}

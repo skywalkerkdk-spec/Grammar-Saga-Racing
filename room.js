@@ -28,8 +28,15 @@ function lobby(){
 }
 function join(id,m){
  let p=players.get(m.token)
- if(p?.withdrawn)return send(id,{error:"참가 시간이 만료되었습니다."})
+ if(p?.withdrawn&&(!started||ended))return send(id,{error:"참가 시간이 만료되었습니다."})
+ if(p?.withdrawn)p.withdrawn=false
  if(p&&p.id)return send(id,{error:'이미 연결된 참가자입니다.'})
+ if(!p&&started&&!ended&&!m.create){
+  const name=studentName(m.name)
+  p=list().find(x=>!x.id&&x.name===name&&(!teams||x.team===m.team||!m.team))
+  if(!p)return send(id,{error:name?'이 경기에 '+name+' 이름의 참가자가 없습니다. 처음 참가한 이름 그대로 입력하세요.':'본인 이름을 입력해 주세요.'})
+  p.withdrawn=false
+ }
  if(!p){
  if(m.token)return send(id,{error:'재접속 시간이 만료되었습니다.'})
  if(started)return send(id,{error:'이미 시작된 경기입니다.'})
@@ -66,7 +73,7 @@ function start(){
  snapshot()
 }
 function depart(p){
- p.id=null;p.until=Date.now()+45000
+ p.id=null;p.until=Date.now()+(started?300000:45000)
  if(!started)p.ready=false
  if(host===p.no)host=list().find(x=>x.id)?.no||host
  lobby()
@@ -90,7 +97,10 @@ port.on('message',({id,m})=>{
  if(!started){
  if(m.op==='ready'){p.ready=!!m.value;lobby()}
  if(m.op==='start'){
- if(p.no!==host||players.size+aiCount<2||!list().every(x=>x.ready&&x.id))return send(id,{notice:'전원이 준비해야 방장이 시작할 수 있습니다.'})
+ if(p.no!==host)return
+  if(m.force){for(const x of list())if(!x.id&&x!==p)players.delete(x.token)}
+  else if(!list().every(x=>x.ready&&x.id))return send(id,{notice:'전원이 준비해야 방장이 시작할 수 있습니다.'})
+  if(players.size+aiCount<2)return send(id,{notice:'참가자가 2명 이상이어야 합니다. (AI 포함)'})
  if(teams&&new Set(list().filter(x=>x.team).map(x=>x.team)).size<2)return send(id,{notice:'서로 다른 두 팀 이상이 필요합니다.'})
  start()
  }
