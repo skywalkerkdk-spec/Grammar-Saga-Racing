@@ -152,7 +152,7 @@ function ask(m){
 function choose(i){if(view!=='q'||picked>=0||!q.opts[i])return;picked=i;box.querySelectorAll('.qb-o').forEach((b,k)=>{b.disabled=true;b.classList.toggle('mine',k===i)});tx({op:'answer',n:q.n,i})
  // 4초 안에 채점이 안 오면 연결이 끊긴 것이므로 다시 연결한다 (풀던 문제부터 이어진다)
  clearTimeout(stuckT);stuckT=setTimeout(()=>{const s=ws;ws=null;s?.close();resume()},4000)}
-// 답을 고르면 저절로 다음 문제로. 맞히면 1.5초, 틀리면 해설을 읽도록 5초
+// 답을 고르면 저절로 다음 문제로. 해설을 읽도록 3초 뒤
 function go(){clearTimeout(goT);const b=$('qbNext');if(b)b.disabled=true;tx({op:'next'})}
 function result(m){
  if(view!=='q'||q?.n!==m.n)return
@@ -160,9 +160,9 @@ function result(m){
  box.querySelectorAll('.qb-o').forEach((b,i)=>{b.disabled=true;b.classList.toggle('mine',i===m.i);b.classList.toggle('dim',i!==m.a);if(i===m.a)b.insertAdjacentHTML('beforeend','<em>정답</em>')})
  $('qbRight').textContent='맞힌 개수 '+m.right
  $('qbFb').innerHTML=`<div class="qb-fb ${m.ok?'ok':'no'}"><div><strong>${m.ok?'정답입니다!':'아쉽습니다'}</strong> ${m.right&&m.of>1?`<span>지금 ${m.of}명 중 ${m.rank}위</span>`:''}<p>${esc(m.why)}</p></div>
-  <div class="qb-row"><button class="btn qb-big" data-say="${esc(m.say)}">${esc(m.say)} 듣기</button><button class="btn primary qb-big" data-qb="go" id="qbNext" style="--t:${m.ok?1.5:5}s">${m.last?'결과 보기':'다음 문제'}</button></div></div>`
+  <div class="qb-row"><button class="btn qb-big" data-say="${esc(m.say)}">${esc(m.say)} 듣기</button><button class="btn primary qb-big" data-qb="go" id="qbNext" style="--t:3s">${m.last?'결과 보기':'다음 문제'}</button></div></div>`
  $('qbNext').focus({preventScroll:true});$('qbFb').scrollIntoView({block:'nearest'})
- clearTimeout(goT);goT=setTimeout(go,m.ok?1500:5000)
+ clearTimeout(goT);goT=setTimeout(go,3000)
 }
 const review=list=>list?.length?`<div><h3>틀린 문제 다시 보기</h3><ol class="qb-list">${list.map(h=>`<li><span class="nm">${h.word?`<span class="qb-mini">${word(h.word)}</span> `:''}${esc(h.q)}<br><b>정답 ${esc(h.ans)}</b> <small>내 답 ${esc(h.mine)}</small><br><small>${esc(h.why)}</small></span><button class="btn" data-say="${esc(h.say)}">듣기</button></li>`).join('')}</ol></div>`:''
 function finished(m){
