@@ -8,7 +8,7 @@ const CAT={vowel:'모음 철자',cons:'자음 철자',mouth:'입 모양',voice:'
 const KEY='sounds-battle'
 document.body.insertAdjacentHTML('beforeend','<div id="qb" role="dialog" aria-modal="true" aria-label="퀴즈배틀"></div><div id="qbBar" hidden></div>')
 const box=$('qb'),bar=$('qbBar')
-let ws=null,st=null,retry=0,retryT=0,lobby=null,me=null,q=null,picked=-1,done=false,hidden=false,view='',tick=0,poseOn=0,lock=null,cfg={cats:['vowel','cons','mouth','voice'],count:10,time:15,teams:0,auto:true}
+let ws=null,st=null,retry=0,retryT=0,lobby=null,me=null,q=null,picked=-1,brd=null,solve=false,endAt=0,hidden=false,view='',tick=0,poseOn=0,lock=null,cfg={cats:['vowel','cons','mouth','voice'],count:10,time:5,teams:0}
 
 const store={get(){try{return JSON.parse(sessionStorage.getItem(KEY))}catch{return null}},set(v){try{v?sessionStorage.setItem(KEY,JSON.stringify(v)):sessionStorage.removeItem(KEY)}catch{}}}
 const tx=o=>{if(ws?.readyState===1)ws.send(JSON.stringify(o))}
@@ -59,13 +59,12 @@ function on(m){
  if(m.op==='me'){me=m;if(!view)paint();return}
  if(m.op==='back'){if(!host())close();return}
  if(m.op==='notice'){const e=$('qbErr');if(e)e.textContent=m.text;return}
- if(m.op==='count'){hidden=false;count(m.ms);return}
- if(m.op==='q'){ask(m);return}
- if(m.op==='got'){if(q?.n===m.n){picked=m.i;marks()}return}
- if(m.op==='progress'){const p=$('qbProg');if(p)p.textContent=`${m.done} / ${m.of}명 응답`;return}
- if(m.op==='reveal'){reveal(m);return}
+ if(m.op==='count'){hidden=false;solve=!!m.test;count(m.ms);return}
+ if(m.op==='q'){clock(m.left);if(host()&&!solve){q=m;return}ask(m);return}
+ if(m.op==='result'){result(m);return}
+ if(m.op==='done'){clock(m.left);if(host()){solve=false;if(brd)board();return}finished(m);return}
+ if(m.op==='board'){clock(m.left);brd=m;hidden=hidden&&view==='board';if(!solve)board();return}
  if(m.op==='end'){end(m);return}
- if(m.op==='wait')show(`${top('')}<div class="qb-main"><div class="qb-mid"><h2>참가했습니다</h2><p>다음 문제부터 함께 풉니다. 잠시만 기다려 주세요.</p></div></div>`,'wait')
 }
 function notice(t){hidden=false;show(`<div class="qb-main"><div class="qb-mid"><h2>${esc(t)}</h2><button class="btn primary qb-big" data-qb="exit">탐색기로 돌아가기</button></div></div>`,'note')}
 
@@ -95,7 +94,7 @@ function setup(edit){
   <fieldset class="qb-set"><legend>대결 방식</legend>${radios('teams',[[0,'개인전'],[2,'2팀'],[3,'3팀'],[4,'4팀'],[5,'5팀'],[6,'6팀']],cfg.teams)}</fieldset>
   <fieldset class="qb-set"><legend>문제 종류 (여러 개 선택)</legend><div class="qb-ch">${Object.entries(CAT).map(([k,t])=>`<label><input type="checkbox" name="cats" value="${k}"${cfg.cats.includes(k)?' checked':''}><span>${t}</span></label>`).join('')}</div></fieldset>
   <fieldset class="qb-set"><legend>문제 수</legend>${radios('count',[[5,'5문제'],[10,'10문제'],[15,'15문제'],[20,'20문제']],cfg.count)}</fieldset>
-  <fieldset class="qb-set"><legend>문제당 시간</legend>${radios('time',[[10,'10초'],[15,'15초'],[20,'20초'],[30,'30초']],cfg.time)}</fieldset>
+  <fieldset class="qb-set"><legend>전체 제한 시간</legend>${radios('time',[[3,'3분'],[5,'5분'],[10,'10분'],[0,'제한 없음']],cfg.time)}</fieldset>
   <p>듣기 문제는 학생 기기에서 소리가 나옵니다. 이어폰을 끼거나 소리를 켜게 해 주세요.</p>
   <p class="qb-err" id="qbErr" role="alert"></p>
   <button class="btn primary qb-big" id="qbGo" data-t="${edit?'저장':'퀴즈방 열기'}">${edit?'저장':'퀴즈방 열기'}</button>
@@ -104,7 +103,7 @@ function setup(edit){
   e.preventDefault()
   const f=new FormData(e.target),c=f.getAll('cats')
   if(!c.length){$('qbErr').textContent='문제 종류를 하나 이상 골라 주세요.';return}
-  cfg={cats:c,count:+f.get('count'),time:+f.get('time'),teams:+f.get('teams'),auto:cfg.auto}
+  cfg={cats:c,count:+f.get('count'),time:+f.get('time'),teams:+f.get('teams')}
   if(edit){view='';tx({op:'config',...cfg})}
   else{$('qbErr').textContent='';st={role:'host',code:''};busy(true);connect({op:'host',...cfg})}
  }
@@ -124,71 +123,65 @@ function drawLobby(){
    <p class="qb-err" id="qbErr" role="alert"></p><div id="qbNames"></div></div></div></div>`,'lobby')
  }
  $('qbN').textContent=on?`${on}명이 들어왔습니다`:'학생을 기다리고 있습니다'
- $('qbCfg').textContent=`${cfg.teams?cfg.teams+'팀 대결':'개인전'} · ${cfg.count}문제 · ${cfg.time}초 · ${cfg.cats.map(c=>CAT[c]).join(', ')}`
+ $('qbCfg').textContent=`${cfg.teams?cfg.teams+'팀 대결':'개인전'} · ${cfg.count}문제 · ${cfg.time?cfg.time+'분':'시간 제한 없음'} · ${cfg.cats.map(c=>CAT[c]).join(', ')}`
  $('qbShuf').hidden=!cfg.teams;$('qbTest').hidden=on>0;$('qbNames').innerHTML=names
 }
 
-/* ---- 문제 풀기 ---- */
-const top=(mid)=>`<div class="qb-top">${mid}<span class="sp"></span>${host()?`<label><input type="checkbox" id="qbAuto"${cfg.auto?' checked':''}>자동으로 넘기기</label><button class="btn" data-tx="next" id="qbNext">다음</button><button class="btn" data-tx="stop">그만하기</button>`:`<span>${esc(me?.name||st?.name||'')}</span>${team(me?.team)}`}</div>`
+/* ---- 문제 풀기: 각자 자기 속도로 ---- */
+function clock(left){endAt=left?performance.now()+left:0}
+const mmss=()=>{const t=Math.max(0,Math.ceil((endAt-performance.now())/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function runClock(){clearInterval(tick);const f=()=>{const e=$('qbClock');if(e)e.textContent=endAt?'남은 시간 '+mmss():''};f();tick=setInterval(f,250)}
+const top=mid=>`<div class="qb-top">${mid}<span class="sp"></span><span id="qbClock" style="font-variant-numeric:tabular-nums"></span>${host()?`${brd?.test?`<button class="btn" data-qb="flip">${solve?'현황판 보기':'직접 풀어 보기'}</button>`:''}<button class="btn" data-qb="stop">끝내기</button>`:`<span class="qb-who">${esc(me?.name||st?.name||'')}</span>${team(me?.team)}`}</div>`
 function count(ms){
- show(`<div class="qb-count"><small>곧 시작합니다</small><span id="qbC"></span></div>`,'count')
+ show(`<div class="qb-count"><small>곧 시작합니다. 서두르지 말고 정확하게 푸세요.</small><span id="qbC"></span></div>`,'count')
  const t=performance.now()+ms,f=()=>{const e=$('qbC');if(e)e.textContent=Math.max(1,Math.min(3,Math.ceil((t-performance.now())/1000)))};f();tick=setInterval(f,100)
 }
 function body(){
  if(q.pose)return '<div class="qb-pose" id="qbPose"></div>'
- if(q.say)return `<button class="btn primary qb-ear" data-qb="hear">${host()?'이 화면에서 들려주기':'다시 듣기'}</button>`
+ if(q.say)return '<button class="btn primary qb-ear" data-qb="hear">다시 듣기</button>'
  return q.word?`<div class="qb-word">${word(q.word)}</div>`:''
 }
-const look=()=>host()&&!q?.test // 선생님은 시험 모드일 때만 답을 고른다
-const options=()=>`<div class="qb-opts">${q.opts.map((o,i)=>`<button class="qb-o" data-o="${i}"${look()?' disabled':''}><kbd>${i+1}</kbd><span>${esc(o)}</span></button>`).join('')}</div>`
 function ask(m){
- hidden=false;q=m;picked=-1;done=false
- show(`${top(`<b>${m.n+1} / ${m.total}</b><span>${CAT[m.cat]||''}${m.test&&host()?' · 시험 중 (답을 직접 골라 보세요)':''}</span>`)}<div class="qb-time"><i id="qbT"></i></div>
-  <div class="qb-main"><div class="qb-q"><h2>${esc(m.q)}</h2>${body()}</div>${options()}<div class="qb-note" id="qbProg" aria-live="polite">${host()?'':'빨리 맞힐수록 점수가 높습니다'}</div></div>`,'q')
- if(host())$('qbNext').textContent='정답 보기'
- const t=$('qbT'),r=m.left/m.ms;t.style.transform=`scaleX(${r})`;t.offsetWidth
- t.style.transition=`transform ${m.left}ms linear`;t.style.transform='scaleX(0)'
- tick=setInterval(()=>{if(!look()&&picked<0&&m.left-(performance.now()-t0)<=0){done=true;marks();if(!host())$('qbProg').textContent='시간이 끝났습니다'}},200)
- const t0=performance.now()
+ hidden=false;q=m;picked=-1
+ show(`${top(`<b>${m.n+1} / ${m.total}</b><span>${CAT[m.cat]||''}</span><span id="qbRight">맞힌 개수 ${m.right}</span>`)}<div class="qb-time"><i style="transform:scaleX(${m.n/m.total})"></i></div>
+  <div class="qb-main"><div class="qb-q"><h2>${esc(m.q)}</h2>${body()}</div><div class="qb-opts">${m.opts.map((o,i)=>`<button class="qb-o" data-o="${i}"><kbd>${i+1}</kbd><span>${esc(o)}</span></button>`).join('')}</div><div id="qbFb" aria-live="polite"></div></div>`,'q')
+ runClock()
  if(m.pose)startPose(m.pose)
- if(m.say&&!look()&&picked<0)setTimeout(()=>q===m&&view==='q'&&say(m.say),350)
+ if(m.say)setTimeout(()=>q===m&&view==='q'&&picked<0&&say(m.say),350)
 }
-function marks(){
- if(view!=='q')return
- document.querySelectorAll('.qb-o').forEach((b,i)=>{b.disabled=picked>=0||done||look();b.classList.toggle('mine',i===picked);b.classList.toggle('dim',(picked>=0||done)&&i!==picked)})
- if(picked>=0&&!host())$('qbProg').textContent='답을 냈습니다. 다른 친구들을 기다리는 중입니다.'
+function choose(i){if(view!=='q'||picked>=0||!q.opts[i])return;picked=i;box.querySelectorAll('.qb-o').forEach((b,k)=>{b.disabled=true;b.classList.toggle('mine',k===i)});tx({op:'answer',n:q.n,i})}
+function result(m){
+ if(view!=='q'||q?.n!==m.n)return
+ picked=m.i
+ box.querySelectorAll('.qb-o').forEach((b,i)=>{b.disabled=true;b.classList.toggle('mine',i===m.i);b.classList.toggle('dim',i!==m.a);if(i===m.a)b.insertAdjacentHTML('beforeend','<em>정답</em>')})
+ $('qbRight').textContent='맞힌 개수 '+m.right
+ $('qbFb').innerHTML=`<div class="qb-fb ${m.ok?'ok':'no'}"><div><strong>${m.ok?'정답입니다!':'아쉽습니다'}</strong> ${m.right&&m.of>1?`<span>지금 ${m.of}명 중 ${m.rank}위</span>`:''}<p>${esc(m.why)}</p></div>
+  <div class="qb-row"><button class="btn qb-big" data-say="${esc(m.say)}">${esc(m.say)} 듣기</button><button class="btn primary qb-big" data-tx="next" id="qbNext">${m.last?'결과 보기':'다음 문제'}</button></div></div>`
+ $('qbNext').focus({preventScroll:true});$('qbFb').scrollIntoView({block:'nearest'})
 }
-function choose(i){if(view!=='q'||look()||picked>=0||done||!q.opts[i])return;picked=i;marks();tx({op:'answer',n:q.n,i})}
-const board=(list,right)=>`<ol class="qb-list">${list.map((p,i)=>`<li><span class="r">${p.rank||i+1}</span><span class="nm">${esc(p.name)} ${team(p.team)}</span>${p.gain?`<small>+${num(p.gain)}</small>`:''}${right?`<small>${p.right|0}개 정답</small>`:''}<span class="pt">${num(p.score)}</span></li>`).join('')}</ol>`
-function bars(ts){
- const max=Math.max(1,...ts.map(t=>t.score))
- return [...ts].sort((a,b)=>b.score-a.score).map(t=>`<div class="qb-bar">${team(t.team)}<div><i class="tm${t.team|0}" style="width:${t.score/max*100}%"></i></div><b>${num(t.score)}</b></div>`).join('')
-}
-function reveal(m){
+const review=list=>list?.length?`<div><h3>틀린 문제 다시 보기</h3><ol class="qb-list">${list.map(h=>`<li><span class="nm">${h.word?`<span class="qb-mini">${word(h.word)}</span> `:''}${esc(h.q)}<br><b>정답 ${esc(h.ans)}</b> <small>내 답 ${esc(h.mine)}</small><br><small>${esc(h.why)}</small></span><button class="btn" data-say="${esc(h.say)}">듣기</button></li>`).join('')}</ol></div>`:''
+function finished(m){
  hidden=false
- if(!q||q.n!==m.n)q=null
- const mine=m.me
- const res=mine?`<div class="qb-res ${mine.ok?'ok':'no'}"><strong>${mine.ok?'정답입니다! +'+num(mine.gain):mine.i<0?'답을 내지 못했습니다':'아쉽습니다'}</strong>${mine.ok&&mine.streak>1?mine.streak+'문제 연속 정답 · ':''}${num(mine.score)}점 · ${mine.of}명 중 ${mine.rank}위</div>`:''
- const opt=q?options():''
- show(`${top(`<b>${m.n+1} / ${m.total}</b><span>정답 확인</span>`)}<div class="qb-time"><i id="qbT" style="background:var(--blue)"></i></div><div class="qb-main">${res}
-  ${q?.word?`<div class="qb-word" style="text-align:center;font-size:clamp(34px,6vw,72px)">${word(q.word)}</div>`:''}${opt}
-  <div class="qb-why">${esc(m.why)} <button class="btn" data-say="${esc(m.say)}" style="margin-left:6px">${esc(m.say)} 듣기</button></div>
-  <div class="qb-cols">${m.teams.length?`<div><h3>팀 점수</h3>${bars(m.teams)}</div>`:''}<div><h3>지금 순위</h3>${board(m.top)}</div></div></div>`,'reveal')
- box.querySelectorAll('.qb-o').forEach((b,i)=>{
-  b.disabled=true;b.classList.toggle('dim',i!==m.a);b.classList.toggle('mine',mine?.i===i)
-  const tag=(i===m.a?'정답 ':'')+(host()?(m.dist[i]|0)+'명':'');if(tag.trim())b.insertAdjacentHTML('beforeend',`<em>${tag}</em>`)
- })
- if(host()){$('qbNext').textContent=m.n+1<m.total?'다음 문제':'결과 보기';}
- const t=$('qbT');if(m.auto){t.offsetWidth;t.style.transition=`transform ${m.auto}ms linear`;t.style.transform='scaleX(0)'}else t.parentNode.style.visibility='hidden'
+ show(`${top('<b>다 풀었습니다</b>')}<div class="qb-main"><div class="qb-res ok"><strong>${m.total}문제 중 ${m.right}개 정답</strong>다른 친구들이 다 풀면 순위가 나옵니다.</div>${review(m.miss)}</div>`,'done');runClock()
+}
+const board1=list=>`<ol class="qb-list">${list.map((p,i)=>`<li><span class="r">${p.rank||i+1}</span><span class="nm">${esc(p.name)} ${team(p.team)}</span><span class="pt">${p.right|0}개</span></li>`).join('')}</ol>`
+function bars(ts){return [...ts].sort((a,b)=>b.score-a.score).map(t=>`<div class="qb-bar">${team(t.team)}<div><i class="tm${t.team|0}" style="width:${Math.min(100,+t.score||0)}%"></i></div><b>${num(t.score)}점</b></div>`).join('')}
+/* 선생님 현황판 */
+function board(){
+ const m=brd,ds=m.players.filter(p=>p.n>=m.total).length
+ if(view!=='board'){show(`${top('<b>문제 푸는 중</b><span id="qbN"></span>')}<div class="qb-main"><div id="qbTeams"></div><div class="qb-grid" id="qbGrid"></div></div>`,'board');runClock()}
+ $('qbN').textContent=`${ds} / ${m.players.length}명 완료`
+ $('qbTeams').innerHTML=m.teams.length?`<h3>팀 점수 (팀원 정답률 평균)</h3>${bars(m.teams)}`:''
+ $('qbGrid').innerHTML=m.players.map(p=>`<div class="${p.on?'':'off'}"><span class="r">${p.n?p.rank+'위':''}</span><span class="nm">${esc(p.name)} ${team(p.team)}</span><b>${p.right|0}개</b><i><u style="width:${p.n/m.total*100}%"></u></i><small>${p.n>=m.total?'완료':`${p.n|0} / ${m.total}`}</small></div>`).join('')
 }
 function end(m){
- hidden=false;const win=m.teams.length?[...m.teams].sort((a,b)=>b.score-a.score):[],best=win.filter(t=>t.score===win[0]?.score)
- const title=win.length?best.map(t=>t.team+'팀').join(', ')+(best.length>1?' 공동 우승':' 우승'):m.top[0]?esc(m.top[0].name)+' 우승':'퀴즈가 끝났습니다'
- const mine=m.me?`<div class="qb-res ok"><strong>${m.me.of}명 중 ${m.me.rank}위</strong>${num(m.me.score)}점 · ${m.total}문제 중 ${m.me.right}개 정답</div>`:''
- const hard=m.hard?.length?`<div><h3>많이 틀린 문제</h3><ol class="qb-list">${m.hard.map(h=>`<li><span class="nm">${h.word?`<b class="ipa">${esc(h.word.replace(/[\[\]]/g,''))}</b> `:''}${esc(h.q)} <small>정답 ${esc(h.ans)}</small></span><span class="pt">${h.right} / ${h.answered}명</span></li>`).join('')}</ol></div>`:''
+ hidden=false;solve=false;const win=[...m.teams].sort((a,b)=>b.score-a.score),best=win.length?win.filter(t=>t.score===win[0].score).map(t=>t.team+'팀'):m.top.filter(p=>p.rank===1).map(p=>esc(p.name))
+ const title=!best.length?'퀴즈가 끝났습니다':best.length>3?`공동 1위 ${best.length}${win.length?'팀':'명 이상'}`:best.join(', ')+(best.length>1?' 공동 1위':' 1위')
+ const mine=m.me?`<div class="qb-res ok"><strong>${m.me.of}명 중 ${m.me.rank}위</strong>${m.total}문제 중 ${m.me.right}개 정답</div>`:''
+ const hard=m.hard?.length?`<div><h3>많이 틀린 문제</h3><ol class="qb-list">${m.hard.map(h=>`<li><span class="nm">${h.word?`<span class="qb-mini">${word(h.word)}</span> `:''}${esc(h.q)} <small>정답 ${esc(h.ans)}</small></span><span class="pt">${h.answered}명 중 ${h.right}명 정답</span></li>`).join('')}</ol></div>`:''
  show(`<div class="qb-top"><b>결과</b><span class="sp"></span>${host()?'<button class="btn" data-tx="lobby">대기실로</button><button class="btn" data-qb="peek">탐색기 보기</button><button class="btn" data-qb="shut">방 닫기</button>':team(me?.team)}</div>
-  <div class="qb-main"><h2 style="text-align:center;font-size:clamp(30px,5vw,60px);color:var(--accent)">${title}</h2>${mine}
-  <div class="qb-cols">${m.teams.length?`<div><h3>팀 점수</h3>${bars(m.teams)}</div>`:''}<div><h3>개인 순위</h3>${board(m.top,true)}</div>${hard}</div>
+  <div class="qb-main"><h2 style="text-align:center;font-size:clamp(28px,4.6vw,56px);color:var(--accent)">${title}</h2>${mine}
+  <div class="qb-cols">${m.teams.length?`<div><h3>팀 점수 (팀원 정답률 평균)</h3>${bars(m.teams)}</div>`:''}<div><h3>맞힌 개수 순위</h3>${board1(m.top)}</div>${hard}${review(m.miss)}</div>
   ${host()?`<div class="qb-row" style="justify-content:center"><button class="btn primary qb-big" data-tx="${m.test?'test':'start'}" style="padding:0 40px">${m.test?'한 번 더 시험하기':'한 판 더'}</button></div><p class="qb-err" id="qbErr"></p>`:'<button class="btn primary qb-big" data-qb="home">탐색기로 돌아가 기다리기</button><p class="qb-note">방에 그대로 남아 있어 다음 판이 시작되면 자동으로 참가합니다.</p>'}</div>`,'end')
 }
 
@@ -223,11 +216,12 @@ function act(e){
  else if(a==='edit')setup(true)
  else if(a==='lobby'){view='';drawLobby()}
  else if(a==='hear')say(q.say)
+ else if(a==='flip'){solve=!solve;if(solve)tx({op:'next'});else board()}
+ else if(a==='stop'){if(b.dataset.sure)tx({op:'stop'});else{b.dataset.sure=1;b.textContent='정말 끝내기';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='끝내기'}},2500)}}
  else if(a==='test')say('Hello! Can you hear me?')
  else if(a==='shut'){if(b.dataset.sure){tx({op:'close'});drop();close()}else{b.dataset.sure=1;b.textContent='정말 닫기';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='방 닫기'}},2500)}}
 }
 box.addEventListener('click',act);bar.addEventListener('click',act)
-box.addEventListener('change',e=>{if(e.target.id==='qbAuto'){cfg.auto=e.target.checked;tx({op:'auto',on:cfg.auto});if(view==='reveal'&&!cfg.auto)$('qbT').parentNode.style.visibility='hidden'}})
 document.addEventListener('keydown',e=>{if(view==='q'&&!hidden&&/^[1-4]$/.test(e.key))choose(+e.key-1)})
 
 /* ---- 시작: 새로 고침이면 이어서, QR이면 이름만 묻기 ---- */
