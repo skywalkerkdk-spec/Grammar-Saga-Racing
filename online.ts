@@ -20,7 +20,7 @@ export let watching=false
 export let roster:{bot?:boolean,watch?:boolean,team:number,name?:string,no:number,driver:number,ready:boolean,connected:boolean}[]=[]
 export type Snapshot={
  watch?:boolean,ticks?:number,
- receipt?:string,bag:Bag,hazards:Hazard[],ended:boolean,remaining:number,cars:number[][],self:Record<string,number>,log?:any[],question?:any
+ receipt?:string,bag?:Bag,hazards?:Hazard[],ended:boolean,remaining:number,cars:number[][],self:Record<string,number>,log?:any[],question?:any
 }
 // Download the kart pictures while everyone is still in the waiting room, not all at once at the start signal
 const fetched=new Set<number>()

@@ -16,6 +16,8 @@ async function join(options){
  if(m.op==='report')user.report=m
  if(m.op==='lobby')user.room=m
  if(m.op==='state'){
+ m.bag??=user.state?.bag // the server sends the item bag only when it changes
+ m.hazards??=[]
  user.state=m
  if(m.question)user.q=m.question
  if(!m.remaining&&!user.start)user.start=Date.now()

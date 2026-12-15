@@ -34,7 +34,7 @@ function join(id,m){
  if(!p&&started&&!ended&&!m.create){
   const name=studentName(m.name)
   p=list().find(x=>!x.id&&x.name===name&&(!teams||x.team===m.team||!m.team))
-  if(!p)return send(id,{error:name?'이 경기에 '+name+' 이름의 참가자가 없습니다. 처음 참가한 이름 그대로 입력하세요.':'본인 이름을 입력해 주세요.'})
+  if(!p)return send(id,{error:'이미 시작된 경기입니다.'+(name?' 이 경기에 「'+name+'」 참가자가 없어요. 처음 참가한 이름 그대로 입력하면 다시 들어올 수 있어요.':' 튕겼다면 처음 참가한 이름을 입력하세요.')})
   p.withdrawn=false
  }
  if(!p){
@@ -99,7 +99,7 @@ port.on('message',({id,m})=>{
  if(m.op==='ready'){p.ready=!!m.value;lobby()}
  if(m.op==='watch'&&p.no===host){p.watch=!!m.value;p.ready=false;lobby()}
  if(m.op==='start'){
- if(p.no!==host)return
+ if(p.no!==host)return send(id,{notice:'방장만 시작할 수 있습니다.'})
   if(m.force){for(const x of list())if(!x.id&&x!==p)players.delete(x.token)}
   else if(!list().every(x=>x.watch||(x.ready&&x.id)))return send(id,{notice:'전원이 준비해야 방장이 시작할 수 있습니다.'})
   if(racers().length<2)return send(id,{notice:'참가자가 2명 이상이어야 합니다. (AI 포함)'})
@@ -146,7 +146,7 @@ function finish(){
 function report(field){
  const teacher=list().find(p=>p.no===1)
  if(!teacher?.id||Date.now()<nextReport)return
- nextReport=ended?Infinity:Date.now()+1000
+ nextReport=ended?Infinity:Date.now()+2000
  const rows=field.map(p=>{
  const log=p.car.lesson.log
  const scores=categories.map(type=>{
@@ -158,27 +158,44 @@ function report(field){
  })
  send(teacher.id,{op:'report',level,code,ended,english,rows})
 }
+// One state message per player at 15 Hz. Car rows are written to JSON once per snapshot and shared by every
+// player (only rows hidden by a quiz section differ), numbers are rounded to what the screen needs, trailing
+// zero fields are dropped, and the item bag is sent only when it changes.
+const round=(v,d)=>Math.round(v*d)/d
+function row(a){let n=a.length;while(n>14&&!a[n-1])n--;return JSON.stringify(n<a.length?a.slice(0,n):a)}
 function snapshot(){
  const field=racers(),remaining=Math.max(0,Math.ceil((started-performance.now())*60/1000))
  const ordered=[...field].sort((a,b)=>(a.rank||99)-(b.rank||99)||Number(!!a.withdrawn)-Number(!!b.withdrawn)||b.car.progress-a.car.progress)
+ const place=new Map(ordered.map((p,i)=>[p,i+1]))
  const cars=field.map(p=>{
  const r=p.car
- return [p.no,+r.p.x.toFixed(3),+r.p.y.toFixed(3),+r.p.z.toFixed(3),+r.yaw.toFixed(4),r.i,r.lap.number,+r.speed.toFixed(2),r.drift,r.jump,r.lap.done,(!p.id&&!p.bot)||r.lesson.zone(r.i,r.lap.number),+r.steer.toFixed(2),ordered.indexOf(p)+1,r.bag.slip,r.bag.impactTime,r.bag.flash]
+ return [p.no,round(r.p.x,100),round(r.p.y,100),round(r.p.z,100),round(r.yaw,1000),r.i,r.lap.number,round(r.speed,10),r.drift,r.jump,r.lap.done?1:0,(!p.id&&!p.bot)||r.lesson.zone(r.i,r.lap.number)?1:0,round(r.steer,100),place.get(p),r.bag.slip,r.bag.impactTime,r.bag.flash]
  })
- for(const p of list())if(p.watch&&p.id)send(p.id,{op:'state',watch:true,ended,remaining,ticks:frame,hazards:items.hazards,cars})
+ const full=cars.map(row)
+ const hidden=cars.map(a=>JSON.stringify([a[0],0,0,0,0,0,a[6],0,0,0,a[10],1,0,a[13]]))
+ const common=',"ended":'+ended+',"remaining":'+remaining
+ const watchers=list().filter(p=>p.watch&&p.id)
+ if(watchers.length){
+  const body='{"op":"state","watch":true'+common+',"ticks":'+frame+',"hazards":'+JSON.stringify(items.hazards)+',"cars":['+full.join(',')+']}'
+  for(const p of watchers)port.postMessage({id:p.id,body})
+ }
  for(const p of field){
  if(!p.id||p.sentFinish)continue
- const r=p.car,l=r.lesson,q=l.active
- const self={ticks:r.ticks,boost:r.boost,turbo:r.turbo,charge:r.charge,grass:r.grass,curb:r.curb,wrong:r.wrong,mini:r.mini,arc:r.arc,pending:r.pending,lost:r.lost,kick:r.kick,bump:r.bump,impact:p.peak||0,effect:l.effect}
- const visible=cars.map(a=>a[0]!==p.no&&(a[11]||l.zone(r.i,r.lap.number))?[a[0],0,0,0,0,0,a[6],0,0,0,a[10],true,0,a[13]]:a)
+ const r=p.car,l=r.lesson,q=l.active,inZone=l.zone(r.i,r.lap.number)
+ const self={ticks:r.ticks,boost:r.boost,turbo:r.turbo,charge:round(r.charge,10),grass:r.grass,curb:r.curb,wrong:r.wrong,mini:r.mini,arc:round(r.arc,1000),pending:r.pending,lost:r.lost,kick:round(r.kick,1000),bump:r.bump,impact:round(p.peak||0,100),effect:l.effect}
+ const rows=cars.map((a,k)=>a[0]!==p.no&&(a[11]||inZone)?hidden[k]:full[k])
  const hazards=items.hazards.filter(h=>(h.x-r.p.x)**2+(h.z-r.p.z)**2<120**2)
- const msg={op:'state',receipt:p.rank?p.receipt:undefined,bag:r.bag,hazards,ended,remaining,cars:visible,self,ack:p.seq}
+ const bag=JSON.stringify(r.bag)
+ let body='{"op":"state"'+common+',"cars":['+rows.join(',')+'],"self":'+JSON.stringify(self)+',"ack":'+p.seq
+ if(bag!==p.sentBag||frame-(p.bagFrame??-999)>60){body+=',"bag":'+bag;p.sentBag=bag;p.bagFrame=frame}
+ if(hazards.length)body+=',"hazards":'+JSON.stringify(hazards)
+ if(p.rank)body+=',"receipt":'+JSON.stringify(p.receipt)
  if(p.answered!==l.log.length||p.rank||ended){
- msg.log=l.log
- if(q)msg.question={type:q.type,prompt:q.prompt,grade:q.grade,choices:q.choices}
+ body+=',"log":'+JSON.stringify(l.log)
+ if(q)body+=',"question":'+JSON.stringify({type:q.type,prompt:q.prompt,grade:q.grade,choices:q.choices})
  p.answered=l.log.length
  }
- send(p.id,msg)
+ port.postMessage({id:p.id,body:body+'}'})
  p.peak=0
  if(p.rank||ended)p.sentFinish=true
  }
@@ -200,4 +217,4 @@ setInterval(()=>{
  const target=Math.floor((performance.now()-started)*60/1000)
  for(let i=0;i<12&&frame<target;i++)step()
  snapshot()
-},50)
+},1000/15)

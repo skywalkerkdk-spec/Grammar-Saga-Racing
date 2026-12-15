@@ -191,7 +191,7 @@ function receiveWatch(s:net.Snapshot){
   r.lap.done=!!a[10];r.steer=a[12];r.bag.slip=a[14]||0;r.bag.impactTime=a[15]||0;r.bag.flash=a[16]||0
  })
  car.lap.done=false;car.ticks=s.ticks??car.ticks
- items.hazards=s.hazards
+ items.hazards=s.hazards??[]
  if(s.remaining&&Math.ceil(count/60)!==Math.ceil(s.remaining/60))sound.startSignal(false)
  if(!s.remaining&&state==='count')sound.startSignal(true)
  if(!s.remaining&&state!=='run'&&!s.ended)sound.playMusic(car.ticks/60)
@@ -246,7 +246,7 @@ function receive(s:net.Snapshot){
  })
  const {effect,...own}=s.self
  Object.assign(car,own)
- Object.assign(car.bag,s.bag);items.hazards=s.hazards
+ if(s.bag)Object.assign(car.bag,s.bag);items.hazards=s.hazards??[]
  car.lesson.effect=effect
  if(s.log){
  car.lesson.log=s.log;car.lesson.deck=[]
