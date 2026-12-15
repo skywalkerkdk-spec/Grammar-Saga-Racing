@@ -70,10 +70,13 @@ function on(m){
 function notice(t){hidden=false;show(`<div class="qb-main"><div class="qb-mid"><h2>${esc(t)}</h2><button class="btn primary qb-big" data-qb="exit">탐색기로 돌아가기</button></div></div>`,'note')}
 
 /* ---- 참가 · 방 만들기 ---- */
+function unlock(){try{const u=new SpeechSynthesisUtterance('a');u.volume=0;u.lang='en-US';speechSynthesis.speak(u)}catch{}}
+function soundTest(){return `<button class="btn" type="button" data-qb="test">소리 확인</button>`}
 function joinForm(code=''){
  show(`<div class="qb-main"><form class="qb-mid" id="qbForm"><h2>퀴즈배틀 참가</h2>
   <label class="qb-f">방 번호 4자리<input id="qbCode" inputmode="numeric" autocomplete="off" maxlength="4" value="${esc(code)}"></label>
   <label class="qb-f">번호와 이름 (예: 23 김하늘)<input id="qbName" autocomplete="off" maxlength="12"></label>
+  <p>듣기 문제는 이 기기에서 소리가 나옵니다. ${soundTest()}</p>
   <p class="qb-err" id="qbErr" role="alert"></p>
   <button class="btn primary qb-big" id="qbGo" data-t="참가하기">참가하기</button>
   <button class="btn qb-big" type="button" data-qb="exit">취소</button></form></div>`,'join')
@@ -83,7 +86,7 @@ function joinForm(code=''){
   const c=$('qbCode').value.trim(),n=$('qbName').value.trim()
   if(!/^\d{4}$/.test(c)){$('qbErr').textContent='방 번호 4자리를 적어 주세요.';return}
   if(!n){$('qbErr').textContent='번호와 이름을 적어 주세요.';return}
-  $('qbErr').textContent='';st={role:'player',code:'',name:n};busy(true);connect({op:'join',code:c,name:n})
+  unlock();$('qbErr').textContent='';st={role:'player',code:'',name:n};busy(true);connect({op:'join',code:c,name:n})
  }
 }
 const radios=(name,list,v)=>`<div class="qb-ch">${list.map(([k,t])=>`<label><input type="radio" name="${name}" value="${k}"${String(k)===String(v)?' checked':''}><span>${t}</span></label>`).join('')}</div>`
@@ -93,7 +96,7 @@ function setup(edit){
   <fieldset class="qb-set"><legend>문제 종류 (여러 개 선택)</legend><div class="qb-ch">${Object.entries(CAT).map(([k,t])=>`<label><input type="checkbox" name="cats" value="${k}"${cfg.cats.includes(k)?' checked':''}><span>${t}</span></label>`).join('')}</div></fieldset>
   <fieldset class="qb-set"><legend>문제 수</legend>${radios('count',[[5,'5문제'],[10,'10문제'],[15,'15문제'],[20,'20문제']],cfg.count)}</fieldset>
   <fieldset class="qb-set"><legend>문제당 시간</legend>${radios('time',[[10,'10초'],[15,'15초'],[20,'20초'],[30,'30초']],cfg.time)}</fieldset>
-  <p>듣기 문제는 선생님 화면에서 소리가 나옵니다. 스피커를 켜 두세요.</p>
+  <p>듣기 문제는 학생 기기에서 소리가 나옵니다. 이어폰을 끼거나 소리를 켜게 해 주세요.</p>
   <p class="qb-err" id="qbErr" role="alert"></p>
   <button class="btn primary qb-big" id="qbGo" data-t="${edit?'저장':'퀴즈방 열기'}">${edit?'저장':'퀴즈방 열기'}</button>
   <button class="btn qb-big" type="button" data-qb="${edit?'lobby':'exit'}">취소</button></form></div>`,'set')
@@ -133,7 +136,7 @@ function count(ms){
 }
 function body(){
  if(q.pose)return '<div class="qb-pose" id="qbPose"></div>'
- if(q.say)return `<button class="btn primary qb-ear" data-qb="hear">${host()?'다시 들려주기':'내 기기로 듣기'}</button>`
+ if(q.say)return `<button class="btn primary qb-ear" data-qb="hear">${host()?'이 화면에서 들려주기':'다시 듣기'}</button>`
  return q.word?`<div class="qb-word">${word(q.word)}</div>`:''
 }
 const options=()=>`<div class="qb-opts">${q.opts.map((o,i)=>`<button class="qb-o" data-o="${i}"${host()?' disabled':''}><kbd>${i+1}</kbd><span>${esc(o)}</span></button>`).join('')}</div>`
@@ -147,7 +150,7 @@ function ask(m){
  tick=setInterval(()=>{if(!host()&&picked<0&&m.left-(performance.now()-t0)<=0){done=true;marks();$('qbProg').textContent='시간이 끝났습니다'}},200)
  const t0=performance.now()
  if(m.pose)startPose(m.pose)
- if(m.say&&host())setTimeout(()=>q===m&&view==='q'&&say(m.say),350)
+ if(m.say&&!host()&&picked<0)setTimeout(()=>q===m&&view==='q'&&say(m.say),350)
 }
 function marks(){
  if(view!=='q')return
@@ -174,7 +177,7 @@ function reveal(m){
   b.disabled=true;b.classList.toggle('dim',i!==m.a);b.classList.toggle('mine',mine?.i===i)
   const tag=(i===m.a?'정답 ':'')+(host()?(m.dist[i]|0)+'명':'');if(tag.trim())b.insertAdjacentHTML('beforeend',`<em>${tag}</em>`)
  })
- if(host()){$('qbNext').textContent=m.n+1<m.total?'다음 문제':'결과 보기';setTimeout(()=>view==='reveal'&&say(m.say),300)}
+ if(host()){$('qbNext').textContent=m.n+1<m.total?'다음 문제':'결과 보기';}
  const t=$('qbT');if(m.auto){t.offsetWidth;t.style.transition=`transform ${m.auto}ms linear`;t.style.transform='scaleX(0)'}else t.parentNode.style.visibility='hidden'
 }
 function end(m){
@@ -219,6 +222,7 @@ function act(e){
  else if(a==='edit')setup(true)
  else if(a==='lobby'){view='';drawLobby()}
  else if(a==='hear')say(q.say)
+ else if(a==='test')say('Hello! Can you hear me?')
  else if(a==='shut'){if(b.dataset.sure){tx({op:'close'});drop();close()}else{b.dataset.sure=1;b.textContent='정말 닫기';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='방 닫기'}},2500)}}
 }
 box.addEventListener('click',act);bar.addEventListener('click',act)
