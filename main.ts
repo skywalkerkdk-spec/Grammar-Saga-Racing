@@ -225,7 +225,7 @@ function receive(s:net.Snapshot){
  if(!participants.length){
  ($('guide') as HTMLDialogElement).close()
  sound.themeMusic()
- const driver=(n:number)=>net.roster.find(x=>x.no===n)!.driver
+ const driver=(n:number)=>net.roster.find(x=>x.no===n)?.driver??0
  choose(driver(net.me))
  car=new Race(3);bots=others.map(()=>new Race(3))
  participants=[car,...bots]

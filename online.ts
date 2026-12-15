@@ -22,6 +22,16 @@ export type Snapshot={
  watch?:boolean,ticks?:number,
  receipt?:string,bag:Bag,hazards:Hazard[],ended:boolean,remaining:number,cars:number[][],self:Record<string,number>,log?:any[],question?:any
 }
+// Download the kart pictures while everyone is still in the waiting room, not all at once at the start signal
+const fetched=new Set<number>()
+function prefetch(drivers:number[]){
+ for(const d of drivers){
+  if(fetched.has(d)||!Number.isInteger(d))continue
+  fetched.add(d)
+  const id=String(d).padStart(2,'0')
+  for(let k=0;k<5;k++)for(const end of ['','m'])new Image().src='./karts/'+id+'_'+k+end+'.webp'
+ }
+}
 function send(m:object){if(ws?.readyState===1)ws.send(JSON.stringify(m))}
 export function useItem(index:number){send({op:'item',index})}
 export function recover(){send({op:'recover'})}
@@ -98,6 +108,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  }
  if(m.op==='lobby'){
  roster=m.roster
+ prefetch(roster.map(x=>x.driver))
  watching=!!roster.find(x=>x.no===me)?.watch
  ready=!!roster.find(x=>x.no===me)?.ready&&!watching
  $('watchToggle').hidden=m.host!==me

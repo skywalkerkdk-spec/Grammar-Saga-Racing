@@ -59,7 +59,9 @@ const http=createServer(async(req,res)=>{
 })
 const wss=new WebSocketServer({server:http,path:'/race',maxPayload:2048,perMessageDeflate:false})
 function send(ws,data){
- if(ws?.readyState===1&&ws.bufferedAmount<128000)ws.send(data)
+ if(ws?.readyState!==1)return
+ if(ws.bufferedAmount>=128000&&data.startsWith('{"op":"state"'))return
+ ws.send(data)
 }
 function room(code,english,level,options){
  const max=Number(code[1])>=6?23:24
