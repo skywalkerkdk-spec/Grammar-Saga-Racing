@@ -522,6 +522,36 @@ function finish(base:T.MeshBasicMaterial,level:number){
  }
  return variants[tier]
 }
+// Per-racer kart colour: repaint only the kart body (mask from tools/kart_masks.py), keeping its shading.
+const paintBase:Record<string,number>={}
+fetch('./karts/masks.json').then(r=>r.json()).then(j=>Object.assign(paintBase,j)).catch(()=>{})
+const maskTextures=new Map<string,T.Texture>()
+function maskTexture(driver:number,k:number){
+ const key=driver+'_'+k
+ let t=maskTextures.get(key)
+ if(!t){t=riderLoader.load('./karts/'+String(driver).padStart(2,'0')+'_'+k+'m.webp');maskTextures.set(key,t)}
+ return t
+}
+const tints=new WeakMap<T.MeshBasicMaterial,Map<string,T.MeshBasicMaterial>>()
+function tinted(base:T.MeshBasicMaterial,driver:number,k:number,color:string){
+ if(!base.visible)return base
+ let byColor=tints.get(base)
+ if(!byColor){byColor=new Map();tints.set(base,byColor)}
+ let m=byColor.get(color)
+ if(!m){
+  const material=base.clone(),tint=new T.Color(color),mask=maskTexture(driver,k)
+  material.customProgramCacheKey=()=>'kart-tint'
+  material.onBeforeCompile=s=>{
+   s.uniforms.tintColor={value:tint};s.uniforms.paintMask={value:mask}
+   s.uniforms.paintBase={value:paintBase[driver]??.3}
+   s.fragmentShader='uniform vec3 tintColor;\nuniform sampler2D paintMask;\nuniform float paintBase;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+    float pm=texture2D(paintMask,vMapUv).r;
+    if(pm>.02){float l=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));diffuseColor.rgb=mix(diffuseColor.rgb,tintColor*clamp(l/paintBase,0.,1.6)*.92,pm);}`)
+  }
+  byColor.set(color,material);m=material
+ }
+ return m
+}
 export function faceKarts(cam:T.Camera){
  for(const g of kartGroups){
   const parent=g.parent
@@ -533,7 +563,8 @@ export function faceKarts(cam:T.Camera){
   tmpV.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(tmpM.copy(parent.matrixWorld).invert())
   const a=Math.atan2(tmpV.x,tmpV.z),k=Math.min(4,Math.round(Math.abs(a)/(Math.PI/4)))
   const mesh=g.children[0] as T.Mesh
-  mesh.material=finish(kartMaterials(g.userData.driver)[k],parent.userData.powerPaint||parent.userData.paint)
+  const frame=kartMaterials(g.userData.driver)[k],tint=parent.userData.kartTint as string|undefined
+  mesh.material=tint?tinted(frame,g.userData.driver,k,tint):finish(frame,parent.userData.powerPaint||parent.userData.paint)
   mesh.scale.x=(a<0?-1:1)*KART_S
   g.rotation.y=a
  }

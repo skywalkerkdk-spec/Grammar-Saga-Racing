@@ -345,6 +345,7 @@ function draw(){
  kart.scale.setScalar(racing?2/3:1)
  place(kart,car)
  kart.userData.paint=masteryLevel
+ kart.userData.kartTint=net.myTeam?teamColors[net.myTeam]:undefined
  const ceremony=victory&&masteryLevel>=15
  awaken(kart,selected,racing?car.bag.flash:0,seconds,masteryLevel>=5&&racing&&!!(car.boost||car.turbo||car.lesson.effect>0),ceremony)
  if(ceremony)kart.position.y+=.36*Math.abs(Math.sin(seconds*5))
@@ -362,6 +363,7 @@ function draw(){
  place(kart,r)
  awaken(kart,r.driver,r.bag.flash,seconds)
  tagRival(kart,dotColor(j),distance>8*8)
+ kart.userData.kartTint=dotColor(j)
  const fade=state==='run'&&distance<1.4
  kart.material.transparent=fade
  kart.material.opacity=fade?.26:1

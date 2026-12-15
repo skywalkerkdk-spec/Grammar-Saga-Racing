@@ -35,7 +35,12 @@ const http=createServer(async(req,res)=>{
  return
  }
  if(path==='/healthz')return res.writeHead(200).end('ok')
- if(/^\/(?:riders\/\d\d_(?:back|front)|karts\/\d\d_[0-4])\.webp$/.test(path)){
+ if(path==='/karts/masks.json'){
+  const data=await readFile(new URL('./dist/karts/masks.json',import.meta.url)).catch(()=>null)
+  if(!data)return res.writeHead(404).end()
+  return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'public, max-age=3600'}).end(data)
+ }
+ if(/^\/(?:riders\/\d\d_(?:back|front)|karts\/\d\d_[0-4]m?)\.webp$/.test(path)){
   const data=await readFile(new URL('./dist'+path,import.meta.url)).catch(()=>null)
   if(!data)return res.writeHead(404).end()
   return res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'public, max-age=86400'}).end(data)
