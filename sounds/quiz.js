@@ -153,14 +153,17 @@ class Room{
    return {team:i+1,size:m.length,score:m.length?Math.round(m.reduce((x,p)=>x+p.right,0)/m.length/this.deck.length*1000)/10:0}
   })
  }
+ // 상위 절반만 공개한다. 경계에서 맞힌 개수가 같으면 함께 보이고, 0개는 보이지 않는다.
+ // 나머지 학생의 이름과 개수는 선생님 화면으로도 보내지 않는다.
+ upper(){const list=this.rank(),cut=list[Math.ceil(list.length/2)-1]?.right??0;return list.filter(p=>p.right>0&&p.right>=cut)}
  board(now){
   if(now){clearTimeout(this.boardT);this.boardT=null
-   return send(this.host,{op:'board',total:this.deck.length,left:this.left(),test:this.testing,teams:this.teams(),players:this.rank().map(p=>({name:p.name,team:p.team,on:!!p.ws,n:p.n,right:p.right,rank:p.rank}))})}
+   return send(this.host,{op:'board',total:this.deck.length,left:this.left(),test:this.testing,teams:this.teams(),all:this.players.size,done:[...this.players.values()].filter(p=>p.n>=this.deck.length).length,players:this.upper().map(p=>({name:p.name,team:p.team,on:!!p.ws,n:p.n,right:p.right,rank:p.rank}))})}
   this.boardT??=setTimeout(()=>{this.boardT=null;if(this.phase==='play')this.board(true)},400)
  }
  final(p){
   const list=this.rank()
-  const o={op:'end',test:this.testing,teams:this.teams(),total:this.deck.length,top:list.slice(0,p?5:MAX_PLAYERS).map(x=>({name:x.name,right:x.right,n:x.n,team:x.team,rank:x.rank}))}
+  const o={op:'end',test:this.testing,teams:this.teams(),total:this.deck.length,all:list.length,top:this.upper().slice(0,p?5:MAX_PLAYERS).map(x=>({name:x.name,right:x.right,n:x.n,team:x.team,rank:x.rank}))}
   if(p)Object.assign(o,{me:{right:p.right,n:p.n,rank:p.rank,of:list.length},miss:p.miss})
   else o.hard=this.deck.map((q,i)=>({q:q.q,word:q.word||'',ans:q.opts[q.a],...this.tally[i]})).filter(l=>l.right<l.answered).sort((a,b)=>a.right/a.answered-b.right/b.answered).slice(0,5)
   return o

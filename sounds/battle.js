@@ -184,9 +184,10 @@ const board1=list=>`<ol class="qb-list">${list.map((p,i)=>`<li><span class="r">$
 function bars(ts){return [...ts].sort((a,b)=>b.score-a.score).map(t=>`<div class="qb-bar">${team(t.team)}<div><i class="tm${t.team|0}" style="width:${Math.min(100,+t.score||0)}%"></i></div><b>${num(t.score)}점</b></div>`).join('')}
 /* 선생님 현황판 */
 function board(){
- const m=brd,ds=m.players.filter(p=>p.n>=m.total).length
- if(view!=='board'){show(`${top('<b>문제 푸는 중</b><span id="qbN"></span>')}<div class="qb-main"><div id="qbTeams"></div><div class="qb-grid" id="qbGrid"></div></div>`,'board');runClock()}
- $('qbN').textContent=`${ds} / ${m.players.length}명 완료`
+ const m=brd
+ if(view!=='board'){show(`${top('<b>문제 푸는 중</b><span id="qbN"></span>')}<div class="qb-main"><div id="qbTeams"></div><h3 id="qbUp"></h3><div class="qb-grid" id="qbGrid"></div></div>`,'board');runClock()}
+ $('qbN').textContent=`${m.done} / ${m.all}명 완료`
+ $('qbUp').textContent=m.players.length?'상위 절반 순위':'문제를 풀기 시작하면 상위 절반의 순위가 나옵니다'
  $('qbTeams').innerHTML=m.teams.length?`<h3>팀 점수 (팀원 정답률 평균)</h3>${bars(m.teams)}`:''
  $('qbGrid').innerHTML=m.players.map(p=>`<div class="${p.on?'':'off'}"><span class="r">${p.n?p.rank+'위':''}</span><span class="nm">${esc(p.name)} ${team(p.team)}</span><b>${p.right|0}개</b><i><u style="width:${p.n/m.total*100}%"></u></i><small>${p.n>=m.total?'완료':`${p.n|0} / ${m.total}`}</small></div>`).join('')
 }
@@ -197,7 +198,7 @@ function end(m){
  const hard=m.hard?.length?`<div><h3>많이 틀린 문제</h3><ol class="qb-list">${m.hard.map(h=>`<li><span class="nm">${h.word?`<span class="qb-mini">${word(h.word)}</span> `:''}${esc(h.q)} <small>정답 ${word(h.ans)}</small></span><span class="pt">${h.answered}명 중 ${h.right}명 정답</span></li>`).join('')}</ol></div>`:''
  show(`<div class="qb-top"><b>결과</b><span class="sp"></span>${host()?'<button class="btn" data-tx="lobby">대기실로</button><button class="btn" data-qb="peek">탐색기 보기</button><button class="btn" data-qb="shut">방 닫기</button>':team(me?.team)}</div>
   <div class="qb-main"><h2 style="text-align:center;font-size:clamp(28px,4.6vw,56px);color:var(--accent)">${title}</h2>${mine}
-  <div class="qb-cols">${m.teams.length?`<div><h3>팀 점수 (팀원 정답률 평균)</h3>${bars(m.teams)}</div>`:''}<div><h3>맞힌 개수 순위</h3>${board1(m.top)}</div>${hard}${review(m.miss)}</div>
+  <div class="qb-cols">${m.teams.length?`<div><h3>팀 점수 (팀원 정답률 평균)</h3>${bars(m.teams)}</div>`:''}<div><h3>${host()?'맞힌 개수 순위 (상위 절반)':'맞힌 개수 순위'}</h3>${board1(m.top)}</div>${hard}${review(m.miss)}</div>
   ${host()?`<div class="qb-row" style="justify-content:center"><button class="btn primary qb-big" data-tx="${m.test?'test':'start'}" style="padding:0 40px">${m.test?'한 번 더 시험하기':'한 판 더'}</button></div><p class="qb-err" id="qbErr"></p>`:'<button class="btn primary qb-big" data-qb="home">탐색기로 돌아가 기다리기</button><p class="qb-note">방에 그대로 남아 있어 다음 판이 시작되면 자동으로 참가합니다.</p>'}</div>`,'end')
 }
 
