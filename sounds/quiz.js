@@ -1,13 +1,16 @@
 // 영어 발음 조음 탐색기 · 퀴즈배틀 서버. 레이싱과 방·연결을 공유하지 않습니다.
 // 방과 이름, 점수는 메모리에만 두며 파일이나 외부로 저장하지 않습니다.
 import {readFileSync} from 'node:fs'
-import {randomInt,randomUUID} from 'node:crypto'
+import {createHash,randomInt,randomUUID} from 'node:crypto'
 import {WebSocketServer} from 'ws'
 
 const dir=new URL('./',import.meta.url)
 const FILES={'/sounds':['index.html','text/html; charset=utf-8'],'/sounds/':['index.html','text/html; charset=utf-8'],
  '/sounds/battle.js':['battle.js','text/javascript; charset=utf-8'],'/sounds/battle.css':['battle.css','text/css; charset=utf-8']}
 for(const f of Object.values(FILES))f.push(readFileSync(new URL(f[0],dir)))
+// 배포 뒤에도 열려 있던 옛 화면은 방에 들어올 때 새로 고치게 한다
+const js=FILES['/sounds/battle.js'],VER=createHash('sha1').update(js[2]).digest('hex').slice(0,8)
+js[2]=Buffer.from(String(js[2]).replace('__VER__',VER))
 const BANK=JSON.parse(readFileSync(new URL('bank.json',dir),'utf8'))
 const CATS=Object.keys(BANK)
 const MAX_ROOMS=30,MAX_PLAYERS=60,IDLE=10*60e3,MAX_AGE=4*3600e3
@@ -230,7 +233,7 @@ function connect(ws){
      room=new Room(code,config(m));rooms.set(code,room)
     }
     isHost=true;room.host=ws
-    send(ws,{op:'hosted',code:room.code,token:room.token,cfg:room.cfg});room.lobby();room.sync(ws)
+    send(ws,{op:'hosted',v:VER,code:room.code,token:room.token,cfg:room.cfg});room.lobby();room.sync(ws)
    }else if(m.op==='join'){
     const r=rooms.get(String(m.code))
     if(!r)return fail('그 번호의 퀴즈방이 없습니다. 번호를 확인해 주세요.')
@@ -250,7 +253,7 @@ function connect(ws){
      p.token=randomUUID()
     }
     room=r;player=p;const old=p.ws;p.ws=ws;old?.close(4002)
-    send(ws,{op:'joined',code:r.code,id:p.id,name:p.name,token:p.token});r.lobby();r.sync(ws,p)
+    send(ws,{op:'joined',v:VER,code:r.code,id:p.id,name:p.name,token:p.token});r.lobby();r.sync(ws,p)
    }
    return
   }

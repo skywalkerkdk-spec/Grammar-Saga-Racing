@@ -120,3 +120,6 @@ body.qb-has-bar .qrdock{display:none}
 @media (max-width:760px){.qb-fb .qb-row{width:100%}.qb-fb .qb-row .btn{flex:1}}
 .qb-top{flex:none}
 @media (max-width:760px){.qb-who{display:none}}
+#qbNext{background:linear-gradient(#9c3f22,#9c3f22) left/0 100% no-repeat var(--accent);animation:qbgo var(--t) linear forwards}
+#qbNext.hold,#qbNext:disabled{animation:none}
+@keyframes qbgo{to{background-size:100% 100%}}

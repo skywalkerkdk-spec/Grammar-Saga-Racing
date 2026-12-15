@@ -5,10 +5,10 @@ const word=w=>esc(w).replace(/\[(.+?)\]/g,'<b>$1</b>')
 const num=n=>Number(n||0).toLocaleString('ko-KR')
 const team=t=>t?`<span class="tm tm${t|0}">${t|0}팀</span>`:''
 const CAT={vowel:'모음 철자',cons:'자음 철자',mouth:'입 모양',voice:'유성·무성',listen:'듣기'}
-const KEY='sounds-battle'
+const KEY='sounds-battle',VER='__VER__'
 document.body.insertAdjacentHTML('beforeend','<div id="qb" role="dialog" aria-modal="true" aria-label="퀴즈배틀"></div><div id="qbBar" hidden></div>')
 const box=$('qb'),bar=$('qbBar')
-let ws=null,st=null,retry=0,retryT=0,lobby=null,me=null,q=null,picked=-1,brd=null,solve=false,endAt=0,hidden=false,view='',tick=0,poseOn=0,lock=null,cfg={cats:['vowel','cons','mouth','voice'],count:10,time:5,teams:0}
+let ws=null,st=null,retry=0,retryT=0,lobby=null,me=null,q=null,picked=-1,brd=null,solve=false,endAt=0,goT=0,stuckT=0,hidden=false,view='',tick=0,poseOn=0,lock=null,cfg={cats:['vowel','cons','mouth','voice'],count:10,time:5,teams:0}
 
 const store={get(){try{return JSON.parse(sessionStorage.getItem(KEY))}catch{return null}},set(v){try{v?sessionStorage.setItem(KEY,JSON.stringify(v)):sessionStorage.removeItem(KEY)}catch{}}}
 const tx=o=>{if(ws?.readyState===1)ws.send(JSON.stringify(o))}
@@ -16,7 +16,7 @@ const host=()=>st?.role==='host'
 
 /* ---- 화면 전환 ---- */
 function show(html,name){
- endPose();clearInterval(tick);view=name;box.innerHTML=html;box.scrollTop=0
+ endPose();clearInterval(tick);clearTimeout(goT);clearTimeout(stuckT);view=name;box.innerHTML=html;box.scrollTop=0
  paint()
 }
 function paint(){
@@ -53,8 +53,8 @@ async function awake(){try{if(st&&navigator.wakeLock)lock=await navigator.wakeLo
 function on(m){
  if(m.op==='fail'){const t=m.text,had=!!st?.token;drop();if(had){notice(t);return}const e=$('qbErr');if(e)e.textContent=t;busy(false);return}
  if(m.op==='closed'){drop();notice(m.text);return}
- if(m.op==='hosted'){st={role:'host',code:m.code,token:m.token};cfg=m.cfg;store.set(st);view=view==='set'?'':view;awake();return}
- if(m.op==='joined'){const fresh=!st?.token;st={role:'player',code:m.code,token:m.token,name:m.name};store.set(st);if(fresh)close();awake();return}
+ if(m.op==='hosted'){st={role:'host',code:m.code,token:m.token};cfg=m.cfg;store.set(st);if(m.v!==VER)return location.reload();view=view==='set'?'':view;awake();return}
+ if(m.op==='joined'){const fresh=!st?.token;st={role:'player',code:m.code,token:m.token,name:m.name};store.set(st);if(m.v!==VER)return location.reload();if(fresh)close();awake();return}
  if(m.op==='lobby'){lobby=m;cfg=m.cfg;if(m.phase==='lobby'&&!['set'].includes(view))drawLobby();paint();return}
  if(m.op==='me'){me=m;if(!view)paint();return}
  if(m.op==='back'){if(!host())close();return}
@@ -149,15 +149,20 @@ function ask(m){
  if(m.pose)startPose(m.pose)
  if(m.say)setTimeout(()=>q===m&&view==='q'&&picked<0&&say(m.say),350)
 }
-function choose(i){if(view!=='q'||picked>=0||!q.opts[i])return;picked=i;box.querySelectorAll('.qb-o').forEach((b,k)=>{b.disabled=true;b.classList.toggle('mine',k===i)});tx({op:'answer',n:q.n,i})}
+function choose(i){if(view!=='q'||picked>=0||!q.opts[i])return;picked=i;box.querySelectorAll('.qb-o').forEach((b,k)=>{b.disabled=true;b.classList.toggle('mine',k===i)});tx({op:'answer',n:q.n,i})
+ // 4초 안에 채점이 안 오면 연결이 끊긴 것이므로 다시 연결한다 (풀던 문제부터 이어진다)
+ clearTimeout(stuckT);stuckT=setTimeout(()=>{const s=ws;ws=null;s?.close();resume()},4000)}
+// 답을 고르면 저절로 다음 문제로. 맞히면 1.5초, 틀리면 해설을 읽도록 5초
+function go(){clearTimeout(goT);const b=$('qbNext');if(b)b.disabled=true;tx({op:'next'})}
 function result(m){
  if(view!=='q'||q?.n!==m.n)return
- picked=m.i
+ clearTimeout(stuckT);picked=m.i
  box.querySelectorAll('.qb-o').forEach((b,i)=>{b.disabled=true;b.classList.toggle('mine',i===m.i);b.classList.toggle('dim',i!==m.a);if(i===m.a)b.insertAdjacentHTML('beforeend','<em>정답</em>')})
  $('qbRight').textContent='맞힌 개수 '+m.right
  $('qbFb').innerHTML=`<div class="qb-fb ${m.ok?'ok':'no'}"><div><strong>${m.ok?'정답입니다!':'아쉽습니다'}</strong> ${m.right&&m.of>1?`<span>지금 ${m.of}명 중 ${m.rank}위</span>`:''}<p>${esc(m.why)}</p></div>
-  <div class="qb-row"><button class="btn qb-big" data-say="${esc(m.say)}">${esc(m.say)} 듣기</button><button class="btn primary qb-big" data-tx="next" id="qbNext">${m.last?'결과 보기':'다음 문제'}</button></div></div>`
+  <div class="qb-row"><button class="btn qb-big" data-say="${esc(m.say)}">${esc(m.say)} 듣기</button><button class="btn primary qb-big" data-qb="go" id="qbNext" style="--t:${m.ok?1.5:5}s">${m.last?'결과 보기':'다음 문제'}</button></div></div>`
  $('qbNext').focus({preventScroll:true});$('qbFb').scrollIntoView({block:'nearest'})
+ clearTimeout(goT);goT=setTimeout(go,m.ok?1500:5000)
 }
 const review=list=>list?.length?`<div><h3>틀린 문제 다시 보기</h3><ol class="qb-list">${list.map(h=>`<li><span class="nm">${h.word?`<span class="qb-mini">${word(h.word)}</span> `:''}${esc(h.q)}<br><b>정답 ${esc(h.ans)}</b> <small>내 답 ${esc(h.mine)}</small><br><small>${esc(h.why)}</small></span><button class="btn" data-say="${esc(h.say)}">듣기</button></li>`).join('')}</ol></div>`:''
 function finished(m){
@@ -207,6 +212,7 @@ function act(e){
  if(b.dataset.o!==undefined&&view==='q')return choose(+b.dataset.o)
  if(b.dataset.tx)return tx({op:b.dataset.tx})
  if(b.dataset.kick){if(b.classList.contains('ask'))tx({op:'kick',id:+b.dataset.kick});else{const n=b.textContent;b.classList.add('ask');b.textContent='내보내기?';setTimeout(()=>{if(b.isConnected){b.classList.remove('ask');b.textContent=n}},2500)}return}
+ if(b.dataset.say&&view==='q'){clearTimeout(goT);$('qbNext')?.classList.add('hold')}
  const a=b.dataset.qb
  if(a==='exit'){if(!st?.token)drop();close()}
  else if(a==='home')close()
@@ -216,6 +222,7 @@ function act(e){
  else if(a==='edit')setup(true)
  else if(a==='lobby'){view='';drawLobby()}
  else if(a==='hear')say(q.say)
+ else if(a==='go')go()
  else if(a==='flip'){solve=!solve;if(solve)tx({op:'next'});else board()}
  else if(a==='stop'){if(b.dataset.sure)tx({op:'stop'});else{b.dataset.sure=1;b.textContent='정말 끝내기';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='끝내기'}},2500)}}
  else if(a==='test')say('Hello! Can you hear me?')
