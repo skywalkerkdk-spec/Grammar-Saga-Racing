@@ -1,14 +1,16 @@
 import {Race} from './race.ts'
 import {at,fork} from './track.ts'
 import {fieldSize} from './lesson.ts'
-export function grid(count=fieldSize-1){
- return Array.from({length:count},(_,n)=>{
- const slot=n<2?n:n+1
+export function slotPose(r:Race,slot:number){
  const lane=2.55*(slot%5-2)
- const r=new Race(3)
  r.i=r.safe=3+Math.floor(slot/5)*3
  r.yaw=at(r.i).yaw
  r.p.copy(at(r.i).p).addScaledVector(at(r.i).r,lane)
+}
+export function grid(count=fieldSize-1){
+ return Array.from({length:count},(_,n)=>{
+ const r=new Race(3)
+ slotPose(r,n<2?n:n+1)
  return r
  })
 }

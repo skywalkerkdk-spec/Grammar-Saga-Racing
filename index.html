@@ -341,6 +341,35 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 #watchBar #watchLead{background:#ffd544;color:#13203f}
 body.watching #wheel,body.watching #brake,body.watching #slide,body.watching #fire,body.watching #itemTray,body.watching #reset,body.watching #mirror,body.watching #speed{display:none!important}
 #watchBar[hidden],#roomBadge[hidden],#forceStart[hidden],#watchToggle[hidden]{display:none!important}
+#qualify{position:fixed;inset:0;z-index:40;background:#081433f2;display:flex;align-items:center;justify-content:center;color:#fff}
+#qualify[hidden]{display:none}
+#qualify .qBox{width:min(720px,94vw);text-align:center}
+#qualify h2{margin:0 0 10px;font-size:clamp(24px,5vw,40px)}#qualify h2 small{display:block;font-size:14px;color:#bcd4f5;font-weight:normal}
+#qualify .qTop{display:flex;justify-content:space-between;font:bold 16px Arial;color:#ffe07a}
+#qualify .qTrack{display:block;height:8px;background:#22355f;border-radius:6px;margin:6px 0 16px;overflow:hidden}
+#qualifyBar{display:block;height:100%;width:100%;background:#4aedcf;transition:width .1s linear}
+#qualifyType,#quickType{font-size:14px;color:#9fd8ff;margin-bottom:6px}
+#qualifyPrompt{font-size:clamp(20px,4.6vw,32px);line-height:1.4;margin-bottom:18px;word-break:keep-all}
+#qualifyPrompt b,#quickPrompt b{color:#ffd544}
+#qualifyChoices,#quickChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+#qualifyChoices button{min-height:64px;font-size:clamp(18px,4vw,26px);border-radius:14px;background:#2b4470;color:#fff}
+#qualifyChoices button.right,#quickChoices button.right{background:#2fbf71}
+#qualifyChoices button.wrong,#quickChoices button.wrong{background:#b83a4b}
+#qualifyDone{font-size:clamp(18px,4vw,26px);line-height:1.6;margin-top:20px}#qualifyDone b{color:#ffd544;font-size:1.4em}
+#quickBtn{position:absolute;left:4%;bottom:calc(5% + min(25vw,120px) + 14px);min-height:52px;padding:6px 14px;border-radius:14px;background:#ff8a3d;color:#fff;font:bold 16px Arial;z-index:5;line-height:1.15}
+#quickBtn small{display:block;font-size:11px;opacity:.9}
+#quickBtn:disabled{opacity:.45}
+#quickCard{position:absolute;left:50%;top:22%;transform:translateX(-50%);width:min(560px,92vw);background:#0d1f47f2;border:2px solid #ff8a3d;border-radius:18px;padding:12px 14px 16px;color:#fff;text-align:center;z-index:8;overflow:hidden}
+#quickCard[hidden]{display:none}
+#quickCard.good{border-color:#2fbf71}#quickCard.bad{border-color:#b83a4b}
+#quickPrompt{font-size:clamp(18px,4.4vw,26px);line-height:1.35;margin-bottom:12px;word-break:keep-all}
+#quickChoices button{min-height:58px;font-size:clamp(18px,4.4vw,24px);border-radius:12px;background:#2b4470;color:#fff}
+#quickBar{position:absolute;left:0;bottom:0;height:5px;width:100%;background:#ff8a3d}
+body.autopilot #wheel,body.autopilot #slide,body.autopilot #brake,body.autopilot #fire{opacity:.25;pointer-events:none}
+body.watching #quickBtn{display:none}
+@media(max-height:500px){#quickBtn{bottom:auto;top:142px;left:12px;min-height:40px;font-size:14px}#quickCard{top:12%}#qualify h2{font-size:22px;margin-bottom:4px}#qualifyPrompt{margin-bottom:10px}#qualifyChoices button{min-height:48px}}
+body.noQuiz #quickBtn,body.noQuiz #quickCard{display:none!important}
+#quickPrompt b,#qualifyPrompt b{font-size:inherit;font-weight:bold}
 </style>
 <dialog id="guide" aria-labelledby="guideTitle">
 <header><h2 id="guideTitle">레이싱 도감</h2><button hidden id="guideBack">← 합성법</button><button id="guideClose" aria-label="도감 닫기">×</button></header>
@@ -348,6 +377,7 @@ body.watching #wheel,body.watching #brake,body.watching #slide,body.watching #fi
 <nav id="guideTabs" aria-label="도감 분류"></nav>
 <div id="guideScroll" tabindex="0"><div id="guideNote"></div><div id="guideList"></div></div>
 </dialog>
+<div id="qualify" hidden><div class="qBox"><h2>🏁 예선 <small>맞힌 개수로 출발 순서가 정해집니다</small></h2><div class="qTop"><span id="qualifyCount"></span><span id="qualifyTime"></span></div><i class="qTrack"><i id="qualifyBar"></i></i><div id="qualifyCard"><div id="qualifyType"></div><div id="qualifyPrompt"></div><div id="qualifyChoices"></div></div><div id="qualifyDone" hidden></div></div></div>
 <dialog id="raceMenu"  aria-label="경기 메뉴"><h3>경기 메뉴</h3><p id="menuNote"></p><div class="menuBtns"><button id="menuResume">▶ 계속 달리기</button><button data-guide>레이싱 도감</button><button id="menuSheet">📋 결과지 보기</button><button id="menuEnd">⏹ 경기 종료 (전원)</button><button id="menuLeave">🚪 나가기</button></div></dialog>
 <dialog id="login" aria-labelledby="loginTitle"><form method="dialog"><h3 id="loginTitle">계정 로그인 · 새로 만들기</h3><p>그래머 사가 계정이 있으면 같은 이름·비밀번호로 로그인하세요. 처음이면 이름과 비밀번호를 정해 <b>새 계정 만들기</b>를 누르세요. 코인과 캐릭터가 계정에 저장되고, 그래머 사가에서도 같은 계정을 씁니다.</p><input id="loginName" placeholder="이름" autocomplete="username" maxlength="24"><input id="loginPw" type="password" placeholder="비밀번호" autocomplete="current-password"><div id="loginMsg"></div><menu><button id="loginCancel" value="cancel" formnovalidate>닫기</button><button id="loginNew" type="button">새 계정 만들기</button><button id="loginGo" type="button">로그인</button></menu></form></dialog>
 <dialog id="shop" aria-labelledby="shopTitle">
@@ -364,7 +394,7 @@ body.watching #wheel,body.watching #brake,body.watching #slide,body.watching #fi
 <span><kbd>Esc</kbd><span id="escAction">일시정지</span></span>
 <label>배기음<input type="range" id="engineVolume" min="0" max="100" step="5" value="25" aria-label="배기음 크기"><output id="engineValue" for="engineVolume">25%</output></label>
 </aside>
-<div id="hud" hidden><canvas id="itemEffects"></canvas><div id="itemTray" hidden></div><div id="itemNotice" hidden></div><div id="contact"></div><div id="warning"></div><div id="quiz"></div><div id="linkstate"></div><div id="stats"></div><canvas id="map" width="240" height="240"></canvas><div id="speed"></div><div id="place"></div><div id="roomBadge" hidden></div><div id="watchBar" hidden><button id="watchPrev">◀</button><span id="watchWho"></span><button id="watchNext">▶</button><button id="watchLead">1위</button></div><button id="pause">Ⅱ</button><button id="reset">복귀</button><button id="audio">소리 켬</button><button id="mirror">미러</button><button id="wheel">◀ ⊕ ▶</button><button id="brake">감속<br>후진</button><button id="slide">드리프트</button><button id="fire">BOOST</button><div id="msg"></div></div>
+<div id="hud" hidden><canvas id="itemEffects"></canvas><div id="itemTray" hidden></div><div id="itemNotice" hidden></div><div id="contact"></div><div id="warning"></div><div id="quiz"></div><div id="linkstate"></div><div id="stats"></div><canvas id="map" width="240" height="240"></canvas><div id="speed"></div><div id="place"></div><div id="roomBadge" hidden></div><button id="quickBtn" title="Q 키">📝 문제 부스터<small>정답 <span id="quickHits">0</span></small></button><div id="quickCard" hidden><div id="quickType"></div><div id="quickPrompt"></div><div id="quickChoices"></div><i id="quickBar"></i></div><div id="watchBar" hidden><button id="watchPrev">◀</button><span id="watchWho"></span><button id="watchNext">▶</button><button id="watchLead">1위</button></div><button id="pause">Ⅱ</button><button id="reset">복귀</button><button id="audio">소리 켬</button><button id="mirror">미러</button><button id="wheel">◀ ⊕ ▶</button><button id="brake">감속<br>후진</button><button id="slide">드리프트</button><button id="fire">BOOST</button><div id="msg"></div></div>
 <div id="panel"><small>GRAMMAR SAGA　 /　 RACING</small><h1>GRAMMAR<br>SAGA <em>RACING</em></h1><div id="info">크로노 마을　·　25대 스피드전 · 3 LAP</div><div id="options"><canvas id="route" width="240" height="240" aria-label="선택한 코스 경로"></canvas><select aria-label="코스" id="course"></select><select aria-label="경기 모드" id="mode"><option value="english">영어 그랑프리</option><option value="speed">스피드전</option></select><label id="difficulty">문제 난이도 <select id="level" aria-label="문제 난이도"><option value="1">Beginner</option><option value="2">Intermediate</option><option value="3">Expert</option></select></label></div><div hidden id="teamResult"></div><div hidden id="review"></div><section id="selection" aria-label="현재 탑승 캐릭터"><img id="driverIcon" alt=""><div><strong id="driverName"></strong><span id="driverCoins"></span><button id="accountBtn" type="button"></button></div><div class="driverActions"><button id="shopOpen">캐릭터 상점</button><button data-guide>레이싱 도감</button></div></section><button id="pauseGuide" data-guide>레이싱 도감</button><button id="multi">온라인 대전　2~26명</button>
 <div id="net" hidden>
 <div id="enter">

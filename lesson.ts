@@ -1,4 +1,6 @@
-import {gates} from './track.ts'
+import {quizGates,QUIZ_APPROACH} from './track.ts'
+export const PER_LAP=6
+export const QUALIFY_COUNT=8,QUALIFY_MS=25000
 export type Question={id:string,grade:number,type:string,prompt:string,choices:string[],answer:string,solution:string,why:string}
 export const fieldSize=25
 export function lane(x:number,count:number){
@@ -10,10 +12,34 @@ export class Lesson{
  log:{q:Question,pick:string,ok:boolean}[]=[]
  effect=0
  get active(){return this.deck[this.log.length]}
- get gate(){return gates[this.log.length%3]}
+ get gate(){return quizGates[this.log.length%PER_LAP]}
  zone(i:number,lap:number){
- return !!this.active&&lap===1+Math.floor(this.log.length/3)&&i>=this.gate-220&&i<=this.gate
+ return !!this.active&&lap===1+Math.floor(this.log.length/PER_LAP)&&i>=this.gate-QUIZ_APPROACH&&i<=this.gate
  }
+ // ---- Autopilot booster: a short question while the kart drives itself; a right answer fires a boost ----
+ short:Question[]=[]
+ quickLog:{q:Question,pick:string,ok:boolean}[]=[]
+ qualLog:{q:Question,pick:string,ok:boolean}[]=[]
+ quick:{q:Question,left:number}|null=null
+ static QUICK_FRAMES=270
+ canQuick(i:number,lap:number){return !this.quick&&this.quickLog.length<this.short.length-QUALIFY_COUNT&&!this.zone(i,lap)}
+ startQuick(){
+  const q=this.short[this.quickLog.length]
+  this.quick={q,left:Lesson.QUICK_FRAMES}
+  return q
+ }
+ answerQuick(pick:string){
+  if(!this.quick)return null
+  const q=this.quick.q,ok=pick===q.answer
+  this.quickLog.push({q,pick,ok});this.quick=null
+  return {ok,answer:q.answer}
+ }
+ tickQuick(i:number,lap:number){
+  if(!this.quick)return
+  if(--this.quick.left<=0||this.zone(i,lap))this.answerQuick('미선택')
+ }
+ // Qualifier questions come from the far end of the short deck so they never meet the booster ones.
+ get qualifier(){return this.short.slice(-QUALIFY_COUNT).reverse()}
  grade(x:number){
  const q=this.active
  const pick=q.choices[lane(x,q.choices.length)]??'미선택'

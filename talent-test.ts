@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {Race} from './race.ts'
 import {ItemRace} from './items.ts'
 import {talents} from './talents.ts'
-import {gates} from './track.ts'
+import {quizGates as gates} from './track.ts'
 
 assert.equal(talents.length,44)
 for(const [id,t] of talents.entries()){

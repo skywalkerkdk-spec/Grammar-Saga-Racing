@@ -1,7 +1,7 @@
 import {categories,categoryNames,difficulty,instructions,levels} from './levels'
 import {courses,course,title,signatures} from './courses'
 import {N,road} from './track'
-import {dealField,lane,type Question} from './learning'
+import {dealField,dealShort,lane,PER_LAP,type Question} from './learning'
 import {showGate} from './world'
 import {$} from './input'
 import type {Race} from './race'
@@ -33,6 +33,7 @@ export function begin(racers:Race[],practice?:Question[]){
  }
  const decks=mode.value==='english'?dealField(crypto.getRandomValues(new Uint32Array(1))[0],racers.length,getLevel()):[]
  racers.forEach((r,i)=>r.lesson.deck=decks[i]??[])
+ if(decks.length)racers[0].lesson.short=dealShort(crypto.getRandomValues(new Uint32Array(1))[0],getLevel(),60)
  $('review').hidden=true
 }
 const preview=$('route') as HTMLCanvasElement
@@ -45,13 +46,13 @@ for(const q of road)if(q.w<4.5)brush.fillRect(mx(q.p.x)-2,mz(q.p.z)-2,4,4)
 brush.fillStyle='#ffce37';brush.beginPath();brush.arc(mx(road[0].p.x),mz(road[0].p.z),10,0,Math.PI*2);brush.fill()
 let shown=''
 export function quiz(r:Race,racing:boolean){
- const l=r.lesson,q=l.active,k=l.log.length%3
+ const l=r.lesson,q=l.active,k=l.log.length%PER_LAP
  const visible=racing&&l.zone(r.i,r.lap.number)
  const choice=visible?lane(r.side,q.choices.length):-1
  showGate(visible?k:-1,visible?q.choices:[],choice)
  const box=$('quiz')
  const prev=l.log.at(-1)
- const html=visible?'<b>'+levels[q.grade]+' · '+instructions[categories.indexOf(q.type)]+'　'+(l.log.length+1)+'/9　·　'+Math.max(0,l.gate-r.i)+' m · 개인 문제</b><div>'+q.prompt.replace(/\[([^\]]+)\]/g,'<mark>$1</mark>')+'</div><section>'+q.choices.map((x,i)=>'<span class="'+(choice===i?'chosen':'')+'">'+x+'</span>').join('')+'</section>':racing&&prev&&l.effect?'<b>'+(prev.ok?'정답 · 가속':'오답 · 감속')+'</b><div>'+prev.q.solution+'</div>':''
+ const html=visible?'<b>'+levels[q.grade]+' · '+instructions[categories.indexOf(q.type)]+'　'+(l.log.length+1)+'/'+PER_LAP*3+'　·　'+Math.max(0,l.gate-r.i)+' m · 개인 문제</b><div>'+q.prompt.replace(/\[([^\]]+)\]/g,'<mark>$1</mark>')+'</div><section>'+q.choices.map((x,i)=>'<span class="'+(choice===i?'chosen':'')+'">'+x+'</span>').join('')+'</section>':racing&&prev&&l.effect?'<b>'+(prev.ok?'정답 · 가속':'오답 · 감속')+'</b><div>'+prev.q.solution+'</div>':''
  if(html!==shown){box.innerHTML=html;shown=html}
  document.body.classList.toggle('asking',!!html)
 }

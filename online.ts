@@ -9,6 +9,7 @@ import {$,input} from './input'
 import {course,title} from './courses'
 import * as sound from './sound'
 import {names} from './portraits'
+import * as drills from './drills'
 export const hosted=location.pathname.endsWith('/online.html')
 export let online=hosted
 export let aiCount=24,aiSkill=0
@@ -86,6 +87,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  if(m.error){fail(m.error);ws.close();return}
  if(m.notice){notify(m.notice);return}
  if(m.op==='joined'){
+ drills.bindQuick(()=>send({op:'quick'}));document.body.classList.toggle('noQuiz',!m.english)
  sound.prepareMusic(m.music)
  $('musicTitle').textContent='♫ '+tracks.find(t=>t.id===m.music)?.title
  teams=m.teams;myTeam=m.team;aiSkill=m.aiSkill??0
@@ -153,6 +155,18 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  $('teamResult').textContent='팀 최종 순위　'+m.scores.map((x:any)=>x.place+'위 '+x.team+'팀 '+x.score.toFixed(2)+'점').join('　')
  }
  if(m.op==='report')showReport(m,()=>send({op:'end'}))
+ if(m.op==='qualify'){
+  $('panel').style.display='none';$('hud').hidden=true
+  drills.resetQuick();drills.bindQuick(()=>send({op:'quick'}))
+  drills.startQualify(m.questions??[],m.until,(k,pick)=>send({op:'qa',k,pick}),!!m.watch)
+ }
+ if(m.op==='qres')drills.qualifyResult(m.ok,m.answer)
+ if(m.op==='grid'){
+  const mine=m.places.find((x:any)=>x.no===me)
+  drills.gridResult(mine?.place??null,mine?.ok??0,m.of,m.places.length)
+ }
+ if(m.op==='quick')drills.showQuick(m.q,m.frames,pick=>send({op:'quickAnswer',pick}))
+ if(m.op==='quickRes')drills.quickResult(m.ok,m.answer,!!m.timeout)
  if(m.op==='state')update(m)
  }
  socket.onclose=e=>{

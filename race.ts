@@ -88,6 +88,11 @@ export class Race{
  this.velocity.setScalar(0)
  this.speed=this.steer=this.stuck=0
  }
+ answerQuick(pick:string){
+ const r=this.lesson.answerQuick(pick)
+ if(r?.ok){this.boost=Math.max(this.boost,150);this.turbo=0;this.bag.say('정답! 부스터 발사')}
+ return r
+ }
  step(turn:number,brake=false,slide=false,fire=false,reverse=false){
  if(this.lap.done)return
  this.ticks++
@@ -100,6 +105,7 @@ export class Race{
  }
  this.steer+=Math.max(-1/9,Math.min(1/9,turn-this.steer))
  const l=this.lesson,zone=l.zone(this.i,this.lap.number)
+ l.tickQuick(this.i,this.lap.number)
  const held=zone||!!l.effect
  if(!held&&this.turbo)this.turbo--
  if(!held&&this.boost)this.boost--
@@ -124,7 +130,7 @@ export class Race{
  const fast=ground==='마력로'||ground==='용암석'||ground==='돌길'||ground==='물길'&&pass==='water'||ground==='빙판'&&pass==='ice'
  const bonus=pass==='straight'&&Math.abs(this.steer)<.08?1:this.bag.drafting?1.5:0
  const cruise=28+((stats?.[0]??6)-6)*.25+bonus+(fast?2:drag?-3:0)
- const cap=zone?24:this.bag.slow?10:this.bag.slip?15:l.effect>0?36:l.effect<0?18:this.boost?36:this.turbo?32:cruise
+ const cap=zone?19:this.bag.slow?10:this.bag.slip?15:l.effect>0?36:l.effect<0?18:this.boost?36:this.turbo?32:cruise
  // Replace auto-throttle with drag during the slide. Prolonged slides lose more grip.
  const loss=.12+.18*Math.min(1,Math.max(0,(this.drift-60)/90))
  const accel=7+((stats?.[1]??6)-6)*.25+((pass==='start'&&this.ticks<240)||(pass==='recovery'&&this.speed<14)?2:0)

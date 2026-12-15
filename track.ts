@@ -31,6 +31,9 @@ export const gates=routes.slice(0,3).map(part=>{
  const [x,z]=part[part.length-2]
  return closest(x,z)
 })
+// Two questions per approach: a first gate 110 m before each original gate, then the gate itself (6 per lap).
+export const QUIZ_APPROACH=110
+export const quizGates=gates.flatMap(g=>[g-QUIZ_APPROACH,g])
 export const bridgeEnd=gates[1]+7
 export const jumpAt=gates[1]-310
 // Keep takeoff, landing and special pavement outside the 220 m question approaches.

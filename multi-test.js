@@ -15,6 +15,7 @@ async function join(options){
  if(m.op==='podium')user.scores=m.scores
  if(m.op==='report')user.report=m
  if(m.op==='lobby')user.room=m
+ if(m.op==='qualify'&&m.questions)m.questions.forEach((q,k)=>ws.send(JSON.stringify({op:'qa',k,pick:q.choices[0]}))) // finish the qualifier at once
  if(m.op==='state'){
  m.bag??=user.state?.bag // the server sends the item bag only when it changes
  m.hazards??=[]

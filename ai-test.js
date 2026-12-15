@@ -20,4 +20,4 @@ for(let t=0;t<60000&&field.some(r=>!r.lap.done);t++){
  field.forEach((r,i)=>driveBot(r,i,0,items))
  contacts(field);items.tick()
 }
-assert(field.every(r=>r.lap.done&&r.lesson.log.length===9))
+assert(field.every(r=>r.lap.done&&r.lesson.log.length===18))

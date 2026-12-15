@@ -3,7 +3,7 @@ import {contacts} from './contact.ts'
 import {Race} from './race.ts'
 import {ItemRace} from './items.ts'
 import {deal} from './learning.ts'
-import {at,gates} from './track.ts'
+import {at,quizGates as gates} from './track.ts'
 import {grid} from './ai.ts'
 for(const n of [0,1,7,24])assert.equal(grid(n).length,n)
 const player=new Race(),mate=new Race(),rival=new Race()

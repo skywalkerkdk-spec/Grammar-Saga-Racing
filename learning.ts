@@ -29,41 +29,110 @@ const pools=[1,2,3].map(grade=>{
  advanced.filter(q=>q.type==='role'),patterns,advanced.filter(q=>q.type==='vocab'),edits.filter(q=>grade!==3||q.answer.toLowerCase() in opposite),...(grade===3?[edits.filter(q=>!(q.answer.toLowerCase() in opposite))]:[])]
 })
 if(bank.length&&pools.some(groups=>groups.some(p=>p.length<52)))throw Error('Insufficient questions '+pools.map(g=>g.map(p=>p.length)))
+// Short questions (OX, 2-choice vocab and grammar) for the qualifier and the autopilot booster.
+const shortPools=[1,2,3].map(grade=>{
+ const ox=bank.filter(q=>q.grade===grade&&q.type==='ox')
+ const vocab=bank.filter(q=>q.grade===grade&&q.type==='vocab'&&q.choices.length>=2)
+ const grammar=bank.filter(q=>q.grade===grade&&q.type==='grammar'&&q.choices.length>=2&&q.prompt.split(/\s+/).length<=10&&/_{3,}/.test(q.prompt))
+ return {ox,vocab,grammar}
+})
+const topic=(q:Question)=>q.id.replace(/\d+$/,'')
+function rng(seed:number){
+ return {
+  shuffle<T>(a:T[]){
+   for(let i=a.length-1;i>0;i--){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    const j=Math.floor(seed/4294967296*(i+1))
+    ;[a[i],a[j]]=[a[j],a[i]]
+   }
+   return a
+  }
+ }
+}
+// Lane questions per racer: 6 per lap x 3 laps. Grammar is spread over different grammar points and
+// error-correction items over different wrong words, so one race does not repeat the same idea.
+export const deckSize=18
 export function dealField(seed:number,size=fieldSize,level=1){
- function shuffle<T>(a:T[]){
- for(let i=a.length-1;i>0;i--){
- seed=(Math.imul(seed,1664525)+1013904223)>>>0
- const j=Math.floor(seed/4294967296*(i+1))
- ;[a[i],a[j]]=[a[j],a[i]]
- }
- return a
- }
- const groups=pools[difficulty(level)-1].map(pool=>shuffle([...pool]))
+ const {shuffle}=rng(seed)
+ const grade=difficulty(level)
+ const groups=pools[grade-1].map(pool=>shuffle([...pool]))
+ const oxPool=shuffle([...shortPools[grade-1].ox])
+ const topics=new Map<string,Question[]>()
+ for(const q of groups[0]){const k=topic(q);if(!topics.has(k))topics.set(k,[]);topics.get(k)!.push(q)}
+ const topicOrder=shuffle([...topics.keys()])
+ let topicAt=0
  const seen=new Set<string>()
- return Array.from({length:size},()=>shuffle([0,0,1,1,2,3,4,level===3?6:4,5]).map(type=>{
- const pool=groups[type===5?2:type===6?5:type]
- let q=pool.pop()
- while(q&&seen.has(q.prompt))q=pool.pop()
- if(!q)throw Error('Question bank exhausted')
- seen.add(q.prompt)
- let choices=[...q.choices]
- if(type===1){
- const specific=['직접목적어','간접목적어','목적격보어']
- const roles=specific.includes(q.answer)?[...specific,'주어','동사','수식어']:['주어','동사','목적어','보어','수식어']
- choices=[q.answer,...shuffle(roles.filter(x=>x!==q!.answer)).slice(0,level===1?3:4)]
+ const mix=[0,0,0,0,0,1,1,1,2,3,3,3,4,4,5,7,7,level===3?6:4]
+ return Array.from({length:size},()=>{
+  const usedTopics=new Set<string>(),usedWrong=new Set<string>()
+  return shuffle([...mix]).map(type=>{
+   let q:Question|undefined
+   if(type===0){
+    for(let tries=0;tries<topicOrder.length*2&&!q;tries++){
+     const k=topicOrder[topicAt++%topicOrder.length],list=topics.get(k)!
+     if(usedTopics.has(k)&&tries<topicOrder.length)continue
+     while(list.length&&!q){const c=list.pop()!;if(!seen.has(c.prompt))q=c}
+     if(q)usedTopics.add(k)
+    }
+   }else if(type===7){
+    while(oxPool.length&&!q){const c=oxPool.pop()!;if(!seen.has(c.prompt))q=c}
+   }else{
+    const pool=groups[type===5?2:type===6?5:type]
+    const skipped:Question[]=[]
+    while(pool.length&&!q){
+     const c=pool.pop()!
+     if(seen.has(c.prompt))continue
+     if(c.type==='edit'&&usedWrong.has(c.answer.toLowerCase())){skipped.push(c);continue}
+     q=c
+    }
+    pool.push(...skipped)
+    if(q?.type==='edit')usedWrong.add(q.answer.toLowerCase())
+   }
+   if(!q)throw Error('Question bank exhausted')
+   seen.add(q.prompt)
+   let choices=[...q.choices]
+   if(type===1){
+    const specific=['직접목적어','간접목적어','목적격보어']
+    const roles=specific.includes(q.answer)?[...specific,'주어','동사','수식어']:['주어','동사','목적어','보어','수식어']
+    choices=[q.answer,...shuffle(roles.filter(x=>x!==q!.answer)).slice(0,level===1?3:4)]
+   }
+   if(type===2)choices=[...patterns]
+   if(type===5){
+    const answer=structures[patterns.indexOf(q.answer)]
+    return {...q,type:'core',answer,choices:shuffle([...structures]),solution:answer+' · '+q.solution}
+   }
+   if(q.type==='edit'){
+    const words=shuffle(choices).slice(0,level===1?3:4)
+    const order=q.prompt.match(/[a-z]+(?:'[a-z]+)?/gi)!
+    choices=[...words,q.answer].sort((a,b)=>order.indexOf(a)-order.indexOf(b))
+   }
+   return {...q,choices:q.type==='edit'||q.type==='ox'?choices:shuffle(choices)}
+  })
+ })
+}
+// A racer's short questions: OX, vocab and grammar in rotation, grammar points varied, two choices each.
+export function dealShort(seed:number,level=1,count=60):Question[]{
+ const {shuffle}=rng(seed^0x5bd1e995)
+ const p=shortPools[difficulty(level)-1]
+ const ox=shuffle([...p.ox]),vocab=shuffle([...p.vocab]),grammar=shuffle([...p.grammar])
+ const out:Question[]=[],seen=new Set<string>(),recent:string[]=[]
+ const two=(q:Question)=>{const wrong=shuffle(q.choices.filter(c=>c!==q.answer))[0];return {...q,choices:shuffle([q.answer,wrong])}}
+ for(let k=0;out.length<count&&k<count*4;k++){
+  const kind=k%3,list=kind===0?ox:kind===1?vocab:grammar
+  let q:Question|undefined
+  const skipped:Question[]=[]
+  while(list.length&&!q){
+   const c=list.pop()!
+   if(seen.has(c.prompt))continue
+   if(kind===2&&recent.includes(topic(c))&&list.length>10){skipped.push(c);continue}
+   q=c
+  }
+  list.unshift(...skipped)
+  if(!q)continue
+  seen.add(q.prompt)
+  if(kind===2){recent.push(topic(q));if(recent.length>4)recent.shift()}
+  out.push(kind===0?q:two(q))
  }
- if(type===2)choices=[...patterns]
- if(type===5){
- const answer=structures[patterns.indexOf(q.answer)]
- return {...q,type:'core',answer,choices:shuffle([...structures]),solution:answer+' · '+q.solution}
- }
- if(q.type==='edit'){
- const words=shuffle(choices).slice(0,level===1?3:4)
- const prompt=q.prompt
- const order=prompt.match(/[a-z]+(?:'[a-z]+)?/gi)!
- choices=[...words,q.answer].sort((a,b)=>order.indexOf(a)-order.indexOf(b))
- }
- return {...q,choices:q.type==='edit'?choices:shuffle(choices)}
- }))
+ return out
 }
 export function deal(seed:number){return dealField(seed,1)[0]}

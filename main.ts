@@ -18,7 +18,9 @@ import * as T from 'three'
 import {scene,models,celebrate,prepareField,rivals,tagRival,setSpriteRiders,pixelLook,faceRiders,faceKarts} from './world'
 import * as sound from './sound'
 import portraits,{names} from './portraits'
-import {grid,pilot,driveBot} from './ai'
+import {grid,pilot,driveBot,slotPose,skillFor} from './ai'
+import * as drills from './drills'
+import {QUALIFY_COUNT,QUALIFY_MS} from './lesson'
 import {Race} from './race'
 import {at,nearest,road,fork,bridgeEnd} from './track'
 import {$,input} from './input'
@@ -309,15 +311,16 @@ $('go').onclick=async()=>{
  sound.unlockMusic()
  if(paused&&state==='run')sound.playMusic(car.ticks/60)
  if(!paused){
- let practice
+ let practice,shortDeck:any
  if(net.hosted&&($('mode') as HTMLSelectElement).value==='english'){
  const controls=document.querySelectorAll<HTMLButtonElement|HTMLSelectElement>('#enter button,#enter select,#go')
  controls.forEach(b=>b.disabled=true)
  $('notice').textContent='영어 문제 준비 중…'
  try{
  const res=await fetch('/practice',{method:'POST',headers:{'X-Level':String(getLevel())},signal:AbortSignal.timeout(10000)})
- practice=await res.json()
- if(!res.ok||!Array.isArray(practice)||practice.length!==9)throw Error()
+ const data=await res.json()
+ practice=Array.isArray(data)?data:data?.deck;shortDeck=data?.short
+ if(!res.ok||!Array.isArray(practice)||practice.length!==18)throw Error()
  $('notice').textContent=''
  }catch{
  if(state==='done')$('info').textContent='문제를 불러오지 못했습니다. 다시 시도하세요.'
@@ -326,7 +329,9 @@ $('go').onclick=async()=>{
  }finally{controls.forEach(b=>b.disabled=false)}
  }
  receipt=crypto.randomUUID?.()||String(Date.now());choose(selected)
- bots=grid(net.aiCount);prepareField(selected,bots.length);car=new Race(3);car.equip(selected);bots.forEach((r,i)=>r.equip((selected+(i+1)*17)%44));begin([car,...bots],practice);items=new ItemRace([car,...bots]);count=180;state='count';heading=car.yaw
+ bots=grid(net.aiCount);prepareField(selected,bots.length);car=new Race(3);car.equip(selected);bots.forEach((r,i)=>r.equip((selected+(i+1)*17)%44));begin([car,...bots],practice);if(Array.isArray(shortDeck))car.lesson.short=shortDeck;items=new ItemRace([car,...bots]);count=180;state='count';heading=car.yaw
+ drills.resetQuick();drills.bindQuick(localQuick);document.body.classList.toggle('noQuiz',!car.lesson.deck.length)
+ if(car.lesson.short.length>=QUALIFY_COUNT)localQualify()
  }
  sound.themeMusic();document.querySelectorAll("body>.finishConfetti").forEach(e=>e.remove())
  paused=false;input.clear();last=acc=0
@@ -359,6 +364,42 @@ $('pause').onclick=()=>{
 onblur=()=>{if(net.online)input.clear();else if(!paused)$('pause').click()}
 document.onvisibilitychange=()=>{if(document.hidden){sound.stop();sound.pauseMusic()}else if(!paused&&state==='run')sound.playMusic(car.ticks/60);last=acc=0;if(document.hidden&&!paused&&!net.online)$('pause').click()}
 $('reset').onclick=()=>{if(net.online){net.recover();return}if(state==='run'&&!paused){car.recover();heading=car.yaw}}
+ // ---- Local race: qualifier and autopilot booster (online the server does this) ----
+function localQualify(){
+ state='qualify'
+ const questions=car.lesson.qualifier,began=performance.now()
+ let ok=0,k=0,done=false
+ const finish=()=>{
+  if(done)return;done=true
+  const time=performance.now()-began
+  // AI scores use the same rule as the server
+  let ahead=0
+  bots.forEach((_,n)=>{
+   const rate=[0,.45,.65,.85][skillFor(net.aiSkill,n)]
+   let s=0;for(let j=0;j<QUALIFY_COUNT;j++)if(((n*31+j*17)%100)/100<rate)s++
+   const t=QUALIFY_MS*(.55+((n*13)%40)/100)
+   if(s>ok||s===ok&&t<time)ahead++
+  })
+  slotPose(car,ahead);heading=car.yaw
+  bots.forEach((b,n)=>slotPose(b,n<ahead?n:n+1))
+  drills.gridResult(ahead+1,ok,QUALIFY_COUNT,bots.length+1)
+  setTimeout(()=>{if(state==='qualify'){state='count';count=180}},2600)
+ }
+ drills.startQualify(questions,QUALIFY_MS,(index,pick)=>{
+  const q=questions[index],right=pick===q.answer
+  if(right)ok++
+  k++
+  car.lesson.qualLog=(car.lesson.qualLog||[]).concat({q,pick,ok:right})
+  drills.qualifyResult(right,q.answer)
+  if(k>=questions.length)setTimeout(finish,900)
+ })
+ setTimeout(finish,QUALIFY_MS)
+}
+function localQuick(){
+ if(net.online||state!=='run'||!car.lesson.canQuick(car.i,car.lap.number))return
+ const q=car.lesson.startQuick()
+ drills.showQuick(q,car.lesson.quick!.left,pick=>{const r=car.answerQuick(pick);if(r)drills.quickResult(r.ok,r.answer)})
+}
 function tick(auto=false){
  if(net.online){
  if(state!=='count'&&state!=='run')return
@@ -373,8 +414,11 @@ function tick(auto=false){
  }
  if(state==='count'){if(count%60===0)sound.startSignal(false);if(--count===0){state='run';sound.playMusic(0);sound.startSignal(true)};return}
  if(state!=='run')return
+ const asked=car.lesson.quickLog.length
  if(import.meta.env.DEV&&auto)pilot(car,0)
+ else if(car.lesson.quick)driveBot(car,0,3)
  else car.step(input.turn,input.brake,input.slide,input.fire,true)
+ if(car.lesson.quickLog.length>asked&&!car.lesson.quick&&car.lesson.quickLog.at(-1)!.pick==='미선택')drills.quickResult(false,car.lesson.quickLog.at(-1)!.q.answer,true)
  bots.forEach((bot,i)=>driveBot(bot,i,net.aiSkill,items))
  contacts(items.cars)
  items.tick()
@@ -392,6 +436,7 @@ function draw(){
  const {p,yaw,i,speed,steer}=car
  const racing=state==='run'||state==='count'
  quiz(car,racing&&!net.watching)
+ drills.setQuickEnabled(state==='run'&&!paused&&!car.lap.done&&!net.watching&&!car.lesson.zone(car.i,car.lap.number)&&(net.online||car.lesson.short.length>QUALIFY_COUNT))
  const personal=!net.watching&&car.lesson.zone(i,car.lap.number)
  // While the teacher is still driving, the results-sheet button stays out of the way
  document.body.classList.toggle('racing',(state==='run'||state==='count')&&!car.lap.done&&!net.watching)

@@ -158,10 +158,10 @@ sound.toggle()
 sound.startSignal(true)
 assert.equal(played.filter(x=>x==='start').length,9)
 import {deal,Lesson,lane} from './learning.ts'
-import {gates} from './track.ts'
+import {gates,quizGates} from './track.ts'
 const lesson=new Lesson()
 lesson.deck=deal(74)
-assert.equal(new Set(lesson.deck.map(q=>q.id)).size,9)
+assert.equal(new Set(lesson.deck.map(q=>q.id)).size,18)
 for(const q of lesson.deck){
  const n=q.choices.length
  lesson.grade((q.choices.indexOf(q.answer)+.5)*22/n-11)
@@ -180,21 +180,21 @@ function approachGate(i:number){
 }
 approachGate(gates[0]-220)
 while(!racing.lesson.log.length&&racing.ticks<800)pilot(racing,1)
-assert(racing.ticks>=480&&racing.ticks<800)
+assert(racing.ticks>=200&&racing.ticks<500)
 assert.equal(racing.boost,113)
-approachGate(gates[0]-1)
+approachGate(quizGates[0]-1)
 for(let j=0;j<15;j++)racing.step(0)
 assert.equal(racing.lesson.log.length,1)
 import {dealField} from './learning.ts'
 for(let level=1;level<=3;level++)for(let seed=0;seed<100;seed++){
  const decks=dealField(seed,26,level)
- assert.equal(new Set(decks.flat().map(q=>q.id)).size,234)
- assert.equal(new Set(decks.flat().map(q=>q.prompt)).size,234)
+ assert.equal(new Set(decks.flat().map(q=>q.id)).size,468)
+ assert.equal(new Set(decks.flat().map(q=>q.prompt)).size,468)
  for(const deck of decks){
- assert.deepEqual(deck.map(q=>q.type).sort(),['core','edit','edit','grammar','grammar','pattern','role','role','vocab'])
+ assert.deepEqual(deck.map(q=>q.type).sort(),['core','edit','edit','edit','grammar','grammar','grammar','grammar','grammar','ox','ox','pattern','role','role','role','vocab','vocab','vocab'])
  deck.forEach((q,i)=>{
  assert.equal(q.grade,level)
- assert.equal(q.choices.length,['grammar','vocab'].includes(q.type)?3:level===1&&['role','edit'].includes(q.type)?4:5)
+ assert.equal(q.choices.length,q.type==='ox'?2:['grammar','vocab'].includes(q.type)?3:level===1&&['role','edit'].includes(q.type)?4:5)
  assert.equal(new Set(q.choices).size,q.choices.length)
  assert.equal(q.choices.filter(x=>x===q.answer).length,1)
  })
@@ -212,7 +212,7 @@ right.p.x+=1.4;left.velocity.set(6,0,-20);right.velocity.set(-6,0,-20)
 contacts([left,right])
 assert(left.velocity.x<0&&right.velocity.x>0&&left.yaw<right.yaw)
 const ghost=new Race(),hidden=new Race()
-ghost.lesson.deck=deal(9);ghost.i=gates[0]-50
+ghost.lesson.deck=deal(9);ghost.i=quizGates[0]-50
 ghost.p.copy(at(ghost.i).p);hidden.p.copy(ghost.p)
 contacts([ghost,hidden])
 assert(ghost.p.equals(hidden.p))

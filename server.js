@@ -1,5 +1,5 @@
 import {difficulty} from './levels.ts'
-import {dealField} from './learning.ts'
+import {dealField,dealShort} from './learning.ts'
 import {networkInterfaces} from 'node:os'
 import {createServer} from 'node:http'
 import {createReadStream} from 'node:fs'
@@ -31,8 +31,9 @@ const http=createServer(async(req,res)=>{
  return
  }
  if(path==='/practice'&&req.method==='POST'){
- const [deck]=dealField(randomInt(2147483647),1,difficulty(Number(req.headers['x-level'])))
- res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(deck))
+ const level=difficulty(Number(req.headers['x-level']))
+ const [deck]=dealField(randomInt(2147483647),1,level)
+ res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({deck,short:dealShort(randomInt(2147483647),level,60)}))
  return
  }
  if(soundsPage(path,req,res))return
@@ -76,7 +77,8 @@ function room(code,english,level,options){
  const aiCount=Number.isInteger(options.aiCount)?Math.max(0,Math.min(max,options.aiCount)):0
  const aiSkill=[0,1,2,3].includes(options.aiSkill)?options.aiSkill:0
  const decks=english?dealField(randomInt(2147483647),26,level):[]
- const worker=new Worker(new URL('./room.js',import.meta.url),{workerData:{code,english,level,decks,aiCount,aiSkill}})
+ const shorts=english?Array.from({length:26},()=>dealShort(randomInt(2147483647),level,60)):[]
+ const worker=new Worker(new URL('./room.js',import.meta.url),{workerData:{code,english,level,decks,shorts,aiCount,aiSkill}})
  rooms.set(code,worker)
  worker.members=new Set()
  worker.on('message',({id,body})=>send(clients.get(id),body))
@@ -120,7 +122,7 @@ wss.on('connection',(ws,req)=>{
  }else worker=rooms.get(m.code)
  if(!worker)return fail('방이 없거나 만료되었습니다.')
  worker.members.add(id)
- }else if(!['input','ready','watch','start','leave','recover','end','item'].includes(m.op))return
+ }else if(!['input','ready','watch','start','leave','recover','end','item','qa','quick','quickAnswer'].includes(m.op))return
  worker.postMessage({id,m})
  })
 })

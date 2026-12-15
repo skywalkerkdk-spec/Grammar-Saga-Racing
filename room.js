@@ -3,13 +3,15 @@ import {studentName,standings} from './student.ts'
 import {parentPort as port,workerData} from 'node:worker_threads'
 import {randomUUID} from 'node:crypto'
 import {categories} from './levels.ts'
-const {code,english,level,decks,aiCount,aiSkill}=workerData
+const {code,english,level,decks,shorts=[],aiCount,aiSkill}=workerData
 globalThis.location={search:'?course='+code[0]}
 const {ItemRace}=await import('./items.ts')
 let items
 const {Race}=await import('./race.ts')
 const {at}=await import('./track.ts')
 const {contacts}=await import('./contact.ts')
+const {QUALIFY_COUNT,QUALIFY_MS}=await import('./lesson.ts')
+let qualifying=false,qualifyStart=0,qualifyEnd=0
 const {driveBot,skillFor,aiLabels}=await import('./ai.ts')
 const players=new Map()
 const bots=Array.from({length:aiCount},(_,i)=>({
@@ -60,17 +62,45 @@ function start(){
  const r=p.car=new Race(3)
  r.equip(p.driver)
  r.team=p.team
- const cols=Math.min(5,field.length),row=Math.floor(i/cols)
- r.i=r.safe=2+row*3
- const q=at(r.i)
- r.yaw=q.yaw
- r.p.copy(q.p).addScaledVector(q.r,2.4*(i%cols-(Math.min(cols,field.length-row*cols)-1)/2))
+ placeOnGrid(r,i,field.length)
  r.lesson.deck=decks[i]??[]
+ r.lesson.short=shorts[i]??[]
  })
  items=new ItemRace(field.map(p=>p.car))
  lobby()
- started=performance.now()+3000;expires=Date.now()+1200000
+ expires=Date.now()+1200000
+ if(english&&shorts.length){
+  // Qualifier: everyone answers short questions; the score decides the starting grid
+  qualifying=true;qualifyStart=performance.now();qualifyEnd=qualifyStart+QUALIFY_MS
+  started=qualifyEnd+3000
+  for(const p of list()){
+   if(p.watch){send(p.id,{op:'qualify',watch:true,until:QUALIFY_MS});continue}
+   p.qual={k:0,ok:0,t:QUALIFY_MS}
+   send(p.id,{op:'qualify',until:QUALIFY_MS,questions:p.car.lesson.qualifier.map(q=>({type:q.type,prompt:q.prompt,choices:q.choices}))})
+  }
+ }else started=performance.now()+3000
  snapshot()
+}
+function placeOnGrid(r,i,count){
+ const cols=Math.min(5,count),row=Math.floor(i/cols)
+ r.i=r.safe=2+row*3
+ const q=at(r.i)
+ r.yaw=q.yaw
+ r.p.copy(q.p).addScaledVector(q.r,2.4*(i%cols-(Math.min(cols,count-row*cols)-1)/2))
+}
+function finishQualify(){
+ qualifying=false
+ const field=racers()
+ for(const b of bots){
+  const skill=skillFor(aiSkill,b.index),rate=[0,.45,.65,.85][skill]
+  let ok=0;for(let k=0;k<QUALIFY_COUNT;k++)if(((b.index*31+k*17+frame)%100)/100<rate)ok++
+  b.qual={ok,t:QUALIFY_MS*(.55+((b.index*13)%40)/100)}
+ }
+ const order=[...field].sort((a,b)=>(b.qual?.ok??0)-(a.qual?.ok??0)||(a.qual?.t??QUALIFY_MS)-(b.qual?.t??QUALIFY_MS))
+ order.forEach((p,i)=>{placeOnGrid(p.car,i,order.length);p.gridPlace=i+1})
+ started=performance.now()+3000
+ const places=order.map((p,i)=>({no:p.no,place:i+1,ok:p.qual?.ok??0}))
+ for(const p of list())send(p.id,{op:'grid',places,of:QUALIFY_COUNT})
 }
 function depart(p){
  p.id=null;p.until=Date.now()+(started?300000:45000)
@@ -109,6 +139,18 @@ port.on('message',({id,m})=>{
  }else if(m.op==='input'&&Number.isSafeInteger(m.seq)&&m.seq>p.seq&&Number.isFinite(m.turn)){
  p.seq=m.seq;p.last=Date.now()
  p.input={turn:Math.min(1,Math.max(-1,m.turn)),reverse:!!m.reverse,brake:!!m.brake,fire:!!m.fire,slide:!!m.slide}
+ }else if(m.op==='qa'&&qualifying&&p.qual&&m.k===p.qual.k&&p.qual.k<QUALIFY_COUNT){
+  const q=p.car.lesson.qualifier[p.qual.k],ok=m.pick===q.answer
+  p.qual.k++;if(ok)p.qual.ok++
+  p.qual.t=performance.now()-qualifyStart
+  p.car.lesson.qualLog=(p.car.lesson.qualLog||[]).concat({q,pick:String(m.pick),ok})
+  send(id,{op:'qres',k:m.k,ok,answer:q.answer,score:p.qual.ok})
+ }else if(m.op==='quick'&&frame>0&&!p.rank&&p.car.lesson.canQuick(p.car.i,p.car.lap.number)){
+  const q=p.car.lesson.startQuick()
+  send(id,{op:'quick',q:{type:q.type,prompt:q.prompt,choices:q.choices},frames:p.car.lesson.quick.left})
+ }else if(m.op==='quickAnswer'&&p.car.lesson.quick){
+  const r=p.car.answerQuick(String(m.pick))
+  send(id,{op:'quickRes',ok:r.ok,answer:r.answer,count:p.car.lesson.quickLog.filter(x=>x.ok).length})
  }else if(m.op==='recover'&&frame>0&&!p.rank&&frame-(p.recovered??-180)>120){
  p.car.recover();p.recovered=frame
  }
@@ -122,8 +164,13 @@ function step(){
  if(p.rank||p.withdrawn)continue
  const r=p.car
  if(!p.id){r.ticks++;continue}
+ const asked=r.lesson.quickLog.length
+ if(r.lesson.quick)driveBot(r,p.no,3)
+ else{
  const u=Date.now()-p.last<400?p.input:{brake:true}
  r.step(u.turn||0,u.brake,u.slide,u.fire,u.reverse)
+ }
+ if(r.lesson.quickLog.length>asked&&!r.lesson.quick&&r.lesson.quickLog.at(-1).pick==='미선택')send(p.id,{op:'quickRes',ok:false,answer:r.lesson.quickLog.at(-1).q.answer,timeout:true,count:r.lesson.quickLog.filter(x=>x.ok).length})
  playing.push(r)
  if(r.lap.done)p.rank=++place
  }
@@ -153,7 +200,8 @@ function report(field){
  const answers=log.filter(x=>x.q.type===type)
  return [answers.filter(x=>x.ok).length,answers.length]
  })
- return {team:p.team,name:p.name,no:p.no,driver:p.driver,rank:p.rank,ticks:p.car.ticks,scores,
+ const l=p.car.lesson,count=(xs)=>[xs.filter(x=>x.ok).length,xs.length]
+ return {team:p.team,name:p.name,no:p.no,driver:p.driver,rank:p.rank,ticks:p.car.ticks,scores,qual:count(l.qualLog||[]),quick:count(l.quickLog.filter(x=>x.pick!=='미선택')),
  status:p.rank?'완주':p.withdrawn?'퇴장':ended?'미완주':p.id?'주행 중':'연결 끊김'}
  })
  send(teacher.id,{op:'report',level,code,ended,english,rows})
@@ -213,6 +261,10 @@ setInterval(()=>{
  if(started&&!ended&&(now>expires||list().filter(p=>!p.watch).every(p=>p.rank||p.withdrawn)))return finish()
  if(now>expires||(serial&&!list().some(p=>!p.withdrawn)))process.exit()
  if(!started)return
+ if(qualifying){
+  if(performance.now()>=qualifyEnd||list().filter(p=>!p.watch&&p.id).every(p=>p.qual&&p.qual.k>=QUALIFY_COUNT))finishQualify()
+  return
+ }
  if(ended){if(nextReport===0)snapshot();return}
  const target=Math.floor((performance.now()-started)*60/1000)
  for(let i=0;i<12&&frame<target;i++)step()

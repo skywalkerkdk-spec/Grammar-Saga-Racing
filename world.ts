@@ -3,7 +3,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {course,title,grass,accent,asphalt} from './courses.ts'
-import {at,N,road,pads,jumps,tint,fork,bridgeEnd,gates} from './track.ts'
+import {at,N,road,pads,jumps,tint,fork,bridgeEnd,gates,quizGates} from './track.ts'
 export const scene=new T.Scene()
 const vista=panorama()
 scene.background=vista.map
@@ -178,7 +178,7 @@ sign(arch,title,20,2.9,7)
 for(let i=-10;i<10;i++)for(let j=0;j<3;j++)
  box(base(0),(i+j)%2?ink:0xffffff,(i+.5)*.8,.04,j*.8,.8,.04,.8)
 if(!course)for(let i=0;i<5;i++)tower(base(75,-35),i*7-14,22-4*Math.abs(i-2))
-const portals=gates.flatMap((i,k)=>[3,4,5].map(n=>{
+const portals=quizGates.flatMap((i,k)=>[2,3,4,5].map(n=>{
  const g=base(i)
  land.remove(g);scene.add(g);g.visible=false
  for(let j=0;j<=n;j++){
