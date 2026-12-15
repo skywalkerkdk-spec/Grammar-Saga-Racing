@@ -159,7 +159,64 @@ let receipt=''
 let onlineRank=1
 let participants:Race[]=[]
 let positions:number[][]=[]
+// ---- Spectating host: no kart of our own; the camera rides along with the leader or a chosen racer ----
+let watchNo:number|null=null // null = follow the leader (AI racers have negative numbers)
+let watchCars:number[][]=[]
+function receiveWatch(s:net.Snapshot){
+ const cars=s.cars
+ if(!cars.length)return
+ watchCars=cars
+ let target=watchNo!==null?cars.find(a=>a[0]===watchNo):undefined
+ if(!target){watchNo=null;target=cars.find(a=>a[13]===1)||cars[0]}
+ if(!participants.length){
+  ($('guide') as HTMLDialogElement).close()
+  sound.themeMusic()
+  const driver=(n:number)=>net.roster.find(x=>x.no===n)?.driver??0
+  car=new Race(3);bots=cars.map(()=>new Race(3))
+  participants=[car,...bots]
+  bots.forEach((r,i)=>r.equip(driver(cars[i][0])))
+  prepareField(selected,bots.length,cars.map(x=>driver(x[0])))
+  $('panel').style.display='none';$('hud').hidden=false
+  document.body.classList.add('watching');$('watchBar').hidden=false
+  input.clear();heading=target[4];acc=last=0
+ }
+ const initial=positions.length===0
+ const switched=positions[0]&&positions[0][0]!==target[0]
+ positions=[target,...cars]
+ onlineRank=target[13]
+ positions.forEach((a,index)=>{
+  const r=participants[index]
+  if(initial||switched&&index===0||Math.hypot(a[1]-r.p.x,a[3]-r.p.z)>5){r.p.set(a[1],a[2],a[3]);r.yaw=a[4];if(index===0)heading=a[4]}
+  r.i=a[5];r.lap.number=a[6];r.speed=a[7];r.drift=a[8];r.jump=a[9]
+  r.lap.done=!!a[10];r.steer=a[12];r.bag.slip=a[14]||0;r.bag.impactTime=a[15]||0;r.bag.flash=a[16]||0
+ })
+ car.lap.done=false;car.ticks=s.ticks??car.ticks
+ items.hazards=s.hazards
+ if(s.remaining&&Math.ceil(count/60)!==Math.ceil(s.remaining/60))sound.startSignal(false)
+ if(!s.remaining&&state==='count')sound.startSignal(true)
+ if(!s.remaining&&state!=='run'&&!s.ended)sound.playMusic(car.ticks/60)
+ count=s.remaining;state=count?'count':'run'
+ const who=(a:number[])=>{const x=net.roster.find(y=>y.no===a[0]);return x?.bot?String(x.name):a[0]+'번 '+(x?.name||names[x?.driver??0])}
+ $('watchWho').textContent=(watchNo===null?'1위 따라가기 · ':'')+who(target)+' · '+target[13]+'위'
+ if(s.ended){
+  state='done';$('watchBar').hidden=true
+  menu('경기 종료','관전 종료 · 결과지에서 전체 기록을 확인하세요','새 경기')
+  for(const id of ['selection','options'])$(id).style.display='none'
+  $('info').style.display='block';$('go').hidden=false
+ }
+}
+function watchStep(d:number){
+ const order=[...watchCars].sort((a,b)=>a[13]-b[13])
+ if(!order.length)return
+ const at=watchNo===null?0:order.findIndex(a=>a[0]===watchNo)
+ watchNo=order[(at+d+order.length)%order.length][0]
+}
+$('watchPrev').onclick=()=>watchStep(-1)
+$('watchNext').onclick=()=>watchStep(1)
+$('watchLead').onclick=()=>{watchNo=null}
+addEventListener('keydown',e=>{if(!net.watching||state!=='run')return;if(e.key==='ArrowLeft')watchStep(-1);if(e.key==='ArrowRight')watchStep(1);if(e.key==='Home'||e.key==='1')watchNo=null})
 function receive(s:net.Snapshot){
+ if(s.watch&&state!=='done'){receiveWatch(s);return}
  if(state==='done')return
  const idx=s.cars.findIndex(a=>a[0]===net.me)
  if(idx<0)return
@@ -334,11 +391,11 @@ function dotColor(j:number){return net.myTeam?(teamOf(j+1)?teamColors[teamOf(j+1
 function draw(){
  const {p,yaw,i,speed,steer}=car
  const racing=state==='run'||state==='count'
- quiz(car,racing)
- const personal=car.lesson.zone(i,car.lap.number)
+ quiz(car,racing&&!net.watching)
+ const personal=!net.watching&&car.lesson.zone(i,car.lap.number)
  // While the teacher is still driving, the results-sheet button stays out of the way
- document.body.classList.toggle('racing',(state==='run'||state==='count')&&!car.lap.done)
- const shown=(bot:Race)=>!personal&&(net.online?!positions[bots.indexOf(bot)+1]?.[11]:!bot.lesson.zone(bot.i,bot.lap.number))
+ document.body.classList.toggle('racing',(state==='run'||state==='count')&&!car.lap.done&&!net.watching)
+ const shown=(bot:Race)=>net.watching||!personal&&(net.online?!positions[bots.indexOf(bot)+1]?.[11]:!bot.lesson.zone(bot.i,bot.lap.number))
  function place(kart:T.Object3D,r:Race){
  kart.position.copy(r.p);kart.position.y+=r.height+(racing?.024:0)
  const slope=Math.atan((at(r.i+2).p.y-at(r.i-2).p.y)/4)*Math.cos(r.yaw-at(r.i).yaw)
@@ -351,7 +408,7 @@ function draw(){
  const seconds=performance.now()/1000
  models.forEach(({kart,wheels,rims,handle,jets,cheer},id)=>{
  cheer(victory&&id===selected%4,seconds)
- kart.visible=id===selected%4
+ kart.visible=id===selected%4&&!net.watching
  if(!kart.visible)return
  kart.scale.setScalar(racing?2/3:1)
  place(kart,car)

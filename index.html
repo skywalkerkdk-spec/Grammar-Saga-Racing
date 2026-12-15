@@ -336,6 +336,10 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 @media(max-width:620px){.asking #roomBadge{display:none}}
 #loginNew{background:#4aedcf;color:#09243c}
 #login menu{flex-wrap:wrap}
+#watchBar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#111e46e6;border-radius:16px;padding:6px 8px;font:bold 18px Arial;color:#fff;white-space:nowrap;z-index:6}
+#watchBar button{min-height:44px;min-width:52px;border-radius:12px;font-size:18px;background:#2b4470;color:#fff}
+#watchBar #watchLead{background:#ffd544;color:#13203f}
+body.watching #wheel,body.watching #brake,body.watching #slide,body.watching #fire,body.watching #itemTray,body.watching #reset,body.watching #mirror,body.watching #speed{display:none!important}
 </style>
 <dialog id="guide" aria-labelledby="guideTitle">
 <header><h2 id="guideTitle">레이싱 도감</h2><button hidden id="guideBack">← 합성법</button><button id="guideClose" aria-label="도감 닫기">×</button></header>
@@ -359,7 +363,7 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 <span><kbd>Esc</kbd><span id="escAction">일시정지</span></span>
 <label>배기음<input type="range" id="engineVolume" min="0" max="100" step="5" value="25" aria-label="배기음 크기"><output id="engineValue" for="engineVolume">25%</output></label>
 </aside>
-<div id="hud" hidden><canvas id="itemEffects"></canvas><div id="itemTray" hidden></div><div id="itemNotice" hidden></div><div id="contact"></div><div id="warning"></div><div id="quiz"></div><div id="linkstate"></div><div id="stats"></div><canvas id="map" width="240" height="240"></canvas><div id="speed"></div><div id="place"></div><div id="roomBadge" hidden></div><button id="pause">Ⅱ</button><button id="reset">복귀</button><button id="audio">소리 켬</button><button id="mirror">미러</button><button id="wheel">◀ ⊕ ▶</button><button id="brake">감속<br>후진</button><button id="slide">드리프트</button><button id="fire">BOOST</button><div id="msg"></div></div>
+<div id="hud" hidden><canvas id="itemEffects"></canvas><div id="itemTray" hidden></div><div id="itemNotice" hidden></div><div id="contact"></div><div id="warning"></div><div id="quiz"></div><div id="linkstate"></div><div id="stats"></div><canvas id="map" width="240" height="240"></canvas><div id="speed"></div><div id="place"></div><div id="roomBadge" hidden></div><div id="watchBar" hidden><button id="watchPrev">◀</button><span id="watchWho"></span><button id="watchNext">▶</button><button id="watchLead">1위</button></div><button id="pause">Ⅱ</button><button id="reset">복귀</button><button id="audio">소리 켬</button><button id="mirror">미러</button><button id="wheel">◀ ⊕ ▶</button><button id="brake">감속<br>후진</button><button id="slide">드리프트</button><button id="fire">BOOST</button><div id="msg"></div></div>
 <div id="panel"><small>GRAMMAR SAGA　 /　 RACING</small><h1>GRAMMAR<br>SAGA <em>RACING</em></h1><div id="info">크로노 마을　·　25대 스피드전 · 3 LAP</div><div id="options"><canvas id="route" width="240" height="240" aria-label="선택한 코스 경로"></canvas><select aria-label="코스" id="course"></select><select aria-label="경기 모드" id="mode"><option value="english">영어 그랑프리</option><option value="speed">스피드전</option></select><label id="difficulty">문제 난이도 <select id="level" aria-label="문제 난이도"><option value="1">Beginner</option><option value="2">Intermediate</option><option value="3">Expert</option></select></label></div><div hidden id="teamResult"></div><div hidden id="review"></div><section id="selection" aria-label="현재 탑승 캐릭터"><img id="driverIcon" alt=""><div><strong id="driverName"></strong><span id="driverCoins"></span><button id="accountBtn" type="button"></button></div><div class="driverActions"><button id="shopOpen">캐릭터 상점</button><button data-guide>레이싱 도감</button></div></section><button id="pauseGuide" data-guide>레이싱 도감</button><button id="multi">온라인 대전　2~26명</button>
 <div id="net" hidden>
 <div id="enter">
@@ -371,7 +375,7 @@ select{font:bold 14px sans-serif;background:#122249;color:white;border:1px solid
 <input id="code" placeholder="방 코드 6자리" aria-label="방 코드" inputmode="numeric" maxlength="6"> <button id="join">방 참가</button></section>
 </div>
 <div id="waiting" hidden><aside id="codeBoard">방 코드<b id="room"></b><div id="roomQR"></div><small id="roomQRHint">휴대폰 카메라로 찍으면 방 코드가 자동으로 들어갑니다</small></aside><h2 id="myNumber"></h2><div id="match"></div><div id="musicTitle" style="font-size:14px;color:#72efe4;margin:5px 0"></div><div id="total"></div><div id="members"></div>
-<label id="checkNames" hidden><input type="checkbox" id="verified"> 학생 명단과 본인 이름을 확인했습니다</label><button data-guide>레이싱 도감</button><button id="ready">준비</button> <button id="launch" hidden>출발 ▶</button><button id="forceStart" hidden>강제 시작</button></div>
+<label id="checkNames" hidden><input type="checkbox" id="verified"> 학생 명단과 본인 이름을 확인했습니다</label><button data-guide>레이싱 도감</button><button id="ready">준비</button> <button id="watchToggle" hidden>📺 관전으로 바꾸기</button><button id="launch" hidden>출발 ▶</button><button id="forceStart" hidden>강제 시작</button></div>
 <div id="notice" role="status"></div><button id="leave" hidden>나가기</button>
 </div>
 <button hidden id="backHome">첫 화면</button><button id="go" disabled>브라우저에서 열어 주세요</button>

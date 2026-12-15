@@ -110,7 +110,7 @@ wss.on('connection',(ws,req)=>{
  }else worker=rooms.get(m.code)
  if(!worker)return fail('방이 없거나 만료되었습니다.')
  worker.members.add(id)
- }else if(!['input','ready','start','leave','recover','end','item'].includes(m.op))return
+ }else if(!['input','ready','watch','start','leave','recover','end','item'].includes(m.op))return
  worker.postMessage({id,m})
  })
 })

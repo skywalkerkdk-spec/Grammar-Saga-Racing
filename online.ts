@@ -16,8 +16,10 @@ let ws:WebSocket,seq=0,closed=false,ready=false,retries=0
 let session:{code:string,token:string}|null=null
 export let me=0
 export let myTeam=0
-export let roster:{bot?:boolean,team:number,name?:string,no:number,driver:number,ready:boolean,connected:boolean}[]=[]
+export let watching=false
+export let roster:{bot?:boolean,watch?:boolean,team:number,name?:string,no:number,driver:number,ready:boolean,connected:boolean}[]=[]
 export type Snapshot={
+ watch?:boolean,ticks?:number,
  receipt?:string,bag:Bag,hazards:Hazard[],ended:boolean,remaining:number,cars:number[][],self:Record<string,number>,log?:any[],question?:any
 }
 function send(m:object){if(ws?.readyState===1)ws.send(JSON.stringify(m))}
@@ -96,7 +98,11 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  }
  if(m.op==='lobby'){
  roster=m.roster
- ready=!!roster.find(x=>x.no===me)?.ready
+ watching=!!roster.find(x=>x.no===me)?.watch
+ ready=!!roster.find(x=>x.no===me)?.ready&&!watching
+ $('watchToggle').hidden=m.host!==me
+ $('watchToggle').textContent=watching?'🏁 직접 참여로 바꾸기':'📺 관전으로 바꾸기'
+ $('ready').hidden=watching
  $('ready').textContent=ready?'준비 취소':'준비'
  $('launch').hidden=m.host!==me
  $('forceStart').hidden=m.host!==me||roster.every(x=>x.ready&&x.connected)
@@ -107,8 +113,8 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  $('checkNames').hidden=me!==1
  const enough=!teams||new Set(roster.map(x=>x.team).filter(Boolean)).size>=2
  function refresh(){
- ;($('launch') as HTMLButtonElement).disabled=!enough||roster.length<2||!roster.every(x=>x.ready&&x.connected)||(me===1&&!verified.checked)
- ;($('forceStart') as HTMLButtonElement).disabled=!enough||roster.filter(x=>x.connected).length<2||(me===1&&!verified.checked)
+ ;($('launch') as HTMLButtonElement).disabled=!enough||roster.filter(x=>!x.watch).length<2||!roster.every(x=>x.ready&&x.connected)||(me===1&&!verified.checked)
+ ;($('forceStart') as HTMLButtonElement).disabled=!enough||roster.filter(x=>x.connected&&!x.watch).length<2||(me===1&&!verified.checked)
  }
  verified.onchange=refresh;refresh()
  const members=$('members')
@@ -125,7 +131,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  }
  for(const x of roster){
  const b=document.createElement('span')
- b.textContent=x.bot?String(x.name):(x.no===m.host?'★ ':'')+x.no+'번 '+(x.name||names[x.driver])+(!x.connected?' · 재접속':x.ready?' ✓':'')
+ b.textContent=x.bot?String(x.name):(x.no===m.host?'★ ':'')+x.no+'번 '+(x.name||names[x.driver])+(!x.connected?' · 재접속':x.watch?' · 📺 관전':x.ready?' ✓':'')
  b.className=x.ready&&x.connected?'yes':''
  ;(groups.get(x.team)||members).append(b)
  }
@@ -204,6 +210,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  }
  $('leave').onclick=leave
  $('ready').onclick=()=>{sound.enable();sound.unlockMusic();send({op:'ready',value:!ready})}
+ $('watchToggle').onclick=()=>send({op:'watch',value:!watching})
  $('launch').onclick=()=>{sound.enable();sound.unlockMusic();send({op:'start'})}
  $('forceStart').onclick=()=>{
   const waiting=roster.filter(x=>!x.bot&&x.connected&&!x.ready&&x.no!==me).length,gone=roster.filter(x=>!x.bot&&!x.connected).length
@@ -226,7 +233,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  else connect(session)
  }
  setInterval(()=>{
- if(!closed&&!$('hud').hidden&&ws?.readyState===1&&ws.bufferedAmount<8192)
+ if(!closed&&!watching&&!$('hud').hidden&&ws?.readyState===1&&ws.bufferedAmount<8192)
  send({op:'input',seq:++seq,turn:input.turn,reverse:input.brake&&!document.hidden&&!document.querySelector('dialog[open]'),brake:input.brake||document.hidden||!!document.querySelector('dialog[open]'),slide:input.slide,fire:input.fire})
  },33)
 }

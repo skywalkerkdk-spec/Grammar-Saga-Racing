@@ -15,7 +15,7 @@ const players=new Map()
 const bots=Array.from({length:aiCount},(_,i)=>({
  bot:true,index:i,no:-1-i,name:'AI '+(i+1)+' · '+aiLabels[skillFor(aiSkill,i)],team:0,driver:(i*17+5)%44,ready:true,rank:0
 }))
-const racers=()=>[...players.values(),...bots]
+const racers=()=>[...[...players.values()].filter(p=>!p.watch),...bots]
 const music=pickTrack(Number(code[0])).id
 const teams=Number(code[1])>=6
 let ended=false,nextReport=0
@@ -23,7 +23,7 @@ let host,started=0,frame=0,serial=0,expires=Date.now()+1200000,place=0
 const list=()=>Array.from(players.values())
 function send(id,msg){if(id)port.postMessage({id,body:JSON.stringify(msg)})}
 function lobby(){
- const field=racers(),roster=field.map(p=>({team:p.team,no:p.no,driver:p.driver,ready:p.ready,bot:p.bot,connected:!!p.id||!!p.bot}))
+ const field=[...players.values(),...bots],roster=field.map(p=>({team:p.team,no:p.no,driver:p.driver,ready:p.ready||!!p.watch,bot:p.bot,watch:!!p.watch,connected:!!p.id||!!p.bot}))
  for(const p of players.values())send(p.id,{op:'lobby',code,english,host,roster:roster.map((row,i)=>row.bot||p.no===1||p.no===row.no?{...row,name:field[i].name}:row)})
 }
 function join(id,m){
@@ -88,6 +88,7 @@ port.on('message',({id,m})=>{
  }
  if(started&&m.op==='end'&&p.no===1&&!ended)return finish()
  if(ended)return
+ if(started&&p.watch&&m.op!=='end')return // spectators only watch (the host may still end the race)
  if(m.op==='item'&&started&&frame>0&&!p.rank){
  if(m.index===4)items.combine(p.car)
  else if(m.index===3)items.ultimate(p.car)
@@ -96,11 +97,12 @@ port.on('message',({id,m})=>{
  }
  if(!started){
  if(m.op==='ready'){p.ready=!!m.value;lobby()}
+ if(m.op==='watch'&&p.no===host){p.watch=!!m.value;p.ready=false;lobby()}
  if(m.op==='start'){
  if(p.no!==host)return
   if(m.force){for(const x of list())if(!x.id&&x!==p)players.delete(x.token)}
-  else if(!list().every(x=>x.ready&&x.id))return send(id,{notice:'전원이 준비해야 방장이 시작할 수 있습니다.'})
-  if(players.size+aiCount<2)return send(id,{notice:'참가자가 2명 이상이어야 합니다. (AI 포함)'})
+  else if(!list().every(x=>x.watch||(x.ready&&x.id)))return send(id,{notice:'전원이 준비해야 방장이 시작할 수 있습니다.'})
+  if(racers().length<2)return send(id,{notice:'참가자가 2명 이상이어야 합니다. (AI 포함)'})
  if(teams&&new Set(list().filter(x=>x.team).map(x=>x.team)).size<2)return send(id,{notice:'서로 다른 두 팀 이상이 필요합니다.'})
  start()
  }
@@ -115,6 +117,7 @@ function step(){
  frame++
  const playing=[]
  for(const p of players.values()){
+ if(p.watch)continue
  p.car.offline=!p.id||!!p.withdrawn
  if(p.rank||p.withdrawn)continue
  const r=p.car
@@ -132,7 +135,7 @@ function step(){
  }
  contacts(playing)
  items.tick()
- for(const p of players.values())p.peak=Math.max(p.peak||0,p.car.impact)
+ for(const p of players.values())if(p.car)p.peak=Math.max(p.peak||0,p.car.impact)
 }
 function finish(){
  ended=true
@@ -141,7 +144,7 @@ function finish(){
  snapshot()
 }
 function report(field){
- const teacher=field.find(p=>p.no===1)
+ const teacher=list().find(p=>p.no===1)
  if(!teacher?.id||Date.now()<nextReport)return
  nextReport=ended?Infinity:Date.now()+1000
  const rows=field.map(p=>{
@@ -162,6 +165,7 @@ function snapshot(){
  const r=p.car
  return [p.no,+r.p.x.toFixed(3),+r.p.y.toFixed(3),+r.p.z.toFixed(3),+r.yaw.toFixed(4),r.i,r.lap.number,+r.speed.toFixed(2),r.drift,r.jump,r.lap.done,(!p.id&&!p.bot)||r.lesson.zone(r.i,r.lap.number),+r.steer.toFixed(2),ordered.indexOf(p)+1,r.bag.slip,r.bag.impactTime,r.bag.flash]
  })
+ for(const p of list())if(p.watch&&p.id)send(p.id,{op:'state',watch:true,ended,remaining,ticks:frame,hazards:items.hazards,cars})
  for(const p of field){
  if(!p.id||p.sentFinish)continue
  const r=p.car,l=r.lesson,q=l.active
@@ -189,7 +193,7 @@ setInterval(()=>{
  if(host===p.no)host=list().find(x=>x.id)?.no
  lobby()
  }
- if(started&&!ended&&(now>expires||list().every(p=>p.rank||p.withdrawn)))return finish()
+ if(started&&!ended&&(now>expires||list().filter(p=>!p.watch).every(p=>p.rank||p.withdrawn)))return finish()
  if(now>expires||(serial&&!list().some(p=>!p.withdrawn)))process.exit()
  if(!started)return
  if(ended){if(nextReport===0)snapshot();return}
