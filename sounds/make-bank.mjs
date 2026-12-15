@@ -105,7 +105,9 @@ for(const [a,b] of [...[...Object.values(C),...Object.values(W)].flatMap(s=>s.pa
  if(BAD.has(a)||BAD.has(b))continue
  for(const [x,y] of [[a,b],[b,a]]){if(!link.has(x))link.set(x,new Set());link.get(x).add(y)}
 }
+const UNCLEAR=new Set(['hall','hut','vat']) // 녹음이 또렷하지 않아 정답으로는 쓰지 않는다
 for(const [w,ns] of link){
+ if(UNCLEAR.has(w))continue
  const wrong=new Set(mix(ns))
  for(const n of ns)for(const m of link.get(n))if(m!==w&&wrong.size<3)wrong.add(m)
  bank.listen.push({q:'잘 듣고 들린 단어를 고르세요.',listen:true,right:w,wrong:[...wrong],why:'헷갈리기 쉬운 짝: '+[...ns].slice(0,3).map(n=>w+' · '+n).join(', '),say:w})

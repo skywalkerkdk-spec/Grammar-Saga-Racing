@@ -14,6 +14,27 @@ const store={get(){try{return JSON.parse(sessionStorage.getItem(KEY))}catch{retu
 const tx=o=>{if(ws?.readyState===1)ws.send(JSON.stringify(o))}
 const host=()=>st?.role==='host'
 
+/* ---- 소리: 서버의 녹음 파일을 쓰고, 안 되면 기기의 음성 기능으로 ---- */
+const CLIPS=new Set('__CLIPS__'.split(' ')),au=new Audio(),tts=say
+let soundOn=false,playing=0
+const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='
+// 휴대폰은 한 번 누른 뒤에야 소리를 허용하므로, 처음 누르는 순간 미리 열어 둔다
+function unlock(){if(soundOn)return;soundOn=true;au.src=SILENT;au.play().catch(()=>{})}
+addEventListener('pointerdown',unlock,{once:true,capture:true})
+function clip(w){return new Promise((ok,no)=>{au.onended=ok;au.onerror=()=>no(Error('load'));au.src='/sounds/audio/'+encodeURIComponent(w)+'.mp3?v='+VER;au.play().catch(no)})}
+async function speak(text){
+ const t=++playing,ws=String(text).toLowerCase().split('. ')
+ if(!ws.every(w=>CLIPS.has(w)))return tts(text)
+ try{for(const w of ws){await clip(w);if(t!==playing)return}}
+ catch(e){
+  if(t!==playing||e.name==='AbortError')return
+  if(e.name==='NotAllowedError'){const b=box.querySelector('.qb-ear');if(b)b.textContent='여기를 눌러 소리 듣기'}
+  else tts(text)
+ }
+}
+// 탐색기에서는 선생님이 고른 음성을 쓰되, 기기에 영어 음성이 없으면 녹음 파일로 들려준다
+window.say=text=>{if((view&&!hidden)||!('speechSynthesis' in window)||!voices.length)speak(text);else{playing++;au.pause();tts(text)}}
+
 /* ---- 화면 전환 ---- */
 function show(html,name){
  endPose();clearInterval(tick);clearTimeout(goT);clearTimeout(stuckT);view=name;box.innerHTML=html;box.scrollTop=0
@@ -25,7 +46,7 @@ function paint(){
  let h=''
  if(st?.code&&!open){
   if(host())h=`<span>퀴즈방 <b>${esc(st.code)}</b> · ${lobby?.players.filter(p=>p.on).length||0}명 대기 중</span><button class="btn" data-qb="open">퀴즈방 열기</button>`
-  else h=`<span>퀴즈방 <b>${esc(st.code)}</b> · ${esc(me?.name||st.name)} ${team(me?.team)}</span><span>탐색기를 둘러보며 기다리세요. 시작하면 문제가 바로 뜹니다.</span><button class="btn" data-qb="leave">나가기</button>`
+  else h=`<span>퀴즈방 <b>${esc(st.code)}</b> · ${esc(me?.name||st.name)} ${team(me?.team)}</span><span>탐색기를 둘러보며 기다리세요. 시작하면 문제가 바로 뜹니다.</span>${soundTest()}<button class="btn" data-qb="leave">나가기</button>`
  }
  bar.innerHTML=h;bar.hidden=!h;document.body.classList.toggle('qb-has-bar',!!h)
 }
@@ -69,13 +90,12 @@ function on(m){
 function notice(t){hidden=false;show(`<div class="qb-main"><div class="qb-mid"><h2>${esc(t)}</h2><button class="btn primary qb-big" data-qb="exit">탐색기로 돌아가기</button></div></div>`,'note')}
 
 /* ---- 참가 · 방 만들기 ---- */
-function unlock(){try{const u=new SpeechSynthesisUtterance('a');u.volume=0;u.lang='en-US';speechSynthesis.speak(u)}catch{}}
 function soundTest(){return `<button class="btn" type="button" data-qb="test">소리 확인</button>`}
 function joinForm(code=''){
  show(`<div class="qb-main"><form class="qb-mid" id="qbForm"><h2>퀴즈배틀 참가</h2>
   <label class="qb-f">방 번호 4자리<input id="qbCode" inputmode="numeric" autocomplete="off" maxlength="4" value="${esc(code)}"></label>
   <label class="qb-f">번호와 이름 (예: 23 김하늘)<input id="qbName" autocomplete="off" maxlength="12"></label>
-  <p>듣기 문제는 이 기기에서 소리가 나옵니다. ${soundTest()}</p>
+  <p>듣기 문제는 이 기기에서 소리가 나옵니다. ${soundTest()}<br>안 들리면 볼륨을 올리고 무음 모드와 블루투스 이어폰 연결을 확인하세요.</p>
   <p class="qb-err" id="qbErr" role="alert"></p>
   <button class="btn primary qb-big" id="qbGo" data-t="참가하기">참가하기</button>
   <button class="btn qb-big" type="button" data-qb="exit">취소</button></form></div>`,'join')
@@ -85,7 +105,7 @@ function joinForm(code=''){
   const c=$('qbCode').value.trim(),n=$('qbName').value.trim()
   if(!/^\d{4}$/.test(c)){$('qbErr').textContent='방 번호 4자리를 적어 주세요.';return}
   if(!n){$('qbErr').textContent='번호와 이름을 적어 주세요.';return}
-  unlock();$('qbErr').textContent='';st={role:'player',code:'',name:n};busy(true);connect({op:'join',code:c,name:n})
+  $('qbErr').textContent='';st={role:'player',code:'',name:n};busy(true);connect({op:'join',code:c,name:n})
  }
 }
 const radios=(name,list,v)=>`<div class="qb-ch">${list.map(([k,t])=>`<label><input type="radio" name="${name}" value="${k}"${String(k)===String(v)?' checked':''}><span>${t}</span></label>`).join('')}</div>`
@@ -158,7 +178,7 @@ function ask(m){
   <div class="qb-main"><div class="qb-q"><h2>${esc(m.q)}</h2>${body()}</div><div class="qb-opts">${m.opts.map((o,i)=>`<button class="qb-o" data-o="${i}"><kbd>${i+1}</kbd><span>${word(o)}</span></button>`).join('')}</div><div id="qbFb" aria-live="polite"></div></div>`,'q')
  runClock()
  if(m.pose)startPose(m.pose)
- if(m.say)setTimeout(()=>q===m&&view==='q'&&picked<0&&say(m.say),350)
+ if(m.say)setTimeout(()=>q===m&&view==='q'&&picked<0&&speak(m.say),350)
 }
 function choose(i){if(view!=='q'||picked>=0||!q.opts[i])return;picked=i;box.querySelectorAll('.qb-o').forEach((b,k)=>{b.disabled=true;b.classList.toggle('mine',k===i)});tx({op:'answer',n:q.n,i})
  // 4초 안에 채점이 안 오면 연결이 끊긴 것이므로 다시 연결한다 (풀던 문제부터 이어진다)
@@ -233,11 +253,11 @@ function act(e){
  else if(a==='peek'){hidden=true;paint()}
  else if(a==='edit')setup(true)
  else if(a==='lobby'){view='';drawLobby()}
- else if(a==='hear')say(q.say)
+ else if(a==='hear'){speak(q.say);b.textContent='다시 듣기'}
  else if(a==='go')go()
  else if(a==='flip'){solve=!solve;if(solve)tx({op:'next'});else board()}
  else if(a==='stop'){if(b.dataset.sure)tx({op:'stop'});else{b.dataset.sure=1;b.textContent='정말 끝내기';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='끝내기'}},2500)}}
- else if(a==='test')say('Hello! Can you hear me?')
+ else if(a==='test')speak('soundtest')
  else if(a==='shut'){if(b.dataset.sure){tx({op:'close'});drop();close()}else{b.dataset.sure=1;b.textContent='정말 닫기';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='방 닫기'}},2500)}}
 }
 box.addEventListener('click',act);bar.addEventListener('click',act)

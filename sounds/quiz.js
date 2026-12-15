@@ -1,6 +1,6 @@
 // 영어 발음 조음 탐색기 · 퀴즈배틀 서버. 레이싱과 방·연결을 공유하지 않습니다.
 // 방과 이름, 점수는 메모리에만 두며 파일이나 외부로 저장하지 않습니다.
-import {readFileSync} from 'node:fs'
+import {readFileSync,readdirSync} from 'node:fs'
 import {createHash,randomInt,randomUUID} from 'node:crypto'
 import {WebSocketServer} from 'ws'
 
@@ -10,12 +10,22 @@ const FILES={'/sounds':['index.html','text/html; charset=utf-8'],'/sounds/':['in
 for(const f of Object.values(FILES))f.push(readFileSync(new URL(f[0],dir)))
 // 배포 뒤에도 열려 있던 옛 화면은 방에 들어올 때 새로 고치게 한다
 const js=FILES['/sounds/battle.js'],VER=createHash('sha1').update(js[2]).digest('hex').slice(0,8)
+// 단어 소리(audio/단어.mp3). 기기의 음성 기능에 기대지 않고 모두 같은 소리를 듣게 한다.
+const AUDIO=new Map(readdirSync(new URL('audio/',dir)).filter(f=>f.endsWith('.mp3')).map(f=>['/sounds/audio/'+f,readFileSync(new URL('audio/'+f,dir))]))
 const BANK=JSON.parse(readFileSync(new URL('bank.json',dir),'utf8'))
-js[2]=Buffer.from(String(js[2]).replace('__VER__',VER).replace('__SIZES__',JSON.stringify(Object.fromEntries(Object.entries(BANK).map(([k,v])=>[k,v.length])))))
+js[2]=Buffer.from(String(js[2]).replace('__VER__',VER).replace('__CLIPS__',[...AUDIO.keys()].map(k=>k.slice(14,-4)).join(' ')).replace('__SIZES__',JSON.stringify(Object.fromEntries(Object.entries(BANK).map(([k,v])=>[k,v.length])))))
 const CATS=Object.keys(BANK)
 const MAX_ROOMS=30,MAX_PLAYERS=60,IDLE=10*60e3,MAX_AGE=4*3600e3
 
 export function soundsPage(path,req,res){
+ const clip=AUDIO.get(path)
+ if(clip&&(req.method==='GET'||req.method==='HEAD')){
+  // 아이폰 사파리는 나눠 받기(Range)를 지원해야 소리를 낸다
+  const r=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||''),from=r?+r[1]:0,to=r&&r[2]?Math.min(+r[2],clip.length-1):clip.length-1
+  if(from>to){res.writeHead(416,{'Content-Range':'bytes */'+clip.length}).end();return true}
+  res.writeHead(r?206:200,{'Content-Type':'audio/mpeg','Cache-Control':'public, max-age=2592000','Accept-Ranges':'bytes','Content-Length':to-from+1,...(r?{'Content-Range':`bytes ${from}-${to}/${clip.length}`}:{})}).end(req.method==='HEAD'?undefined:clip.subarray(from,to+1))
+  return true
+ }
  const f=FILES[path]
  if(!f)return false
  if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405).end();return true}
