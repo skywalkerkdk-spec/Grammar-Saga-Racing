@@ -1,6 +1,6 @@
 export const price=(id:number)=>id===0?0:id===4||id===10?100:id<12?150:id<23?250:id<40?300:450
 import {mastery} from "./mastery.ts"
-type Wallet={xp?:Record<number,number>,coins:number,owned:number[],receipts:string[]}
+type Wallet={xp?:Record<number,number>,coins:number,owned:number[],receipts:string[],solo?:{day:string,coins:number}}
 const key='gsr-garage-v1'
 let current:Wallet={coins:0,owned:[0],receipts:[]}
 export let temporary=false
@@ -63,7 +63,7 @@ export async function login(name:string,password:string):Promise<string>{
  try{localStorage.setItem(accountKey,JSON.stringify(account))}catch{}
  const remote=r.s?.racing
  // First racing login on this account: keep what this browser already earned.
- if(valid(remote)){current={xp:remote.xp,coins:remote.coins,owned:remote.owned,receipts:remote.receipts};try{localStorage.setItem(key,JSON.stringify(current))}catch{}}
+ if(valid(remote)){current={xp:remote.xp,coins:remote.coins,owned:remote.owned,receipts:remote.receipts,solo:remote.solo};try{localStorage.setItem(key,JSON.stringify(current))}catch{}}
  else queueSync()
  syncState='ok';notify()
  return ''
@@ -111,7 +111,7 @@ async function push(){
   // Read the latest Grammar Saga save, change only the racing part, write it back.
   const r=await cpost({a:'load',n:account.n,p:account.h})
   if(!r?.ok||!r.s)throw 0
-  const s={...r.s,racing:{xp:current.xp,coins:current.coins,owned:current.owned,receipts:current.receipts.slice(-100)},ts:Date.now()}
+  const s={...r.s,racing:{xp:current.xp,coins:current.coins,owned:current.owned,receipts:current.receipts.slice(-100),solo:current.solo},ts:Date.now()}
   const m={lv:s.level||'',cry:s.cry||0,cl:(s.cleared||[]).length}
   const w=await cpost({a:'save',n:account.n,p:account.h,m,s})
   syncState=w?.ok?'ok':'error'
@@ -126,11 +126,16 @@ export function buy(id:number){
  return true
 }
 export function rankFor(id:number,w=wallet()){return mastery(w.xp?.[id])}
-export function reward(receipt:string,correct:number,id=0){
+// Online races the teacher runs pay 50 C plus 10 C per correct answer. Single-player races pay
+// 1 C per correct answer, at most SOLO_DAILY coins a day, so coins come mainly from class races.
+export const SOLO_DAILY=30
+const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'})
+export function reward(receipt:string,correct:number,id=0,online=true){
  const w=wallet()
- if(w.receipts.includes(receipt))return 0
- const earned=50+10*correct
+ if(w.receipts.includes(receipt))return null
+ const day=today(),before=w.solo?.day===day?w.solo.coins:0
+ const earned=online?50+10*correct:Math.max(0,Math.min(correct,SOLO_DAILY-before))
  const xp={...w.xp,[id]:Math.min(1900,rankFor(id,w).points+40+correct*10)}
- save({...w,xp,coins:w.coins+earned,receipts:[...w.receipts.slice(-99),receipt]})
- return earned
+ save({...w,xp,coins:w.coins+earned,receipts:[...w.receipts.slice(-99),receipt],...online?{}:{solo:{day,coins:before+earned}}})
+ return {earned,soloToday:online?undefined:before+earned}
 }

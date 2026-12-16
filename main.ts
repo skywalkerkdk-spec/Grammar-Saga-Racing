@@ -1,7 +1,7 @@
 import {bindGuide} from './guide'
 import {awaken} from './awakening'
 import {openShop} from './shop'
-import {rankFor,wallet,reward,account,login,logout,refresh,listeners,syncState,dev,setDev,register} from './garage'
+import {rankFor,wallet,reward,SOLO_DAILY,account,login,logout,refresh,listeners,syncState,dev,setDev,register} from './garage'
 import {ItemRace,stopTicks} from './items'
 import {bindItems,drawItems} from './item-view'
 import {pickTrack} from './playlist'
@@ -288,10 +288,11 @@ function menu(title:string,caption:string,action:string){
  if(state==='done'&&car.lap.done){
  const id=car.driver>=0?car.driver:selected
  const before=rankFor(id)
- const earned=reward(receipt,car.lesson.log.filter(x=>x.ok).length,id)
+ const paid=reward(receipt,car.lesson.log.filter(x=>x.ok).length,id,net.online)
  const after=rankFor(id)
- if(earned)caption+=' · +'+(after.points-before.points)+' XP · Lv.'+after.level+(after.level>before.level?' ↑':'')
- caption+='　🪙 +'+earned+' C · 잔액 '+wallet().coins+' C'
+ if(paid)caption+=' · +'+(after.points-before.points)+' XP · Lv.'+after.level+(after.level>before.level?' ↑':'')
+ caption+='　🪙 +'+(paid?.earned??0)+' C · 잔액 '+wallet().coins+' C'
+ if(paid?.soloToday!==undefined)caption+=' (싱글 오늘 '+paid.soloToday+'/'+SOLO_DAILY+' C)'
  showDriver()
  }
  $('panel').classList.toggle('celebrating',state==='done'&&car.lap.done)
