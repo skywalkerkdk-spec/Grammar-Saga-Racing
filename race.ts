@@ -55,6 +55,10 @@ export class Race{
  safe=0
  ticks=0
  stuck=0
+ // No real progress for 10 seconds (wedged on a wall, spinning, driving the wrong way): back to the middle of the track
+ bestProgress=-Infinity
+ noProgress=0
+ static STUCK_FRAMES=600
  grass=false
  curb=false
  wrong=false
@@ -213,5 +217,12 @@ export class Race{
  if(!at(this.i).split&&!this.grass && t.dot(dir)>.75 && this.speed>5)this.safe=this.i
  this.stuck=!brake&&this.speed<2?this.stuck+1:0
  if(this.stuck>=180)this.recover()
+ const progress=this.progress
+ if(progress>this.bestProgress+15){this.bestProgress=progress;this.noProgress=0}
+ else if(++this.noProgress>=Race.STUCK_FRAMES){
+  this.bag.impactTime=0;this.recover()
+  this.bestProgress=this.progress;this.noProgress=0
+  this.bag.say('트랙 가운데로 돌려보냈어요')
+ }
  }
 }
