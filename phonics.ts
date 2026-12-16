@@ -45,7 +45,7 @@ const options=(q:Question,n:number,shuffle:Shuffle)=>({...q,choices:shuffle([q.a
 // 18 lane questions per racer, all different across the field where the bank allows.
 export function phonicsField(size:number,shuffle:Shuffle){
  const pick=picker(shuffle),seen=new Set<string>()
- const mix=['sound','sound','sound','sound','sound','sound','sound','sound','sound','same','same','same','same','odd','odd','odd','odd','voice']
+ const mix=['odd','odd','odd','odd','odd','odd','sound','sound','sound','sound','sound','sound','sound','same','same','same','same','voice']
  return Array.from({length:size},()=>{
   const used=new Set<string>()
   return shuffle([...mix]).map(type=>{
@@ -54,13 +54,14 @@ export function phonicsField(size:number,shuffle:Shuffle){
   })
  })
 }
-// Two-choice questions: which sound and voicing in rotation. Listening is left out: engine noise and
-// music make it hard to hear a word while racing.
+// Qualifier and booster: odd one out (four words) alternating with two-choice sound and voicing questions.
+// Listening is left out: engine noise and music make it hard to hear a word while racing.
 export function phonicsShort(count:number,shuffle:Shuffle){
  const pick=picker(shuffle),seen=new Set<string>(),used=new Set<string>()
- const kinds=['sound','sound','voice']
+ const kinds=['odd','sound','odd','voice']
  return Array.from({length:count},(_,k)=>{
   if(k%10===0)used.clear()
-  return options(pick(kinds[k%kinds.length],used,seen),2,shuffle)
+  const type=kinds[k%kinds.length]
+  return options(pick(type,used,seen),type==='odd'?4:2,shuffle)
  })
 }

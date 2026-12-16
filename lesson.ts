@@ -25,7 +25,7 @@ export class Lesson{
  canQuick(i:number,lap:number){return !this.quick&&this.quickLog.length<this.short.length-QUALIFY_COUNT&&!this.zone(i,lap)}
  startQuick(){
   const q=this.short[this.quickLog.length]
-  this.quick={q,left:Lesson.QUICK_FRAMES}
+  this.quick={q,left:q.choices.length>2?Lesson.QUICK_FRAMES*5/3:Lesson.QUICK_FRAMES}
   return q
  }
  answerQuick(pick:string){

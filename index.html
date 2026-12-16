@@ -370,6 +370,8 @@ body.watching #quickBtn{display:none}
 @media(max-height:500px){#quickBtn{bottom:auto;top:142px;left:12px;min-height:40px;font-size:14px}#quickCard{top:12%}#qualify h2{font-size:22px;margin-bottom:4px}#qualifyPrompt{margin-bottom:10px}#qualifyChoices button{min-height:48px}}
 body.noQuiz #quickBtn,body.noQuiz #quickCard{display:none!important}
 #quickPrompt b,#qualifyPrompt b{font-size:inherit;font-weight:bold}
+#qualifyChoices b,#quickChoices b,#qualifyPrompt b,#quickPrompt b{color:#ffd84a;text-decoration:underline;text-underline-offset:4px}
+#quickChoices button,#qualifyChoices button{position:relative}#quickChoices[data-n="4"] button::before,#qualifyChoices button::before{content:attr(data-k1);position:absolute;left:8px;top:4px;font-size:12px;opacity:.6}
 </style>
 <dialog id="guide" aria-labelledby="guideTitle">
 <header><h2 id="guideTitle">레이싱 도감</h2><button hidden id="guideBack">← 합성법</button><button id="guideClose" aria-label="도감 닫기">×</button></header>

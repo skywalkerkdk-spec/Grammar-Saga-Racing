@@ -12,9 +12,9 @@ function speak(q:Q){
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(q.say);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch{}
 }
 function fill(row:HTMLElement,q:Q,pick:(c:string)=>void,numbered=false){
- row.innerHTML=''
+ row.innerHTML='';row.dataset.n=String(q.choices.length)
  q.choices.forEach((c,i)=>{
-  const b=document.createElement('button');b.innerHTML=bold(c);b.dataset.c=c;if(numbered)b.dataset.k=String(i)
+  const b=document.createElement('button');b.innerHTML=bold(c);b.dataset.c=c;b.dataset.k1=String(i+1);if(numbered)b.dataset.k=String(i)
   b.onclick=()=>pick(c)
   row.append(b)
  })
@@ -128,6 +128,6 @@ addEventListener('keydown',e=>{
  if(!quick){if((e.key==='q'||e.key==='Q')&&!($('quickBtn') as HTMLButtonElement).disabled&&!$('hud').hidden){e.preventDefault();request()};return}
  if(quick.busy)return
  const buttons=$('quickChoices').querySelectorAll('button')
- const k=e.key==='ArrowLeft'||e.key==='a'||e.key==='A'||e.key==='1'?0:e.key==='ArrowRight'||e.key==='d'||e.key==='D'||e.key==='2'?1:-1
+ const k=e.key==='ArrowLeft'||e.key==='a'||e.key==='A'?0:e.key==='ArrowRight'||e.key==='d'||e.key==='D'?1:['1','2','3','4'].indexOf(e.key)
  if(k>=0&&buttons[k]){e.preventDefault();e.stopPropagation();pickQuick(buttons[k].dataset.c!)}
 },true)
