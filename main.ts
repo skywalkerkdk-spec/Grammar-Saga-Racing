@@ -221,6 +221,7 @@ function receiveWatch(s:net.Snapshot){
  count=s.remaining;state=count?'count':'run'
  const who=(a:number[])=>{const x=net.roster.find(y=>y.no===a[0]);return x?.bot?String(x.name):a[0]+'번 '+(x?.name||names[x?.driver??0])}
  $('watchWho').textContent=(watchNo===null?'1위 따라가기 · ':'')+who(target)+' · '+target[13]+'위'
+ liveBoard(cars,!!s.ended)
  if(s.ended){
   state='done';$('watchBar').hidden=true
   menu('경기 종료','관전 종료 · 결과지에서 전체 기록을 확인하세요','새 경기')
@@ -316,8 +317,29 @@ function receive(s:net.Snapshot){
 function teamPlace(){
  if(!net.myTeam||!positions.length)return ''
  const field=positions.map(a=>({team:net.roster.find(x=>x.no===a[0])?.team||0,rank:a[13]||99}))
- const table=standings(field),mine=table.find(x=>x.team===net.myTeam)
- return mine?'<em style="color:'+teamColors[net.myTeam]+'">우리 팀 '+mine.place+' / '+table.length+'</em>':''
+ const table=standings(field)
+ return '<div class="teamStrip">'+table.map(t=>'<i style="background:'+teamColors[t.team]+'"'+(t.team===net.myTeam?' class="mine"':'')+'>'+t.place+'위 '+t.team+'팀</i>').join('')+'</div>'
+}
+// Spectator: live standings always on screen; team races grouped by team, best team first
+let boardAt=0
+function liveBoard(cars:number[][],force=false){
+ const now=performance.now()
+ if(!force&&now-boardAt<250)return
+ boardAt=now
+ const who=(no:number)=>{const x=net.roster.find(y=>y.no===no);return x?.bot?String(x.name||'AI').split(' · ')[0]:(x?.name||no+'번')}
+ const team=(no:number)=>net.roster.find(y=>y.no===no)?.team||0
+ const sorted=[...cars].sort((a,b)=>(a[13]||99)-(b[13]||99))
+ const row=(a:number[])=>'<li><b>'+(a[13]||'—')+'</b><span>'+who(a[0])+'</span><small>'+(a[10]?'🏁':Math.min(3,a[6]||1)+'/3')+'</small></li>'
+ let html=''
+ const table=standings(cars.map(a=>({team:team(a[0]),rank:a[13]||99})))
+ if(table.length){
+  for(const t of table){
+   html+='<h4 style="background:'+teamColors[t.team]+'">'+t.place+'위 · '+t.team+'팀 <small>'+t.score.toFixed(1)+'점 · '+t.count+'명</small></h4><ol>'+sorted.filter(a=>team(a[0])===t.team).map(row).join('')+'</ol>'
+  }
+  const rest=sorted.filter(a=>!team(a[0]))
+  if(rest.length)html+='<h4 style="background:#9aa4b8">AI · 팀 없음</h4><ol>'+rest.map(row).join('')+'</ol>'
+ }else html='<ol>'+sorted.map(row).join('')+'</ol>'
+ $('liveBoard').innerHTML='<header>실시간 순위</header>'+html
 }
 function rank(){
  if(net.online)return onlineRank

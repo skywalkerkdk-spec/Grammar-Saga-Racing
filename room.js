@@ -243,6 +243,9 @@ function report(field){
  const teacher=list().find(p=>p.teacher)
  if(!teacher?.id||Date.now()<nextReport)return
  nextReport=ended?Infinity:Date.now()+2000
+ // Current race position for everyone, so a race the teacher ends early still has a full order
+ const order=[...racers()].sort((a,b)=>(a.rank||99)-(b.rank||99)||Number(!!a.withdrawn)-Number(!!b.withdrawn)||b.car.progress-a.car.progress)
+ const placeOf=new Map(order.map((p,i)=>[p,i+1]))
  const rows=field.map(p=>{
  const log=p.car.lesson.log
  const scores=categories.map(type=>{
@@ -250,7 +253,7 @@ function report(field){
  return [answers.filter(x=>x.ok).length,answers.length]
  })
  const l=p.car.lesson,count=(xs)=>[xs.filter(x=>x.ok).length,xs.length]
- return {team:p.team,name:p.name,no:p.no,driver:p.driver,rank:p.rank,ticks:p.car.ticks,scores,qual:count(l.qualLog||[]),quick:count(l.quickLog.filter(x=>x.pick!=='미선택')),
+ return {team:p.team,name:p.name,no:p.no,driver:p.driver,rank:p.rank,place:placeOf.get(p)||0,ticks:p.car.ticks,scores,qual:count(l.qualLog||[]),quick:count(l.quickLog.filter(x=>x.pick!=='미선택')),
  status:p.rank?'완주':p.withdrawn?'퇴장':ended?'미완주':p.id?'주행 중':'연결 끊김'}
  })
  send(teacher.id,{op:'report',level,code,ended,english,rows})
