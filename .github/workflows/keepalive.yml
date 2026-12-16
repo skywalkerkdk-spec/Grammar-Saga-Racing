@@ -1,0 +1,14 @@
+# Keeps the free Render server awake during school hours (Korea, weekdays 07:30-17:00),
+# so the first race of a lesson does not start on a server that is just waking up.
+name: keep-alive
+on:
+  schedule:
+    - cron: '*/10 22-23 * * 0-4'
+    - cron: '*/10 0-7 * * 1-5'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: curl -fsS --max-time 90 https://grammar-saga-racing.onrender.com/healthz || true
