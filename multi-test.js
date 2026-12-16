@@ -79,7 +79,7 @@ try{
  assert.equal(host.report.rows[0].scores.length,12)
  assert.equal(host.report.rows.find(r=>r.no===back.no).name,'김민'+String.fromCharCode(44044))
  assert.equal(host.room.roster[1].name,'김민각')
- assert(!racers[2].room.roster[1].name)
+ assert.equal(racers[2].room.roster[1].name,'김민각') // names are shared so they can float over the karts
  assert(!host.state.ended)
  host.send({op:'end'})
  await until(()=>host.report.ended&&back.state.ended)
