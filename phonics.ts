@@ -14,7 +14,7 @@ function make(type:string,row:Row,i:number,prompt:string):Question{
 }
 const sound=[...list('vowel'),...list('cons')].map((r,i)=>make('sound',r,i,r.word!))
 const same=list('same').map((r,i)=>make('same',r,i,r.word!))
-const odd=list('odd').map((r,i)=>make('odd',r,i,'네 단어 중 밑줄 소리가 다른 하나'))
+const odd=list('odd').map((r,i)=>make('odd',r,i,[r.right,...r.wrong].sort().join(' · ')))
 // '나머지와 다른 하나' voicing questions need all four choices, so only the two-choice kinds are used.
 const voice=list('voice').map((r,i)=>make('voice',r,i,r.q)).filter(q=>!q.prompt.includes('나머지'))
 const listen=list('listen').map((r,i)=>make('listen',r,i,'🔊 들린 단어는? (누르면 다시 듣기)'))
@@ -52,6 +52,14 @@ export function phonicsField(size:number,shuffle:Shuffle){
    const q=pick(type,used,seen)
    return type==='odd'?options(q,4,shuffle):type==='voice'?options(q,2,shuffle):options(q,3,shuffle)
   })
+ })
+}
+// A few pronunciation questions mixed into the English decks: two odd-one-out and one which-sound per racer.
+export function phonicsExtra(size:number,shuffle:Shuffle){
+ const pick=picker(shuffle),seen=new Set<string>()
+ return Array.from({length:size},()=>{
+  const used=new Set<string>()
+  return [options(pick('odd',used,seen),4,shuffle),options(pick('odd',used,seen),4,shuffle),options(pick('sound',used,seen),3,shuffle)]
  })
 }
 // Qualifier and booster: odd one out (four words) alternating with two-choice sound and voicing questions.

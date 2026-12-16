@@ -1,7 +1,7 @@
 import data from './bank.json' with {type:'json'}
 import {fieldSize,type Question} from './lesson.ts'
 import {difficulty} from './levels.ts'
-import {PRONUNCIATION,phonicsField,phonicsShort} from './phonics.ts'
+import {PRONUNCIATION,phonicsField,phonicsShort,phonicsExtra} from './phonics.ts'
 export * from './lesson.ts'
 const bank:Question[]=data
 const opposite:Record<string,string>={is:'are',are:'is',was:'were',were:'was',have:'has',has:'have',do:'does',does:'do'}
@@ -64,10 +64,12 @@ export function dealField(seed:number,size=fieldSize,level=1){
  const topicOrder=shuffle([...topics.keys()])
  let topicAt=0
  const seen=new Set<string>()
- const mix=[0,0,0,0,0,1,1,1,2,3,3,3,4,4,5,7,7,level===3?6:4]
- return Array.from({length:size},()=>{
+ // 15 English questions plus 3 pronunciation questions (two odd-one-out, one which-sound) per racer.
+ const mix=[0,0,0,0,1,1,2,3,3,3,4,4,5,7,level===3?6:4]
+ const sounds=phonicsExtra(size,shuffle)
+ return Array.from({length:size},(_,racer)=>{
   const usedTopics=new Set<string>(),usedWrong=new Set<string>()
-  return shuffle([...mix]).map(type=>{
+  return shuffle([...shuffle([...mix]).map(type=>{
    let q:Question|undefined
    if(type===0){
     for(let tries=0;tries<topicOrder.length*2&&!q;tries++){
@@ -109,7 +111,7 @@ export function dealField(seed:number,size=fieldSize,level=1){
     choices=[...words,q.answer].sort((a,b)=>order.indexOf(a)-order.indexOf(b))
    }
    return {...q,choices:q.type==='edit'||q.type==='ox'?choices:shuffle(choices)}
-  })
+  }),...sounds[racer]])
  })
 }
 // A racer's short questions: OX, vocab and grammar in rotation, grammar points varied, two choices each.

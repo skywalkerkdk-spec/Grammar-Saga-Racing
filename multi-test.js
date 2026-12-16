@@ -44,7 +44,7 @@ try{
  host.send({op:'start'})
  await until(()=>racers.every(r=>r.q))
  assert.equal(new Set(racers.map(r=>r.q.prompt)).size,26)
- for(const r of racers)assert.equal(r.q.grade,3)
+ for(const r of racers)assert.equal(r.q.grade,['odd','sound'].includes(r.q.type)?4:3)
  for(const r of racers)assert(!('answer'in r.q||'why'in r.q||'solution'in r.q))
  await until(()=>racers.every(r=>r.start))
  const times=racers.map(r=>r.start)

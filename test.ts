@@ -191,10 +191,10 @@ for(let level=1;level<=3;level++)for(let seed=0;seed<100;seed++){
  assert.equal(new Set(decks.flat().map(q=>q.id)).size,468)
  assert.equal(new Set(decks.flat().map(q=>q.prompt)).size,468)
  for(const deck of decks){
- assert.deepEqual(deck.map(q=>q.type).sort(),['core','edit','edit','edit','grammar','grammar','grammar','grammar','grammar','ox','ox','pattern','role','role','role','vocab','vocab','vocab'])
+ assert.deepEqual(deck.map(q=>q.type).sort(),['core','edit','edit','edit','grammar','grammar','grammar','grammar','odd','odd','ox','pattern','role','role','sound','vocab','vocab','vocab'])
  deck.forEach((q,i)=>{
- assert.equal(q.grade,level)
- assert.equal(q.choices.length,q.type==='ox'?2:['grammar','vocab'].includes(q.type)?3:level===1&&['role','edit'].includes(q.type)?4:5)
+ assert.equal(q.grade,['odd','sound'].includes(q.type)?4:level)
+ assert.equal(q.choices.length,q.type==='ox'?2:q.type==='odd'?4:['grammar','vocab','sound'].includes(q.type)?3:level===1&&['role','edit'].includes(q.type)?4:5)
  assert.equal(new Set(q.choices).size,q.choices.length)
  assert.equal(q.choices.filter(x=>x===q.answer).length,1)
  })
