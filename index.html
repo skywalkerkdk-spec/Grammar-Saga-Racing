@@ -397,6 +397,11 @@ body.watching #liveBoard{display:block;position:absolute;z-index:4;right:12px;to
 .teamStrip i{font:bold 12px Arial,sans-serif;color:#132950;border-radius:7px;padding:2px 6px;opacity:.75}
 .teamStrip i.mine{opacity:1;outline:2px solid #fff;font-size:14px}
 @media(max-width:620px){body.watching #liveBoard{width:44vw;font-size:12px}}
+/* bigger room code during the race */
+#roomBadge{font-size:16px;padding:4px 12px;border-radius:12px}
+#roomBadge b{font-size:30px;letter-spacing:2px;vertical-align:middle}
+@media(max-height:500px){#roomBadge b{font-size:22px}}
+body.watching #liveBoard{top:calc(184px + min(18vw,24vh,170px));max-height:calc(100% - min(18vw,24vh,170px) - 300px)}
 </style>
 <dialog id="guide" aria-labelledby="guideTitle">
 <header><h2 id="guideTitle">레이싱 도감</h2><button hidden id="guideBack">← 합성법</button><button id="guideClose" aria-label="도감 닫기">×</button></header>

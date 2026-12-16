@@ -144,9 +144,10 @@ for(let i=0;i<N;i++){
  if(i%10===0){
  const bend=Math.sin(at(i+22).yaw-at(i).yaw)
  if(Math.abs(bend)>.28){
- const g=base(i,-Math.sign(bend)*edge)
- g.rotation.y+=Math.sign(bend)*.65
- sign(g,bend>0?'❯❯❯':'❮❮❮',5,2,2.25,'#ba233b')
+ // Curve arrows sit low and a little off the kerb so they warn without hiding the road ahead
+ const g=base(i,-Math.sign(bend)*(edge+3))
+ g.rotation.y+=Math.sign(bend)*.35
+ sign(g,bend>0?'❯❯❯':'❮❮❮',3.2,1.2,1.05,'#ba233b')
  }}
  if(i>=gates[2]-90&&i<gates[2]&&i%10===0){
  const g=base(i,23)
