@@ -5,7 +5,7 @@ import {rankFor,wallet,reward,SOLO_DAILY,account,login,logout,refresh,listeners,
 import {ItemRace,stopTicks} from './items'
 import {bindItems,drawItems} from './item-view'
 import {pickTrack} from './playlist'
-import {course} from './courses'
+import {course,courses} from './courses'
 // Only these courses have real grass beside the road; elsewhere the run-off is a shoulder.
 const lawn=course===0||course===6
 import {teamColors,standings} from './student'
@@ -304,6 +304,19 @@ function menu(title:string,caption:string,action:string){
  }
  $('panel').style.display='flex';$('hud').hidden=true
  document.querySelector('h1')!.innerHTML=title;$('info').textContent=caption;$('go').textContent=action
+ const over=net.online&&state==='done'
+ $('rematch').hidden=!(over&&net.amHost())
+ if(over&&!net.amHost())$('info').textContent=caption+'　·　선생님이 다음 맵을 고르면 자동으로 이동해요'
+}
+{
+ const pick=$('rematchCourse') as HTMLSelectElement
+ courses.forEach((c,i)=>pick.add(new Option((i+1)+'. '+c[0],String(i))))
+ pick.value=String((course+1)%courses.length)
+ $('rematchGo').onclick=()=>{
+  if(!confirm('「'+courses[Number(pick.value)][0]+'」에서 다시 할까요?\n접속 중인 학생들이 모두 새 방으로 함께 이동합니다.\n결과지가 필요하면 먼저 확인해 주세요.'))return
+  ;($('rematchGo') as HTMLButtonElement).disabled=true;$('rematchGo').textContent='이동 중…'
+  net.rematch(Number(pick.value))
+ }
 }
 $('go').onclick=async()=>{
  if(net.online){net.leave();return}
@@ -341,7 +354,7 @@ $('go').onclick=async()=>{
 }
 // Online race menu: everyone can leave; the room's first creator (no. 1, the teacher) can also open the sheet or end the race.
 function openRaceMenu(){
- const d=$('raceMenu') as HTMLDialogElement,host=net.me===1
+ const d=$('raceMenu') as HTMLDialogElement,host=net.teacher
  $('menuSheet').hidden=$('menuEnd').hidden=!host
  $('menuNote').textContent=host?'선생님 메뉴 · 다른 참가자는 계속 달립니다.':'나가면 이번 경기는 미완주로 기록됩니다.'
  d.showModal()

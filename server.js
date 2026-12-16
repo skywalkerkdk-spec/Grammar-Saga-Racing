@@ -78,10 +78,22 @@ function room(code,english,level,options){
  const aiSkill=[0,1,2,3].includes(options.aiSkill)?options.aiSkill:0
  const decks=english?dealField(randomInt(2147483647),26,level):[]
  const shorts=english?Array.from({length:26},()=>dealShort(randomInt(2147483647),level,60)):[]
- const worker=new Worker(new URL('./room.js',import.meta.url),{workerData:{code,english,level,decks,shorts,aiCount,aiSkill}})
+ const hostKey=options.hostKey||null
+ const worker=new Worker(new URL('./room.js',import.meta.url),{workerData:{code,english,level,decks,shorts,aiCount,aiSkill,hostKey}})
  rooms.set(code,worker)
  worker.members=new Set()
- worker.on('message',({id,body})=>send(clients.get(id),body))
+ worker.on('message',msg=>{
+ // The host asked for the same room settings on another course: open it and move everyone there
+ if(msg.rematch!==undefined){
+  if(rooms.size>=24)return worker.postMessage({id:null,m:{op:'moved',error:'사용 가능한 방이 없습니다.'}})
+  const teams=Number(code[1])>=6,key=randomUUID()
+  let next
+  do{next=String(msg.rematch)+(teams?randomInt(60000,100000):randomInt(10000,60000))}while(rooms.has(next))
+  room(next,english,level,{aiCount,aiSkill,hostKey:key})
+  return worker.postMessage({id:null,m:{op:'moved',code:next,hostKey:key}})
+ }
+ send(clients.get(msg.id),msg.body)
+ })
  worker.on('error',console.error)
  worker.on('exit',()=>{
  rooms.delete(code)
@@ -122,7 +134,7 @@ wss.on('connection',(ws,req)=>{
  }else worker=rooms.get(m.code)
  if(!worker)return fail('방이 없거나 만료되었습니다.')
  worker.members.add(id)
- }else if(!['input','ready','watch','start','leave','recover','end','item','qa','quick','quickAnswer'].includes(m.op))return
+ }else if(!['input','ready','watch','start','leave','recover','end','item','qa','quick','quickAnswer','rematch'].includes(m.op))return
  worker.postMessage({id,m})
  })
 })

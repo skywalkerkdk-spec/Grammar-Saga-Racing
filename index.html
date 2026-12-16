@@ -372,6 +372,7 @@ body.noQuiz #quickBtn,body.noQuiz #quickCard{display:none!important}
 #quickPrompt b,#qualifyPrompt b{font-size:inherit;font-weight:bold}
 #qualifyChoices b,#quickChoices b,#qualifyPrompt b,#quickPrompt b{color:#ffd84a;text-decoration:underline;text-underline-offset:4px}
 #quickChoices button,#qualifyChoices button{position:relative}#quickChoices[data-n="4"] button::before,#qualifyChoices button::before{content:attr(data-k1);position:absolute;left:8px;top:4px;font-size:12px;opacity:.6}
+#rematch{display:flex;gap:8px;justify-content:center;margin:8px 0}#rematch[hidden]{display:none}#rematch select{font-size:16px;padding:8px;border-radius:10px}#rematchGo{background:#2fbf71;color:#fff;font-weight:bold;padding:10px 16px;border-radius:10px}
 </style>
 <dialog id="guide" aria-labelledby="guideTitle">
 <header><h2 id="guideTitle">레이싱 도감</h2><button hidden id="guideBack">← 합성법</button><button id="guideClose" aria-label="도감 닫기">×</button></header>
@@ -411,7 +412,7 @@ body.noQuiz #quickBtn,body.noQuiz #quickCard{display:none!important}
 <label id="checkNames" hidden><input type="checkbox" id="verified"> 학생 명단과 본인 이름을 확인했습니다</label><button data-guide>레이싱 도감</button><button id="ready">준비</button> <button id="watchToggle" hidden>📺 관전으로 바꾸기</button><button id="launch" hidden>출발 ▶</button><button id="forceStart" hidden>강제 시작</button></div>
 <div id="notice" role="status"></div><button id="leave" hidden>나가기</button>
 </div>
-<button hidden id="backHome">첫 화면</button><button id="go" disabled>브라우저에서 열어 주세요</button>
+<div id="rematch" hidden><select id="rematchCourse" aria-label="다음 맵"></select><button id="rematchGo">이 맵으로 다시 하기</button></div><button hidden id="backHome">첫 화면</button><button id="go" disabled>브라우저에서 열어 주세요</button>
 <script>
 const startButton=document.getElementById('go')
 startButton.disabled=false

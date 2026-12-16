@@ -13,11 +13,14 @@ import * as drills from './drills'
 export const hosted=location.pathname.endsWith('/online.html')
 export let online=hosted
 export let aiCount=24,aiSkill=0
-let ws:WebSocket,seq=0,closed=false,ready=false,retries=0
+let ws:WebSocket,seq=0,closed=false,ready=false,retries=0,pendingWatch=false
 let session:{code:string,token:string}|null=null
-export let me=0
+export let me=0,teacher=false
 export let myTeam=0
 export let watching=false
+let hostNo=0,myName=''
+export const amHost=()=>online&&hostNo===me
+export function rematch(course:number){send({op:'rematch',course})}
 export let roster:{bot?:boolean,watch?:boolean,team:number,name?:string,no:number,driver:number,ready:boolean,connected:boolean}[]=[]
 export type Snapshot={
  watch?:boolean,ticks?:number,
@@ -85,13 +88,14 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  socket.onmessage=e=>{
  const m=JSON.parse(e.data)
  if(m.error){fail(m.error);ws.close();return}
- if(m.notice){notify(m.notice);return}
+ if(m.notice){notify(m.notice);const b=$('rematchGo') as HTMLButtonElement;b.disabled=false;b.textContent='이 맵으로 다시 하기';if(!$('rematch').hidden)$('info').textContent=m.notice;return}
  if(m.op==='joined'){
  drills.bindQuick(()=>send({op:'quick'}));document.body.classList.toggle('noQuiz',!m.english)
  sound.prepareMusic(m.music)
  $('musicTitle').textContent='♫ '+tracks.find(t=>t.id===m.music)?.title
- teams=m.teams;myTeam=m.team;aiSkill=m.aiSkill??0
- me=m.no;seq=m.seq;retries=0
+ teams=m.teams;myTeam=m.team;aiSkill=m.aiSkill??0;myName=m.name
+ if(pendingWatch){pendingWatch=false;send({op:'watch',value:true})}
+ me=m.no;teacher=!!m.teacher;seq=m.seq;retries=0
  session={code:m.code,token:m.token}
  sessionStorage.setItem('gs-session',JSON.stringify(session))
  history.replaceState(null,'','?course='+course)
@@ -99,7 +103,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  // Stays on the race screen so a student who dropped out can come back with the same code
  $('roomBadge').innerHTML='방 코드 <b>'+m.code+'</b>';$('roomBadge').hidden=false
  // Big QR for the teacher's screen: opens this page with the room code filled in
- if(me===1){
+ if(teacher){
   const qr=qrcode(0,'M');qr.addData(location.origin+location.pathname+'?room='+m.code);qr.make()
   $('roomQR').innerHTML=qr.createSvgTag({cellSize:8,margin:0,scalable:true})
  }else $('roomQR').innerHTML=''
@@ -109,7 +113,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  for(const id of ['options','selection','info'])$(id).style.display='none'
  }
  if(m.op==='lobby'){
- roster=m.roster
+ roster=m.roster;hostNo=m.host
  prefetch(roster.map(x=>x.driver))
  watching=!!roster.find(x=>x.no===me)?.watch
  ready=!!roster.find(x=>x.no===me)?.ready&&!watching
@@ -123,11 +127,11 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  const key=roster.map(x=>x.no).join(',')
  if(key!==previous)verified.checked=false
  previous=key
- $('checkNames').hidden=me!==1
+ $('checkNames').hidden=!teacher
  const enough=!teams||new Set(roster.map(x=>x.team).filter(Boolean)).size>=2
  function refresh(){
- ;($('launch') as HTMLButtonElement).disabled=!enough||roster.filter(x=>!x.watch).length<2||!roster.every(x=>x.ready&&x.connected)||(me===1&&!verified.checked)
- ;($('forceStart') as HTMLButtonElement).disabled=!enough||roster.filter(x=>x.connected&&!x.watch).length<2||(me===1&&!verified.checked)
+ ;($('launch') as HTMLButtonElement).disabled=!enough||roster.filter(x=>!x.watch).length<2||!roster.every(x=>x.ready&&x.connected)||(teacher&&!verified.checked)
+ ;($('forceStart') as HTMLButtonElement).disabled=!enough||roster.filter(x=>x.connected&&!x.watch).length<2||(teacher&&!verified.checked)
  }
  verified.onchange=refresh;refresh()
  const members=$('members')
@@ -158,7 +162,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  if(m.op==='qualify'){
   $('panel').style.display='none';$('hud').hidden=true
   drills.resetQuick();drills.bindQuick(()=>send({op:'quick'}))
-  drills.startQualify(m.questions??[],m.until,(k,pick)=>send({op:'qa',k,pick}),!!m.watch)
+  drills.startQualify(m.questions??[],m.until,(k,pick)=>send({op:'qa',k,pick}),!!m.watch,m.from??0,m.score??0)
  }
  if(m.op==='qres')drills.qualifyResult(m.ok,m.answer)
  if(m.op==='grid'){
@@ -168,6 +172,13 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  if(m.op==='quick')drills.showQuick(m.q,m.frames,pick=>send({op:'quickAnswer',pick}))
  if(m.op==='quickRes')drills.quickResult(m.ok,m.answer,!!m.timeout)
  if(m.op==='state')update(m)
+ if(m.op==='move'){
+  // The teacher picked another course: go there and join the new room automatically
+  closed=true;sessionStorage.removeItem('gs-session')
+  sessionStorage.setItem('gs-transfer',JSON.stringify({name:myName,team:String(myTeam||''),code:m.code,hostKey:m.hostKey,watch:m.watch}))
+  notify('다음 맵으로 이동합니다…');status('다음 맵으로 이동합니다…')
+  location.href='./online.html?course='+m.code[0]+'&join='+m.code
+ }
  }
  socket.onclose=e=>{
  if(closed)return
@@ -250,7 +261,8 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  if(join){
  session=null;code.value=join;updateTeam()
  const pending=transfer&&JSON.parse(transfer)
- if(pending?.code===join){student.value=pending.name;team.value=pending.team;$('join').click()}
+ if(pending?.code===join&&pending.hostKey){pendingWatch=!!pending.watch;connect({code:join,hostKey:pending.hostKey})}
+ else if(pending?.code===join){student.value=pending.name;team.value=pending.team;$('join').click()}
  else student.focus()
  }
  else if(session){

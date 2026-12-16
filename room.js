@@ -3,7 +3,7 @@ import {studentName,standings} from './student.ts'
 import {parentPort as port,workerData} from 'node:worker_threads'
 import {randomUUID} from 'node:crypto'
 import {categories} from './levels.ts'
-const {code,english,level,decks,shorts=[],aiCount,aiSkill}=workerData
+const {code,english,level,decks,shorts=[],aiCount,aiSkill,hostKey=null}=workerData
 globalThis.location={search:'?course='+code[0]}
 const {ItemRace}=await import('./items.ts')
 let items
@@ -11,7 +11,7 @@ const {Race}=await import('./race.ts')
 const {at}=await import('./track.ts')
 const {contacts}=await import('./contact.ts')
 const {QUALIFY_COUNT,QUALIFY_MS}=await import('./lesson.ts')
-let qualifying=false,qualifyStart=0,qualifyEnd=0
+let qualifying=false,qualifyStart=0,qualifyEnd=0,rematching=false
 const {driveBot,skillFor,aiLabels}=await import('./ai.ts')
 const players=new Map()
 const bots=Array.from({length:aiCount},(_,i)=>({
@@ -26,7 +26,7 @@ const list=()=>Array.from(players.values())
 function send(id,msg){if(id)port.postMessage({id,body:JSON.stringify(msg)})}
 function lobby(){
  const field=[...players.values(),...bots],roster=field.map(p=>({team:p.team,no:p.no,driver:p.driver,ready:p.ready||!!p.watch,bot:p.bot,watch:!!p.watch,connected:!!p.id||!!p.bot}))
- for(const p of players.values())send(p.id,{op:'lobby',code,english,host,roster:roster.map((row,i)=>row.bot||p.no===1||p.no===row.no?{...row,name:field[i].name}:row)})
+ for(const p of players.values())send(p.id,{op:'lobby',code,english,host,roster:roster.map((row,i)=>row.bot||p.teacher||p.no===row.no?{...row,name:field[i].name}:row)})
 }
 function join(id,m){
  let p=players.get(m.token)
@@ -44,17 +44,24 @@ function join(id,m){
  if(started)return send(id,{error:'이미 시작된 경기입니다.'})
  if(players.size+aiCount>=26)return send(id,{error:'정원 26대가 모두 찼습니다. AI '+aiCount+'대 포함'})
  const driver=Number.isInteger(m.driver)&&m.driver>=0&&m.driver<44?m.driver:0
- const name=m.create?'선생님':studentName(m.name)
+ const asHost=m.create||(hostKey&&m.hostKey===hostKey)
+ const name=asHost?'선생님':studentName(m.name)
  if(!name)return send(id,{error:'본인 이름을 입력해 주세요.'})
- const team=teams&&!m.create?m.team:0
- if(teams&&!m.create&&(!Number.isInteger(team)||team<1||team>6))return send(id,{error:'1~6팀 중 소속 팀을 선택하세요.'})
- p={team,name,no:++serial,token:randomUUID(),receipt:randomUUID(),driver,ready:false,seq:0,rank:0}
+ const team=teams&&!asHost?m.team:0
+ if(teams&&!asHost&&(!Number.isInteger(team)||team<1||team>6))return send(id,{error:'1~6팀 중 소속 팀을 선택하세요.'})
+ p={team,name,no:++serial,token:randomUUID(),receipt:randomUUID(),driver,ready:false,seq:0,rank:0,teacher:!!asHost}
  players.set(p.token,p)
- if(!host)host=p.no
+ if(!host&&(!hostKey||asHost))host=p.no
  }
- if(!list().some(x=>x.id))host=p.no;nextReport=0;p.sentFinish=false;p.id=id;p.last=0;p.input={};p.answered=-1
- send(id,{op:'joined',level,aiCount,aiSkill,music,code,token:p.token,team:p.team,teams,name:p.name,no:p.no,seq:p.seq,english})
+ if(!list().some(x=>x.id)&&(!hostKey||host))host=p.no;nextReport=0;p.sentFinish=false;p.id=id;p.last=0;p.input={};p.answered=-1
+ send(id,{op:'joined',level,aiCount,aiSkill,music,code,token:p.token,team:p.team,teams,name:p.name,no:p.no,seq:p.seq,english,teacher:p.teacher})
  lobby()
+ // Came back during the qualifier: show the remaining questions and time instead of a blank screen
+ if(qualifying){
+  const until=Math.max(0,qualifyEnd-performance.now())
+  if(p.watch||!p.qual)send(id,{op:'qualify',watch:true,until})
+  else send(id,{op:'qualify',until,from:p.qual.k,score:p.qual.ok,questions:p.car.lesson.qualifier.map(q=>({type:q.type,prompt:q.prompt,choices:q.choices,say:q.say}))})
+ }
 }
 function start(){
  const field=racers()
@@ -109,6 +116,12 @@ function depart(p){
  lobby()
 }
 port.on('message',({id,m})=>{
+ if(m.op==='moved'&&id===null){
+  rematching=false
+  if(m.error){const h=list().find(x=>x.no===host);if(h)send(h.id,{notice:m.error});return}
+  for(const p of list())send(p.id,{op:'move',code:m.code,...p.no===host?{hostKey:m.hostKey,watch:!!p.watch}:{}})
+  return
+ }
  if(m.op==='join')return join(id,m)
  const p=list().find(x=>x.id===id)
  if(!p)return
@@ -116,7 +129,9 @@ port.on('message',({id,m})=>{
  if(m.op==='leave'){if(!started)players.delete(p.token);else p.withdrawn=true}
  depart(p);return
  }
- if(started&&m.op==='end'&&p.no===1&&!ended)return finish()
+ if(started&&m.op==='end'&&p.teacher&&!ended)return finish()
+ if(m.op==='rematch'&&ended&&p.no===host&&!rematching&&Number.isInteger(m.course)&&m.course>=0&&m.course<=9){rematching=true;port.postMessage({rematch:m.course});return}
+ if(m.op==='rematch')return send(id,{notice:p.no!==host?'방장만 맵을 바꿀 수 있습니다.':'경기가 모두 끝난 뒤에 맵을 바꿀 수 있습니다.'})
  if(ended)return
  if(started&&p.watch&&m.op!=='end')return // spectators only watch (the host may still end the race)
  if(m.op==='item'&&started&&frame>0&&!p.rank){
@@ -191,7 +206,7 @@ function finish(){
  snapshot()
 }
 function report(field){
- const teacher=list().find(p=>p.no===1)
+ const teacher=list().find(p=>p.teacher)
  if(!teacher?.id||Date.now()<nextReport)return
  nextReport=ended?Infinity:Date.now()+2000
  const rows=field.map(p=>{

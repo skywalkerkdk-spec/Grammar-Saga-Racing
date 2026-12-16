@@ -23,10 +23,10 @@ function fill(row:HTMLElement,q:Q,pick:(c:string)=>void,numbered=false){
 // ---- Qualifier ----
 let qualifyTimer:ReturnType<typeof setInterval>|undefined
 let qualify:{questions:Q[],k:number,ok:number,end:number,answer:(k:number,pick:string)=>void,busy:boolean}|null=null
-export function startQualify(questions:Q[],ms:number,answer:(k:number,pick:string)=>void,watch=false){
+export function startQualify(questions:Q[],ms:number,answer:(k:number,pick:string)=>void,watch=false,from=0,score=0){
  const box=$('qualify')
  box.hidden=false
- qualify={questions,k:0,ok:0,end:performance.now()+ms,answer,busy:false}
+ qualify={questions,k:from,ok:score,end:performance.now()+ms,answer,busy:false}
  $('qualifyDone').hidden=true;$('qualifyCard').hidden=watch
  if(watch){$('qualifyDone').hidden=false;$('qualifyDone').textContent='학생들이 예선 문제를 푸는 중입니다…'}
  else showQualify()
