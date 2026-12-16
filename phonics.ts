@@ -54,10 +54,11 @@ export function phonicsField(size:number,shuffle:Shuffle){
   })
  })
 }
-// Two-choice questions: which sound, listening and voicing in rotation.
+// Two-choice questions: which sound and voicing in rotation. Listening is left out: engine noise and
+// music make it hard to hear a word while racing.
 export function phonicsShort(count:number,shuffle:Shuffle){
  const pick=picker(shuffle),seen=new Set<string>(),used=new Set<string>()
- const kinds=['sound','listen','voice','sound','listen']
+ const kinds=['sound','sound','voice']
  return Array.from({length:count},(_,k)=>{
   if(k%10===0)used.clear()
   return options(pick(kinds[k%kinds.length],used,seen),2,shuffle)
