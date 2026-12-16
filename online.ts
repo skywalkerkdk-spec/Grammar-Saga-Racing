@@ -99,7 +99,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  $('musicTitle').textContent='♫ '+tracks.find(t=>t.id===m.music)?.title
  teams=m.teams;myTeam=m.team;aiSkill=m.aiSkill??0;myName=m.name
  if(pendingWatch){pendingWatch=false;send({op:'watch',value:true})}
- me=m.no;teacher=!!m.teacher;classroom=!!m.classroom;seq=m.seq;retries=0
+ me=m.no;teacher=!!m.teacher;document.body.classList.toggle('teacher',teacher);classroom=!!m.classroom;seq=m.seq;retries=0
  session={code:m.code,token:m.token}
  sessionStorage.setItem('gs-session',JSON.stringify(session))
  history.replaceState(null,'','?course='+course)
@@ -119,6 +119,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  }
  if(m.op==='lobby'){
  roster=m.roster;hostNo=m.host
+ document.body.classList.toggle('teacher',teacher||hostNo===me)
  prefetch(roster.map(x=>x.driver))
  watching=!!roster.find(x=>x.no===me)?.watch
  ready=!!roster.find(x=>x.no===me)?.ready&&!watching
