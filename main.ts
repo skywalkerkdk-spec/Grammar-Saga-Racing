@@ -329,10 +329,10 @@ function time(){
 }
 function menu(title:string,caption:string,action:string){
  sound.stop();sound.pauseMusic()
- if(state==='done'&&car.lap.done){
+ if(state==='done'&&(car.lap.done||net.online)&&!net.watching){
  const id=car.driver>=0?car.driver:selected
  const before=rankFor(id)
- const paid=reward(receipt,car.lesson.log.filter(x=>x.ok).length,id,net.online&&net.classroom)
+ const paid=reward(receipt,car.lesson.log.filter(x=>x.ok).length,id,net.online&&net.classroom,car.lap.done)
  const after=rankFor(id)
  if(paid)caption+=' · +'+(after.points-before.points)+' XP · Lv.'+after.level+(after.level>before.level?' ↑':'')
  caption+='　🪙 +'+(paid?.earned??0)+' C · 잔액 '+wallet().coins+' C'

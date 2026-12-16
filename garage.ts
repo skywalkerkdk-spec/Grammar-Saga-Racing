@@ -130,12 +130,13 @@ export function rankFor(id:number,w=wallet()){return mastery(w.xp?.[id])}
 // 1 C per correct answer, at most SOLO_DAILY coins a day, so coins come mainly from class races.
 export const SOLO_DAILY=30
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'})
-export function reward(receipt:string,correct:number,id=0,online=true){
+// A racer who does not finish in time gets half of what finishing would pay (coins and XP).
+export function reward(receipt:string,correct:number,id=0,online=true,finished=true){
  const w=wallet()
  if(w.receipts.includes(receipt))return null
- const day=today(),before=w.solo?.day===day?w.solo.coins:0
- const earned=online?50+10*correct:Math.max(0,Math.min(correct,SOLO_DAILY-before))
- const xp={...w.xp,[id]:Math.min(1900,rankFor(id,w).points+40+correct*10)}
+ const day=today(),before=w.solo?.day===day?w.solo.coins:0,share=finished?1:.5
+ const earned=online?Math.floor((50+10*correct)*share):Math.max(0,Math.min(Math.floor(correct*share),SOLO_DAILY-before))
+ const xp={...w.xp,[id]:Math.min(1900,rankFor(id,w).points+Math.floor((40+correct*10)*share))}
  save({...w,xp,coins:w.coins+earned,receipts:[...w.receipts.slice(-99),receipt],...online?{}:{solo:{day,coins:before+earned}}})
  return {earned,soloToday:online?undefined:before+earned}
 }
