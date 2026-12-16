@@ -187,6 +187,7 @@ function receiveWatch(s:net.Snapshot){
  const cars=s.cars
  if(!cars.length)return
  watchCars=cars
+ if(participants.length&&refreshField(cars))participants=[car,...bots]
  let target=watchNo!==null?cars.find(a=>a[0]===watchNo):undefined
  if(!target){watchNo=null;target=cars.find(a=>a[13]===1)||cars[0]}
  if(!participants.length){
@@ -199,6 +200,7 @@ function receiveWatch(s:net.Snapshot){
   prepareField(selected,bots.length,cars.map(x=>driver(x[0])))
   $('panel').style.display='none';$('hud').hidden=false
   document.body.classList.add('watching');$('watchBar').hidden=false
+  fieldKey=cars.map(a=>a[0]).join(',');$('joinRace').hidden=!net.teacher
   input.clear();heading=target[4];acc=last=0
  }
  const initial=positions.length===0
@@ -235,14 +237,35 @@ function watchStep(d:number){
 $('watchPrev').onclick=()=>watchStep(-1)
 $('watchNext').onclick=()=>watchStep(1)
 $('watchLead').onclick=()=>{watchNo=null}
+$('joinRace').onclick=()=>{if(confirm('지금 참전할까요? 처음 참전하면 출발선에서 시작합니다.'))net.setWatch(false)}
+$('menuWatch').onclick=()=>{($('raceMenu') as HTMLDialogElement).close();if(confirm('관전으로 바꿀까요? 지금 기록은 결과지에서 빠집니다.'))net.setWatch(true)}
 addEventListener('keydown',e=>{if(!net.watching||state!=='run')return;if(e.key==='ArrowLeft')watchStep(-1);if(e.key==='ArrowRight')watchStep(1);if(e.key==='Home'||e.key==='1')watchNo=null})
+// The teacher can switch between watching and racing mid-race; the field also changes when they do.
+let viewMode='',fieldKey=''
+function resetView(mode:string){
+ viewMode=mode;fieldKey='';participants=[];positions=[]
+ document.body.classList.toggle('watching',mode==='watch');$('watchBar').hidden=mode!=='watch'
+ $('joinRace').hidden=!(mode==='watch'&&net.teacher)
+}
+function refreshField(cars:number[][]){
+ const key=cars.map(a=>a[0]).join(',')
+ if(!fieldKey||key===fieldKey){fieldKey=key;return false}
+ fieldKey=key
+ const driver=(n:number)=>net.roster.find(x=>x.no===n)?.driver??0
+ bots=cars.map(()=>new Race(3));bots.forEach((r,i)=>r.equip(driver(cars[i][0])))
+ participants=[car,...bots];positions=[]
+ prepareField(selected,bots.length,cars.map(x=>driver(x[0])))
+ return true
+}
 function receive(s:net.Snapshot){
+ if(state!=='done'){const mode=s.watch?'watch':'race';if(viewMode&&mode!==viewMode)resetView(mode);else viewMode=mode}
  if(s.watch&&state!=='done'){receiveWatch(s);return}
  if(state==='done')return
  const idx=s.cars.findIndex(a=>a[0]===net.me)
  if(idx<0)return
  const mine=s.cars[idx]
  const others=s.cars.filter(a=>a!==mine)
+ if(participants.length)refreshField(others)
  if(!participants.length){
  ($('guide') as HTMLDialogElement).close()
  sound.themeMusic()
@@ -252,7 +275,9 @@ function receive(s:net.Snapshot){
  participants=[car,...bots]
  participants.forEach((r,i)=>r.equip(driver(i?others[i-1][0]:net.me)))
  prepareField(selected,bots.length,others.map(x=>driver(x[0])))
+ fieldKey=others.map(a=>a[0]).join(',')
  $('panel').style.display='none';$('hud').hidden=false
+ $('joinRace').hidden=true
  $('pause').textContent='Ⅱ'
  input.clear();heading=mine[4];acc=last=0
  }
@@ -375,6 +400,7 @@ $('go').onclick=async()=>{
 function openRaceMenu(){
  const d=$('raceMenu') as HTMLDialogElement,host=net.teacher
  $('menuSheet').hidden=$('menuEnd').hidden=!host
+ $('menuWatch').hidden=!host||car.lap.done
  $('menuNote').textContent=host?'선생님 메뉴 · 다른 참가자는 계속 달립니다.':'나가면 이번 경기는 미완주로 기록됩니다.'
  d.showModal()
 }

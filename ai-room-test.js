@@ -30,6 +30,7 @@ async function join(options){
 }
 try{
  const host=await join({create:true,course:0,aiCount:24,aiSkill:3,english:true,level:3})
+ host.send({op:'watch',value:false}) // the teacher spectates by default; this test races with them
  const code=host.code
  const student=await join({code,name:'김지호'})
  await until(()=>host.room.roster.length===26)

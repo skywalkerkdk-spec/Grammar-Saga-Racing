@@ -22,6 +22,7 @@ export let watching=false
 let hostNo=0,myName=''
 export const amHost=()=>online&&hostNo===me
 export function rematch(course:number){send({op:'rematch',course})}
+export function setWatch(value:boolean){send({op:'watch',value})}
 export let roster:{bot?:boolean,watch?:boolean,team:number,name?:string,no:number,driver:number,ready:boolean,connected:boolean}[]=[]
 export type Snapshot={
  watch?:boolean,ticks?:number,

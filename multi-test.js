@@ -30,6 +30,7 @@ async function join(options){
 }
 try{
  const host=await join({create:true,course:3,level:3,english:true,teams:true})
+ host.send({op:'watch',value:false}) // the teacher spectates by default; this test races with them
  const code=host.code
  assert.equal(host.music,4)
  assert.equal(host.level,3)

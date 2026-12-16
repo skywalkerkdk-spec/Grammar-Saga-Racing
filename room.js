@@ -49,7 +49,7 @@ function join(id,m){
  if(!name)return send(id,{error:'본인 이름을 입력해 주세요.'})
  const team=teams&&!asHost?m.team:0
  if(teams&&!asHost&&(!Number.isInteger(team)||team<1||team>6))return send(id,{error:'1~6팀 중 소속 팀을 선택하세요.'})
- p={team,name,no:++serial,token:randomUUID(),receipt:randomUUID(),driver,ready:false,seq:0,rank:0,teacher:!!asHost}
+ p={team,name,no:++serial,token:randomUUID(),receipt:randomUUID(),driver,ready:false,seq:0,rank:0,teacher:!!asHost,watch:!!asHost}
  players.set(p.token,p)
  if(!host&&(!hostKey||asHost))host=p.no
  }
@@ -133,6 +133,23 @@ port.on('message',({id,m})=>{
  if(m.op==='rematch'&&ended&&p.no===host&&!rematching&&Number.isInteger(m.course)&&m.course>=0&&m.course<=9){rematching=true;port.postMessage({rematch:m.course});return}
  if(m.op==='rematch')return send(id,{notice:p.no!==host?'방장만 맵을 바꿀 수 있습니다.':'경기가 모두 끝난 뒤에 맵을 바꿀 수 있습니다.'})
  if(ended)return
+ // The teacher can switch between racing and watching during the race
+ if(started&&m.op==='watch'&&(p.teacher||p.no===host)&&!qualifying){
+  const value=!!m.value
+  if(value===!!p.watch||p.rank)return
+  if(value){p.watch=true;if(p.car)p.car.offline=true}
+  else{
+   if(!p.car){
+    // Joins from the start line, after the others
+    const r=p.car=new Race(3)
+    r.equip(p.driver);r.team=p.team
+    placeOnGrid(r,0,1)
+    items.cars.push(r)
+   }
+   p.watch=false;p.car.offline=false;p.input={};p.last=0
+  }
+  lobby();return
+ }
  if(started&&p.watch&&m.op!=='end')return // spectators only watch (the host may still end the race)
  if(m.op==='item'&&started&&frame>0&&!p.rank){
  if(m.index===4)items.combine(p.car)
@@ -274,7 +291,9 @@ setInterval(()=>{
  if(host===p.no)host=list().find(x=>x.id)?.no
  lobby()
  }
- if(started&&!ended&&(now>expires||list().filter(p=>!p.watch).every(p=>p.rank||p.withdrawn)))return finish()
+ // Ends when every racing student is done; with only spectators and AI, when the AI are done
+ const humans=list().filter(p=>!p.watch)
+ if(started&&!ended&&!qualifying&&(now>expires||(humans.length?humans.every(p=>p.rank||p.withdrawn):bots.every(b=>b.rank))))return finish()
  if(now>expires||(serial&&!list().some(p=>!p.withdrawn)))process.exit()
  if(!started)return
  if(qualifying){
