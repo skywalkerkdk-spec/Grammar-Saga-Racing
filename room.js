@@ -179,12 +179,13 @@ function step(){
  if(p.rank||p.withdrawn)continue
  const r=p.car
  if(!p.id){r.ticks++;continue}
- const asked=r.lesson.quickLog.length
+ const asked=r.lesson.quickLog.length,cancelled=r.lesson.cancelled
  if(r.lesson.quick)driveBot(r,p.no,3)
  else{
  const u=Date.now()-p.last<400?p.input:{brake:true}
  r.step(u.turn||0,u.brake,u.slide,u.fire,u.reverse)
  }
+ if(r.lesson.cancelled>cancelled)send(p.id,{op:'quickRes',cancel:true})
  if(r.lesson.quickLog.length>asked&&!r.lesson.quick&&r.lesson.quickLog.at(-1).pick==='미선택')send(p.id,{op:'quickRes',ok:false,answer:r.lesson.quickLog.at(-1).q.answer,timeout:true,count:r.lesson.quickLog.filter(x=>x.ok).length})
  playing.push(r)
  if(r.lap.done)p.rank=++place

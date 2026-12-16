@@ -447,10 +447,11 @@ function tick(auto=false){
  }
  if(state==='count'){if(count%60===0)sound.startSignal(false);if(--count===0){state='run';sound.playMusic(0);sound.startSignal(true)};return}
  if(state!=='run')return
- const asked=car.lesson.quickLog.length
+ const asked=car.lesson.quickLog.length,cancelled=car.lesson.cancelled
  if(import.meta.env.DEV&&auto)pilot(car,0)
  else if(car.lesson.quick)driveBot(car,0,3)
  else car.step(input.turn,input.brake,input.slide,input.fire,true)
+ if(car.lesson.cancelled>cancelled)drills.quickCancel()
  if(car.lesson.quickLog.length>asked&&!car.lesson.quick&&car.lesson.quickLog.at(-1)!.pick==='미선택')drills.quickResult(false,car.lesson.quickLog.at(-1)!.q.answer,true)
  bots.forEach((bot,i)=>driveBot(bot,i,net.aiSkill,items))
  contacts(items.cars)
@@ -469,7 +470,7 @@ function draw(){
  const {p,yaw,i,speed,steer}=car
  const racing=state==='run'||state==='count'
  quiz(car,racing&&!net.watching)
- drills.setQuickEnabled(state==='run'&&!paused&&!car.lap.done&&!net.watching&&!car.lesson.zone(car.i,car.lap.number)&&(net.online||car.lesson.short.length>QUALIFY_COUNT))
+ drills.setQuickEnabled(state==='run'&&!paused&&!car.lap.done&&!net.watching&&!car.lesson.nearZone(car.i,car.lap.number)&&(net.online||car.lesson.short.length>QUALIFY_COUNT))
  const personal=!net.watching&&car.lesson.zone(i,car.lap.number)
  // While the teacher is still driving, the results-sheet button stays out of the way
  document.body.classList.toggle('racing',(state==='run'||state==='count')&&!car.lap.done&&!net.watching)

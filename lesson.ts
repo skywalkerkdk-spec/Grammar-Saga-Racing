@@ -13,16 +13,20 @@ export class Lesson{
  effect=0
  get active(){return this.deck[this.log.length]}
  get gate(){return quizGates[this.log.length%PER_LAP]}
- zone(i:number,lap:number){
- return !!this.active&&lap===1+Math.floor(this.log.length/PER_LAP)&&i>=this.gate-QUIZ_APPROACH&&i<=this.gate
+ zone(i:number,lap:number,ahead=0){
+ return !!this.active&&lap===1+Math.floor(this.log.length/PER_LAP)&&i>=this.gate-QUIZ_APPROACH-ahead&&i<=this.gate
  }
+ // A booster question needs a clear run before the next lane question
+ static QUICK_CLEARANCE=170
+ nearZone(i:number,lap:number){return this.zone(i,lap,Lesson.QUICK_CLEARANCE)}
  // ---- Autopilot booster: a short question while the kart drives itself; a right answer fires a boost ----
  short:Question[]=[]
  quickLog:{q:Question,pick:string,ok:boolean}[]=[]
  qualLog:{q:Question,pick:string,ok:boolean}[]=[]
  quick:{q:Question,left:number}|null=null
+ cancelled=0
  static QUICK_FRAMES=270
- canQuick(i:number,lap:number){return !this.quick&&this.quickLog.length<this.short.length-QUALIFY_COUNT&&!this.zone(i,lap)}
+ canQuick(i:number,lap:number){return !this.quick&&this.quickLog.length<this.short.length-QUALIFY_COUNT&&!this.nearZone(i,lap)}
  startQuick(){
   const q=this.short[this.quickLog.length]
   this.quick={q,left:q.choices.length>2?Lesson.QUICK_FRAMES*5/3:Lesson.QUICK_FRAMES}
@@ -36,7 +40,9 @@ export class Lesson{
  }
  tickQuick(i:number,lap:number){
   if(!this.quick)return
-  if(--this.quick.left<=0||this.zone(i,lap))this.answerQuick('미선택')
+  // A lane question coming up cancels the booster question without counting it wrong; it comes back next time
+  if(this.zone(i,lap)){this.quick=null;this.cancelled++;return}
+  if(--this.quick.left<=0)this.answerQuick('미선택')
  }
  // Qualifier questions come from the far end of the short deck so they never meet the booster ones.
  get qualifier(){return this.short.slice(-QUALIFY_COUNT).reverse()}

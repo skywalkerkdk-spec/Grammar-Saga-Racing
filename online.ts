@@ -175,7 +175,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
   drills.gridResult(mine?.place??null,mine?.ok??0,m.of,m.places.length)
  }
  if(m.op==='quick')drills.showQuick(m.q,m.frames,pick=>send({op:'quickAnswer',pick}))
- if(m.op==='quickRes')drills.quickResult(m.ok,m.answer,!!m.timeout)
+ if(m.op==='quickRes')m.cancel?drills.quickCancel():drills.quickResult(m.ok,m.answer,!!m.timeout)
  if(m.op==='state')update(m)
  if(m.op==='move'){
   // The teacher picked another course: go there and join the new room automatically

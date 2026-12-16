@@ -120,6 +120,12 @@ export function quickResult(ok:boolean,answer:string,timeout=false){
  setTimeout(()=>{if(!quick)$('quickCard').hidden=true},ok?700:1300)
  $('quickHits').textContent=String(boosterHits)
 }
+export function quickCancel(){
+ if(!quick)return
+ quick=null;clearInterval(quickTimer);document.body.classList.remove('autopilot')
+ $('quickCard').className='';$('quickType').textContent='문제 구간이 나와서 다음에 다시 나와요 (오답 아님)'
+ setTimeout(()=>{if(!quick)$('quickCard').hidden=true},1100)
+}
 export function resetQuick(){quick=null;boosterHits=0;clearInterval(quickTimer);$('quickCard').hidden=true;document.body.classList.remove('autopilot');$('quickHits').textContent='0'}
 export function setQuickEnabled(on:boolean){($('quickBtn') as HTMLButtonElement).disabled=!on||!!quick}
 $('quickBtn').addEventListener('click',()=>{if(!quick)request()})
