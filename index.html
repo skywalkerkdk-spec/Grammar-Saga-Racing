@@ -375,6 +375,7 @@ body.noQuiz #quickBtn,body.noQuiz #quickCard{display:none!important}
 #rematch{display:flex;gap:8px;justify-content:center;margin:8px 0}#rematch[hidden]{display:none}#rematch select{font-size:16px;padding:8px;border-radius:10px}#rematchGo{background:#2fbf71;color:#fff;font-weight:bold;padding:10px 16px;border-radius:10px}
 #pinRow{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0}#pinRow input{width:9em;font-size:16px;padding:6px 8px;border-radius:8px;border:0}.single #pinRow{display:none}
 #pinRow[hidden]{display:none}#roomKind{margin:2px 0 6px;font-size:14px;color:#ffd84a}
+#miniOpen{background:#ffd84a;color:#122249;padding:8px 14px;border-radius:10px;margin:4px 0;font-weight:bold}#miniOpen[hidden],#miniGame[hidden]{display:none}#miniGame{margin:6px 0}#miniCanvas{width:min(300px,80vw);aspect-ratio:300/420;max-height:52vh;border-radius:12px;display:block;touch-action:none}.miniBar{display:flex;gap:8px;align-items:center;max-width:300px}.miniBar small{font-size:12px;opacity:.8}#miniClose{padding:6px 12px;border-radius:8px}
 </style>
 <dialog id="guide" aria-labelledby="guideTitle">
 <header><h2 id="guideTitle">레이싱 도감</h2><button hidden id="guideBack">← 합성법</button><button id="guideClose" aria-label="도감 닫기">×</button></header>
@@ -410,7 +411,7 @@ body.noQuiz #quickBtn,body.noQuiz #quickCard{display:none!important}
 <input id="student" placeholder="본인 이름" aria-label="본인 이름" autocomplete="off" maxlength="24"><select id="team" aria-label="소속 팀" hidden><option value="">소속 팀 선택</option><option value="1">1팀</option><option value="2">2팀</option><option value="3">3팀</option><option value="4">4팀</option><option value="5">5팀</option><option value="6">6팀</option></select>
 <input id="code" placeholder="방 코드 6자리" aria-label="방 코드" inputmode="numeric" maxlength="6"> <button id="join">방 참가</button></section>
 </div>
-<div id="waiting" hidden><aside id="codeBoard">방 코드<b id="room"></b><div id="roomQR"></div><small id="roomQRHint">휴대폰 카메라로 찍으면 방 코드가 자동으로 들어갑니다</small></aside><h2 id="myNumber"></h2><p id="roomKind"></p><div id="match"></div><div id="musicTitle" style="font-size:14px;color:#72efe4;margin:5px 0"></div><div id="total"></div><div id="members"></div>
+<div id="waiting" hidden><aside id="codeBoard">방 코드<b id="room"></b><div id="roomQR"></div><small id="roomQRHint">휴대폰 카메라로 찍으면 방 코드가 자동으로 들어갑니다</small></aside><h2 id="myNumber"></h2><div id="roomKind"></div><button id="miniOpen">🎮 기다리는 동안 미니게임</button><div id="miniGame" hidden><canvas id="miniCanvas"></canvas><div class="miniBar"><small>← → 또는 화면 왼쪽·오른쪽을 눌러 코인을 먹고 콘을 피하세요</small><button id="miniClose">닫기</button></div></div><div id="match"></div><div id="musicTitle" style="font-size:14px;color:#72efe4;margin:5px 0"></div><div id="total"></div><div id="members"></div>
 <label id="checkNames" hidden><input type="checkbox" id="verified"> 학생 명단과 본인 이름을 확인했습니다</label><button data-guide>레이싱 도감</button><button id="ready">준비</button> <button id="watchToggle" hidden>📺 관전으로 바꾸기</button><button id="launch" hidden>출발 ▶</button><button id="forceStart" hidden>강제 시작</button></div>
 <div id="notice" role="status"></div><button id="leave" hidden>나가기</button>
 </div>

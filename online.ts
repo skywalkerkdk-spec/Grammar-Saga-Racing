@@ -7,6 +7,7 @@ import {studentName,teamColors} from './student'
 import {showReport} from './sheet'
 import {$,input} from './input'
 import {course,title} from './courses'
+import {setupMiniGame,stopMiniGame} from './minigame'
 import * as sound from './sound'
 import {names} from './portraits'
 import * as drills from './drills'
@@ -57,6 +58,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  if(invited&&/^\d{6}$/.test(invited)){code.value=invited;setTimeout(()=>($('student') as HTMLInputElement).focus(),300)}
 
  $('hostEntry').insertBefore($('options'),$('newRoom'))
+ setupMiniGame()
  try{($('teacherPin') as HTMLInputElement).value=localStorage.getItem('gs-teacher-pin')||''}catch{}
  const student=$('student') as HTMLInputElement
  student.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)code.focus()}
@@ -162,6 +164,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  }
  if(m.op==='report')showReport(m,()=>send({op:'end'}))
  if(m.op==='qualify'){
+  stopMiniGame()
   $('panel').style.display='none';$('hud').hidden=true
   drills.resetQuick();drills.bindQuick(()=>send({op:'quick'}))
   drills.startQualify(m.questions??[],m.until,(k,pick)=>send({op:'qa',k,pick}),!!m.watch,m.from??0,m.score??0)
