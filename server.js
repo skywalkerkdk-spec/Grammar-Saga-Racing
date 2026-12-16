@@ -5,7 +5,10 @@ import {createServer} from 'node:http'
 import {createReadStream} from 'node:fs'
 import {stat} from 'node:fs/promises'
 import {readFile} from 'node:fs/promises'
-import {randomInt,randomUUID} from 'node:crypto'
+import {randomInt,randomUUID,createHash} from 'node:crypto'
+// Rooms opened with the teacher PIN are class rooms and pay full coins; others pay like single play.
+const TEACHER_PIN_HASH=process.env.TEACHER_PIN_HASH||'b6bdfd92be88cc0be21a19edcd02b0d3c65f075865ca180f85ead46844cd3097'
+const isTeacherPin=pin=>typeof pin==='string'&&pin.length<=20&&createHash('sha256').update('gsr-teacher|'+pin).digest('hex')===TEACHER_PIN_HASH
 import {Worker} from 'node:worker_threads'
 import {WebSocketServer} from 'ws'
 import {soundsPage,soundsUpgrade} from './sounds/quiz.js'
@@ -78,8 +81,8 @@ function room(code,english,level,options){
  const aiSkill=[0,1,2,3].includes(options.aiSkill)?options.aiSkill:0
  const decks=english?dealField(randomInt(2147483647),26,level):[]
  const shorts=english?Array.from({length:26},()=>dealShort(randomInt(2147483647),level,60)):[]
- const hostKey=options.hostKey||null
- const worker=new Worker(new URL('./room.js',import.meta.url),{workerData:{code,english,level,decks,shorts,aiCount,aiSkill,hostKey}})
+ const hostKey=options.hostKey||null,classroom=!!options.classroom
+ const worker=new Worker(new URL('./room.js',import.meta.url),{workerData:{code,english,level,decks,shorts,aiCount,aiSkill,hostKey,classroom}})
  rooms.set(code,worker)
  worker.members=new Set()
  worker.on('message',msg=>{
@@ -89,7 +92,7 @@ function room(code,english,level,options){
   const teams=Number(code[1])>=6,key=randomUUID()
   let next
   do{next=String(msg.rematch)+(teams?randomInt(60000,100000):randomInt(10000,60000))}while(rooms.has(next))
-  room(next,english,level,{aiCount,aiSkill,hostKey:key})
+  room(next,english,level,{aiCount,aiSkill,hostKey:key,classroom})
   return worker.postMessage({id:null,m:{op:'moved',code:next,hostKey:key}})
  }
  send(clients.get(msg.id),msg.body)
@@ -130,7 +133,7 @@ wss.on('connection',(ws,req)=>{
  if(!Number.isInteger(m.course)||m.course<0||m.course>9)return fail('코스를 확인하세요.')
  let code
  do{code=String(m.course)+(m.teams===true?randomInt(60000,100000):randomInt(10000,60000))}while(rooms.has(code))
- worker=room(code,m.english===true,difficulty(m.level),m)
+ worker=room(code,m.english===true,difficulty(m.level),{aiCount:m.aiCount,aiSkill:m.aiSkill,classroom:isTeacherPin(m.pin)})
  }else worker=rooms.get(m.code)
  if(!worker)return fail('방이 없거나 만료되었습니다.')
  worker.members.add(id)

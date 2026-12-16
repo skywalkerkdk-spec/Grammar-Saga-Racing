@@ -15,7 +15,7 @@ export let online=hosted
 export let aiCount=24,aiSkill=0
 let ws:WebSocket,seq=0,closed=false,ready=false,retries=0,pendingWatch=false
 let session:{code:string,token:string}|null=null
-export let me=0,teacher=false
+export let me=0,teacher=false,classroom=false
 export let myTeam=0
 export let watching=false
 let hostNo=0,myName=''
@@ -57,6 +57,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  if(invited&&/^\d{6}$/.test(invited)){code.value=invited;setTimeout(()=>($('student') as HTMLInputElement).focus(),300)}
 
  $('hostEntry').insertBefore($('options'),$('newRoom'))
+ try{($('teacherPin') as HTMLInputElement).value=localStorage.getItem('gs-teacher-pin')||''}catch{}
  const student=$('student') as HTMLInputElement
  student.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)code.focus()}
  code.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('join').click()}
@@ -95,7 +96,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  $('musicTitle').textContent='♫ '+tracks.find(t=>t.id===m.music)?.title
  teams=m.teams;myTeam=m.team;aiSkill=m.aiSkill??0;myName=m.name
  if(pendingWatch){pendingWatch=false;send({op:'watch',value:true})}
- me=m.no;teacher=!!m.teacher;seq=m.seq;retries=0
+ me=m.no;teacher=!!m.teacher;classroom=!!m.classroom;seq=m.seq;retries=0
  session={code:m.code,token:m.token}
  sessionStorage.setItem('gs-session',JSON.stringify(session))
  history.replaceState(null,'','?course='+course)
@@ -108,6 +109,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
   $('roomQR').innerHTML=qr.createSvgTag({cellSize:8,margin:0,scalable:true})
  }else $('roomQR').innerHTML=''
  $('myNumber').textContent='내 번호 '+me+'번 · '+m.name+(myTeam?' · '+myTeam+'팀':'')
+ $('roomKind').textContent=classroom?'🏫 수업 방 · 코인 정상 지급':'🎮 자유 방 · 코인은 싱글과 같아요 (정답당 1 C, 하루 30 C)'
  $('match').textContent=(teams?'팀전 · ':'개인전 · ')+title+' · '+(m.english?'영어 그랑프리 · '+levels[m.level]:'스피드전')+(m.aiCount?' · AI '+m.aiCount+'대 ('+aiLabels[aiSkill]+')':'')
  $('waiting').hidden=false;status('');notify('')
  for(const id of ['options','selection','info'])$(id).style.display='none'
@@ -215,6 +217,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  }
  ai.value=String(count);skill.disabled=!count
  $('hostLabel').textContent=online?'선생님 · 새 경기':'나만의 경기'
+ $('pinRow').hidden=!online
  $('fieldTotal').textContent=online?('사람 최대 '+(26-count)+'명'):'총 '+(aiCount+1)+'대'
  $('newRoom').textContent=online?'방 만들기':'출발 ▶'
  $('info').textContent=online?'온라인 대전 · 2~26명':'싱글모드 · 3 LAP · '+(aiCount?'AI '+aiCount+'대와 경쟁':'혼자 연습')
@@ -232,7 +235,9 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  selectFormat(!initial.has('join')&&initial.get('play')==='single'?'single':initial.get('play')==='teams'?'teams':'individual')
  $('newRoom').onclick=()=>{
  if(!online){$('go').click();return}
- connect({create:true,aiCount:Number(ai.value),aiSkill,level:Number(($('level') as HTMLSelectElement).value),teams:format==='teams',course,english:mode.value==='english'})
+ const pin=($('teacherPin') as HTMLInputElement).value.trim()
+ try{if(pin)localStorage.setItem('gs-teacher-pin',pin);else localStorage.removeItem('gs-teacher-pin')}catch{}
+ connect({create:true,pin,aiCount:Number(ai.value),aiSkill,level:Number(($('level') as HTMLSelectElement).value),teams:format==='teams',course,english:mode.value==='english'})
  }
  $('join').onclick=()=>{
  const name=studentName(student.value)

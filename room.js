@@ -3,7 +3,7 @@ import {studentName,standings} from './student.ts'
 import {parentPort as port,workerData} from 'node:worker_threads'
 import {randomUUID} from 'node:crypto'
 import {categories} from './levels.ts'
-const {code,english,level,decks,shorts=[],aiCount,aiSkill,hostKey=null}=workerData
+const {code,english,level,decks,shorts=[],aiCount,aiSkill,hostKey=null,classroom=false}=workerData
 globalThis.location={search:'?course='+code[0]}
 const {ItemRace}=await import('./items.ts')
 let items
@@ -54,7 +54,7 @@ function join(id,m){
  if(!host&&(!hostKey||asHost))host=p.no
  }
  if(!list().some(x=>x.id)&&(!hostKey||host))host=p.no;nextReport=0;p.sentFinish=false;p.id=id;p.last=0;p.input={};p.answered=-1
- send(id,{op:'joined',level,aiCount,aiSkill,music,code,token:p.token,team:p.team,teams,name:p.name,no:p.no,seq:p.seq,english,teacher:p.teacher})
+ send(id,{op:'joined',level,aiCount,aiSkill,music,code,token:p.token,team:p.team,teams,name:p.name,no:p.no,seq:p.seq,english,teacher:p.teacher,classroom})
  lobby()
  // Came back during the qualifier: show the remaining questions and time instead of a blank screen
  if(qualifying){

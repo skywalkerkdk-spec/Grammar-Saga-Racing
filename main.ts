@@ -52,7 +52,26 @@ onresize=()=>{
  refits=[150,450,1000].map(ms=>setTimeout(fitScreen,ms))
 }
 addEventListener('orientationchange',()=>dispatchEvent(new Event('resize')))
-visualViewport?.addEventListener('resize',()=>dispatchEvent(new Event('resize')))
+visualViewport?.addEventListener('resize',()=>{unzoom();dispatchEvent(new Event('resize'))})
+// Safari on iPhone and iPad ignores user-scalable=no: two thumbs on the controls read as a pinch and the
+// page stays zoomed in. Block pinch and double-tap gestures, and snap back if a zoom slips through.
+const racing=()=>!$('hud').hidden
+for(const type of ['gesturestart','gesturechange','gestureend'])document.addEventListener(type,e=>e.preventDefault(),{passive:false})
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||(visualViewport?.scale??1)>1.01)e.preventDefault()},{passive:false})
+let lastTap=0
+document.addEventListener('touchend',e=>{
+ const now=performance.now()
+ if(racing()&&now-lastTap<320&&e.cancelable&&!(e.target as HTMLElement).closest?.('button,input,select,a,dialog'))e.preventDefault()
+ lastTap=now
+},{passive:false})
+function unzoom(){
+ if((visualViewport?.scale??1)<=1.01)return
+ const meta=document.querySelector('meta[name=viewport]') as HTMLMetaElement|null
+ if(!meta)return
+ const content=meta.content
+ meta.content=content+',minimum-scale=1'
+ setTimeout(()=>{meta.content=content;scrollTo(0,0)},60)
+}
 dispatchEvent(new Event('resize'))
 const keysBar=$('controls')
 const reserveSpace=()=>document.documentElement.style.setProperty('--controls-height',keysBar.offsetHeight+'px')
@@ -288,7 +307,7 @@ function menu(title:string,caption:string,action:string){
  if(state==='done'&&car.lap.done){
  const id=car.driver>=0?car.driver:selected
  const before=rankFor(id)
- const paid=reward(receipt,car.lesson.log.filter(x=>x.ok).length,id,net.online)
+ const paid=reward(receipt,car.lesson.log.filter(x=>x.ok).length,id,net.online&&net.classroom)
  const after=rankFor(id)
  if(paid)caption+=' · +'+(after.points-before.points)+' XP · Lv.'+after.level+(after.level>before.level?' ↑':'')
  caption+='　🪙 +'+(paid?.earned??0)+' C · 잔액 '+wallet().coins+' C'

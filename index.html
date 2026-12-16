@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Grammar Saga Racing</title>
+<!doctype html><html lang="ko"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Grammar Saga Racing</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#213260;color:white;font:bold 16px Arial,sans-serif;overflow:hidden}canvas{display:block}#panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:6vw;background:linear-gradient(90deg,#071533e8,transparent 78%);text-shadow:0 3px 5px #15204566}
 h1{font:italic 1000 min(7vw,11vh)/.93 Arial;letter-spacing:-.055em;margin:2vh 0;text-shadow:0 5px #142053}em{color:#ffcf38}small{letter-spacing:.16em;color:#afffff}button{min-height:48px;min-width:48px;border:none;border-radius:16px;background:#101e45df;color:white;font:bold 16px Arial;cursor:pointer}#go{background:#ffcf38;color:#17234a;padding:0 36px;font-size:20px;box-shadow:0 5px #e98221;margin:2vh 0}p{font-size:clamp(12px,1.35vw,18px);line-height:1.7}footer{position:absolute;bottom:3%;font-size:11px}
@@ -373,6 +373,8 @@ body.noQuiz #quickBtn,body.noQuiz #quickCard{display:none!important}
 #qualifyChoices b,#quickChoices b,#qualifyPrompt b,#quickPrompt b{color:#ffd84a;text-decoration:underline;text-underline-offset:4px}
 #quickChoices button,#qualifyChoices button{position:relative}#quickChoices[data-n="4"] button::before,#qualifyChoices button::before{content:attr(data-k1);position:absolute;left:8px;top:4px;font-size:12px;opacity:.6}
 #rematch{display:flex;gap:8px;justify-content:center;margin:8px 0}#rematch[hidden]{display:none}#rematch select{font-size:16px;padding:8px;border-radius:10px}#rematchGo{background:#2fbf71;color:#fff;font-weight:bold;padding:10px 16px;border-radius:10px}
+#pinRow{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0}#pinRow input{width:9em;font-size:16px;padding:6px 8px;border-radius:8px;border:0}.single #pinRow{display:none}
+#pinRow[hidden]{display:none}#roomKind{margin:2px 0 6px;font-size:14px;color:#ffd84a}
 </style>
 <dialog id="guide" aria-labelledby="guideTitle">
 <header><h2 id="guideTitle">레이싱 도감</h2><button hidden id="guideBack">← 합성법</button><button id="guideClose" aria-label="도감 닫기">×</button></header>
@@ -403,12 +405,12 @@ body.noQuiz #quickBtn,body.noQuiz #quickCard{display:none!important}
 <div id="enter">
 <nav id="formats" aria-label="경기 방식"><button id="solo" data-play="single">싱글모드</button><button id="individual" data-play="individual">개인전</button><button id="teams" data-play="teams">팀전</button></nav>
 <section id="hostEntry"><strong id="hostLabel">선생님 · 새 경기</strong><span id="fieldTotal"></span>
-<div id="aiRow" hidden><label for="aiCount">AI 대수</label><select id="aiCount"></select><label for="aiSkill">AI 실력</label><select id="aiSkill"><option value="0">혼합</option><option value="3">상</option><option value="2">중</option><option value="1">하</option></select></div><button id="newRoom">방 만들기</button></section>
+<label id="pinRow">선생님 번호 <input id="teacherPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="수업 방일 때만"></label><div id="aiRow" hidden><label for="aiCount">AI 대수</label><select id="aiCount"></select><label for="aiSkill">AI 실력</label><select id="aiSkill"><option value="0">혼합</option><option value="3">상</option><option value="2">중</option><option value="1">하</option></select></div><button id="newRoom">방 만들기</button></section>
 <section id="guestEntry"><label for="student">학생 · 본인 이름과 방 코드 입력</label>
 <input id="student" placeholder="본인 이름" aria-label="본인 이름" autocomplete="off" maxlength="24"><select id="team" aria-label="소속 팀" hidden><option value="">소속 팀 선택</option><option value="1">1팀</option><option value="2">2팀</option><option value="3">3팀</option><option value="4">4팀</option><option value="5">5팀</option><option value="6">6팀</option></select>
 <input id="code" placeholder="방 코드 6자리" aria-label="방 코드" inputmode="numeric" maxlength="6"> <button id="join">방 참가</button></section>
 </div>
-<div id="waiting" hidden><aside id="codeBoard">방 코드<b id="room"></b><div id="roomQR"></div><small id="roomQRHint">휴대폰 카메라로 찍으면 방 코드가 자동으로 들어갑니다</small></aside><h2 id="myNumber"></h2><div id="match"></div><div id="musicTitle" style="font-size:14px;color:#72efe4;margin:5px 0"></div><div id="total"></div><div id="members"></div>
+<div id="waiting" hidden><aside id="codeBoard">방 코드<b id="room"></b><div id="roomQR"></div><small id="roomQRHint">휴대폰 카메라로 찍으면 방 코드가 자동으로 들어갑니다</small></aside><h2 id="myNumber"></h2><p id="roomKind"></p><div id="match"></div><div id="musicTitle" style="font-size:14px;color:#72efe4;margin:5px 0"></div><div id="total"></div><div id="members"></div>
 <label id="checkNames" hidden><input type="checkbox" id="verified"> 학생 명단과 본인 이름을 확인했습니다</label><button data-guide>레이싱 도감</button><button id="ready">준비</button> <button id="watchToggle" hidden>📺 관전으로 바꾸기</button><button id="launch" hidden>출발 ▶</button><button id="forceStart" hidden>강제 시작</button></div>
 <div id="notice" role="status"></div><button id="leave" hidden>나가기</button>
 </div>
