@@ -3,6 +3,7 @@ import {dealField,dealShort} from './learning.ts'
 import {networkInterfaces} from 'node:os'
 import {createServer} from 'node:http'
 import {createReadStream} from 'node:fs'
+import {gzipSync} from 'node:zlib'
 import {stat} from 'node:fs/promises'
 import {readFile} from 'node:fs/promises'
 import {randomInt,randomUUID,createHash} from 'node:crypto'
@@ -14,6 +15,15 @@ import {WebSocketServer} from 'ws'
 import {soundsPage,soundsUpgrade} from './sounds/quiz.js'
 
 const rooms=new Map(),clients=new Map()
+// Pages and the game bundle are read and gzipped once (the bundle is ~7 MB raw, ~1.6 MB gzipped)
+const pages=new Map(),images=new Map()
+async function page(path){
+ if(pages.has(path))return pages.get(path)
+ const raw=await readFile(new URL('./dist'+path,import.meta.url)).catch(()=>null)
+ const file=raw&&{raw,gzip:gzipSync(raw,{level:9}),etag:'"'+createHash('sha1').update(raw).digest('hex').slice(0,16)+'"'}
+ pages.set(path,file)
+ return file
+}
 const http=createServer(async(req,res)=>{
  const path=req.url.split('?')[0]
  if(/^\/music\/(?:[124569]|victory)\.mp3$/.test(path)){
@@ -47,9 +57,10 @@ const http=createServer(async(req,res)=>{
   return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'public, max-age=3600'}).end(data)
  }
  if(/^\/(?:riders\/\d\d_(?:back|front)|karts\/\d\d_[0-4]m?)\.webp$/.test(path)){
-  const data=await readFile(new URL('./dist'+path,import.meta.url)).catch(()=>null)
+  const data=images.get(path)??await readFile(new URL('./dist'+path,import.meta.url)).catch(()=>null)
   if(!data)return res.writeHead(404).end()
-  return res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'public, max-age=86400'}).end(data)
+  images.set(path,data)
+  return res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'public, max-age=604800'}).end(data)
  }
  if(process.env.ONLINE_ONLY==='1'){
  if(path==='/'||path==='/index.html')return res.writeHead(302,{Location:'/online.html'}).end()
@@ -58,10 +69,15 @@ const http=createServer(async(req,res)=>{
  if(!/^\/(?:index\.html|online\.html|assets\/[\w.-]+\.js)?$/.test(path)){
  res.writeHead(404).end();return
  }
- try{
- const data=await readFile(new URL('./dist'+(path==='/'?'/index.html':path),import.meta.url))
- res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':'text/html; charset=utf-8','Cache-Control':'no-cache'}).end(data)
- }catch{res.writeHead(404).end()}
+ const file=await page(path==='/'?'/index.html':path)
+ if(!file)return res.writeHead(404).end()
+ // Hashed bundles never change: cache them for a year. Pages revalidate with an ETag.
+ const asset=path.startsWith('/assets/')
+ if(!asset&&req.headers['if-none-match']===file.etag)return res.writeHead(304,{ETag:file.etag}).end()
+ const gz=/\bgzip\b/.test(req.headers['accept-encoding']||'')
+ res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':'text/html; charset=utf-8',
+  'Cache-Control':asset?'public, max-age=31536000, immutable':'no-cache',ETag:file.etag,Vary:'Accept-Encoding',...gz?{'Content-Encoding':'gzip'}:{}})
+ res.end(gz?file.gzip:file.raw)
 })
 const wss=new WebSocketServer({noServer:true,maxPayload:2048,perMessageDeflate:false})
 http.on('upgrade',(req,socket,head)=>{

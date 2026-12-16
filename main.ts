@@ -15,7 +15,7 @@ import {contacts} from './contact'
 import {getLevel,begin,quiz,results,mx,mz} from './school'
 import {Lite} from "./lite"
 import * as T from 'three'
-import {scene,models,celebrate,prepareField,rivals,tagRival,nameRival,setSpriteRiders,pixelLook,faceRiders,faceKarts} from './world'
+import {scene,models,celebrate,prepareField,warmKarts,rivals,tagRival,nameRival,setSpriteRiders,pixelLook,faceRiders,faceKarts} from './world'
 import * as sound from './sound'
 import portraits,{names} from './portraits'
 import {grid,pilot,driveBot,slotPose,skillFor} from './ai'
@@ -25,6 +25,8 @@ import {Race} from './race'
 import {at,nearest,road,fork,bridgeEnd} from './track'
 import {$,input} from './input'
 const cam=new T.PerspectiveCamera(62,1,.08,222)
+// Waiting room: load and upload every kart in the room before the race starts
+addEventListener('gs-roster',e=>{if(renderer instanceof T.WebGLRenderer&&state!=='run')warmKarts((e as CustomEvent<number[]>).detail,renderer,cam)})
 let renderer:T.WebGLRenderer|Lite
 try{renderer=new T.WebGLRenderer({antialias:true})}catch{
  setSpriteRiders(false)
@@ -568,7 +570,7 @@ function draw(){
  place(kart,r)
  awaken(kart,r.driver,r.bag.flash,seconds)
  tagRival(kart,dotColor(j),distance>8*8)
- nameRival(kart,rivalName(j),dotColor(j),distance>1.5*1.5&&distance<45*45)
+ {const near=kart.position.distanceToSquared(cam.position);nameRival(kart,rivalName(j),dotColor(j),near>7*7&&near<48*48)}
  kart.userData.kartTint=dotColor(j)
  const fade=state==='run'&&distance<1.4
  kart.material.transparent=fade

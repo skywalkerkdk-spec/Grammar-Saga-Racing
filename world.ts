@@ -823,16 +823,40 @@ function plate(text:string,color:string){
   g.lineWidth=7;g.strokeStyle=color;g.stroke()
   g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,58,w-36)
   const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace
-  m=new T.SpriteMaterial({map:tex,depthTest:false,transparent:true})
+  m=new T.SpriteMaterial({map:tex,depthTest:false,transparent:true,sizeAttenuation:false})
   plates.set(key,m)
  }
  return m
 }
 export function nameRival(kart:RivalMesh,text:string,color:string,show:boolean){
  let s=kart.getObjectByName('plate') as T.Sprite|undefined
- if(!s){s=new T.Sprite();s.name='plate';s.position.y=4.1;s.scale.set(4.4,.96,1);s.renderOrder=5;kart.add(s)}
+ if(!s){s=new T.Sprite();s.name='plate';s.position.y=3.9;s.scale.set(.6,.13,1);s.renderOrder=5;kart.add(s)}
  if(s.userData.key!==text+'|'+color){s.material=plate(text,color);s.userData.key=text+'|'+color}
  s.visible=show&&!!text
+}
+// Waiting room: build the karts the race will use and push their pictures and shaders to the graphics
+// card ahead of time, so the first race does not stutter while 20+ karts load at once.
+const warmed=new Set<number>()
+export function warmKarts(drivers:number[],renderer:T.WebGLRenderer,cam:T.Camera){
+ const fresh=[...new Set(drivers)].filter(d=>d>=0&&!warmed.has(d))
+ if(!fresh.length)return
+ fresh.forEach(d=>warmed.add(d))
+ const karts=fresh.map(d=>{const k=opponent(d);if(!rivals.includes(k))k.visible=false;return k})
+ // Colour masks for repainting each kart are needed at the start too
+ const masks=fresh.flatMap(d=>kart2d.has(d)?[0,1,2,3,4].map(k=>maskTexture(d,k)):[])
+ const upload=()=>{
+  const was=karts.map(k=>k.visible)
+  karts.forEach(k=>k.visible=true)
+  for(const k of karts)k.traverse(o=>{
+   const m=(o as T.Mesh).material as T.MeshBasicMaterial|undefined
+   if(m?.map?.image)try{renderer.initTexture(m.map)}catch{}
+  })
+  for(const t of masks)if(t.image)try{renderer.initTexture(t)}catch{}
+  try{renderer.compile(scene,cam)}catch{}
+  karts.forEach((k,i)=>k.visible=was[i])
+ }
+ // Pictures arrive over the network; upload what has arrived a few times
+ for(const ms of [1500,4000,8000,14000])setTimeout(upload,ms)
 }
 export function prepareField(driver:number,count:number,ids?:number[]){
  for(const m of rivals)m.visible=false

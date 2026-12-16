@@ -119,6 +119,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  }
  if(m.op==='lobby'){
  roster=m.roster;hostNo=m.host
+ dispatchEvent(new CustomEvent('gs-roster',{detail:roster.map(x=>x.driver)}))
  document.body.classList.toggle('teacher',teacher||hostNo===me)
  prefetch(roster.map(x=>x.driver))
  watching=!!roster.find(x=>x.no===me)?.watch
