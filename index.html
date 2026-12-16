@@ -377,6 +377,14 @@ body.noQuiz #quickBtn,body.noQuiz #quickCard{display:none!important}
 #pinRow[hidden]{display:none}#roomKind{margin:2px 0 6px;font-size:14px;color:#ffd84a}
 #miniOpen{background:#ffd84a;color:#122249;padding:8px 14px;border-radius:10px;margin:4px 0;font-weight:bold}#miniOpen[hidden],#miniGame[hidden]{display:none}#miniGame{margin:6px 0}#miniCanvas{width:min(300px,80vw);aspect-ratio:300/420;max-height:52vh;border-radius:12px;display:block;touch-action:none}.miniBar{display:flex;gap:8px;align-items:center;max-width:300px}.miniBar small{font-size:12px;opacity:.8}#miniClose{padding:6px 12px;border-radius:8px}
 #watchBar #joinRace{background:#2fbf71;color:#fff}#joinRace[hidden],#menuWatch[hidden]{display:none!important}#menuWatch{background:#2b4470}
+/* larger question text */
+#quiz{font-size:clamp(19px,2.7vw,34px);width:min(700px,64vw);padding:10px 12px}
+#quiz b{font-size:.58em;opacity:.9}
+#quiz span{font-size:clamp(16px,2.1vw,28px);padding:9px 2px}
+#quiz:has(span:nth-child(5)){width:min(820px,74vw)}#quiz:has(span:nth-child(5)) span{font-size:clamp(14px,1.8vw,24px)}
+#quickType{font-size:16px}
+@media(max-width:620px){#quiz,#quiz:has(span:nth-child(5)){width:96vw;font-size:20px}#quiz span,#quiz:has(span:nth-child(5)) span{font-size:16px}#quiz b{font-size:12px}}
+@media(max-height:480px){#quiz{font-size:18px;padding:6px 8px}#quiz span,#quiz:has(span:nth-child(5)) span{font-size:15px;padding:5px 2px}#quiz b{font-size:11px}}
 </style>
 <dialog id="guide" aria-labelledby="guideTitle">
 <header><h2 id="guideTitle">레이싱 도감</h2><button hidden id="guideBack">← 합성법</button><button id="guideClose" aria-label="도감 닫기">×</button></header>
