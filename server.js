@@ -87,6 +87,7 @@ function room(code,english,level,options){
  worker.members=new Set()
  worker.on('message',msg=>{
  // The host asked for the same room settings on another course: open it and move everyone there
+ if(msg.close){clients.get(msg.close)?.close(4002,'replaced');return}
  if(msg.rematch!==undefined){
   if(rooms.size>=24)return worker.postMessage({id:null,m:{op:'moved',error:'사용 가능한 방이 없습니다.'}})
   const teams=Number(code[1])>=6,key=randomUUID()

@@ -189,6 +189,7 @@ export function init(driver:()=>number,update:(s:Snapshot)=>void){
  socket.onclose=e=>{
  if(closed)return
  if(e.code===4000)return fail('방이 만료되었습니다.')
+ if(e.code===4002)return fail('다른 창이나 기기에서 다시 접속해서 이 화면은 끊겼어요.')
  if(!session||retries++>=15)return fail('서버에 연결할 수 없습니다.')
  status('재접속 중…');notify('재접속 중…')
  setTimeout(()=>{if(!closed&&session)connect(session)},1500)

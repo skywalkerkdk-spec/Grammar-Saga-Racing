@@ -70,7 +70,7 @@ try{
  await until(()=>back.state)
  assert.equal(back.no,racers[12].no)
  assert.equal(back.state.ack,4)
- assert.match((await join({code})).error,/시작/)
+ assert.match((await join({code,name:'늦은학생'})).error,/정원/) // late joiners are welcome, but not past 26
  racers[1].send({op:'end'})
  await until(()=>host.report)
  await sleep(200)

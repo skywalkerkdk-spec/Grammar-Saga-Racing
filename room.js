@@ -32,16 +32,18 @@ function join(id,m){
  let p=players.get(m.token)
  if(p?.withdrawn&&(!started||ended))return send(id,{error:"참가 시간이 만료되었습니다."})
  if(p?.withdrawn)p.withdrawn=false
- if(p&&p.id)return send(id,{error:'이미 연결된 참가자입니다.'})
- if(!p&&started&&!ended&&!m.create){
+ // Same token while the old connection still looks alive (a sleeping Chromebook, a reloaded tab): the new one wins
+ if(p&&p.id){port.postMessage({close:p.id});p.id=null}
+ if(!p&&started&&!ended&&!m.create&&!m.hostKey){
+  // Dropped out and lost the session: find the kart by name (team only breaks a tie)
   const name=studentName(m.name)
-  p=list().find(x=>!x.id&&x.name===name&&(!teams||x.team===m.team||!m.team))
-  if(!p)return send(id,{error:'이미 시작된 경기입니다.'+(name?' 이 경기에 「'+name+'」 참가자가 없어요. 처음 참가한 이름 그대로 입력하면 다시 들어올 수 있어요.':' 튕겼다면 처음 참가한 이름을 입력하세요.')})
-  p.withdrawn=false
+  const same=list().filter(x=>x.name===name&&!x.teacher&&(!x.id||Date.now()-x.last>3000))
+  p=same.find(x=>!x.id&&(!teams||x.team===m.team))||same.find(x=>!x.id)||same.find(x=>!teams||x.team===m.team)||same[0]
+  if(p){if(p.id){port.postMessage({close:p.id});p.id=null}p.withdrawn=false}
  }
  if(!p){
  if(m.token)return send(id,{error:'재접속 시간이 만료되었습니다.'})
- if(started)return send(id,{error:'이미 시작된 경기입니다.'})
+ if(started&&ended)return send(id,{error:'이미 끝난 경기입니다.'})
  if(players.size+aiCount>=26)return send(id,{error:'정원 26대가 모두 찼습니다. AI '+aiCount+'대 포함'})
  const driver=Number.isInteger(m.driver)&&m.driver>=0&&m.driver<44?m.driver:0
  const asHost=m.create||(hostKey&&m.hostKey===hostKey)
@@ -52,6 +54,7 @@ function join(id,m){
  p={team,name,no:++serial,token:randomUUID(),receipt:randomUUID(),driver,ready:false,seq:0,rank:0,teacher:!!asHost,watch:!!asHost}
  players.set(p.token,p)
  if(!host&&(!hostKey||asHost))host=p.no
+ if(started&&!p.watch)lateJoin(p)
  }
  if(!list().some(x=>x.id)&&(!hostKey||host))host=p.no;nextReport=0;p.sentFinish=false;p.id=id;p.last=0;p.input={};p.answered=-1
  send(id,{op:'joined',level,aiCount,aiSkill,music,code,token:p.token,team:p.team,teams,name:p.name,no:p.no,seq:p.seq,english,teacher:p.teacher,classroom})
@@ -62,6 +65,18 @@ function join(id,m){
   if(p.watch||!p.qual)send(id,{op:'qualify',watch:true,until})
   else send(id,{op:'qualify',until,from:p.qual.k,score:p.qual.ok,questions:p.car.lesson.qualifier.map(q=>({type:q.type,prompt:q.prompt,choices:q.choices,say:q.say}))})
  }
+}
+// A student who was not there at the start joins from the start line with their own questions
+let dealt=0
+function lateJoin(p){
+ const r=p.car=new Race(3)
+ r.equip(p.driver);r.team=p.team
+ placeOnGrid(r,0,1)
+ const k=dealt++
+ if(decks.length)r.lesson.deck=decks[k%decks.length]
+ if(shorts.length)r.lesson.short=shorts[k%shorts.length]
+ items.cars.push(r)
+ if(qualifying)p.qual={k:0,ok:0,t:QUALIFY_MS}
 }
 function start(){
  const field=racers()
@@ -74,6 +89,7 @@ function start(){
  r.lesson.short=shorts[i]??[]
  })
  items=new ItemRace(field.map(p=>p.car))
+ dealt=field.length
  lobby()
  expires=Date.now()+1200000
  if(english&&shorts.length){
