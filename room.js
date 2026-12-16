@@ -26,7 +26,7 @@ const list=()=>Array.from(players.values())
 function send(id,msg){if(id)port.postMessage({id,body:JSON.stringify(msg)})}
 function lobby(){
  const field=[...players.values(),...bots],roster=field.map(p=>({team:p.team,no:p.no,driver:p.driver,ready:p.ready||!!p.watch,bot:p.bot,watch:!!p.watch,connected:!!p.id||!!p.bot}))
- for(const p of players.values())send(p.id,{op:'lobby',code,english,host,roster:roster.map((row,i)=>row.bot||p.teacher||p.no===row.no?{...row,name:field[i].name}:row)})
+ for(const p of players.values())send(p.id,{op:'lobby',code,english,host,roster:roster.map((row,i)=>({...row,name:field[i].name}))})
 }
 function join(id,m){
  let p=players.get(m.token)

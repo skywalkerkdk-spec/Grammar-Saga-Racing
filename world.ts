@@ -808,6 +808,31 @@ export function tagRival(kart:RivalMesh,color:string,show=true){
  tag.material.color.set(color)
  tag.visible=show
 }
+// Name plate over a rival's head, drawn once per name and colour.
+const plates=new Map<string,T.SpriteMaterial>()
+function plate(text:string,color:string){
+ const key=text+'|'+color
+ let m=plates.get(key)
+ if(!m){
+  const c=document.createElement('canvas');c.width=512;c.height=112
+  const g=c.getContext('2d')!
+  g.font='bold 62px sans-serif'
+  const w=Math.min(500,g.measureText(text).width+56)
+  g.fillStyle='#0b1636d9';g.beginPath();g.roundRect((512-w)/2,8,w,96,40);g.fill()
+  g.lineWidth=7;g.strokeStyle=color;g.stroke()
+  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,58,w-36)
+  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace
+  m=new T.SpriteMaterial({map:tex,depthTest:false,transparent:true})
+  plates.set(key,m)
+ }
+ return m
+}
+export function nameRival(kart:RivalMesh,text:string,color:string,show:boolean){
+ let s=kart.getObjectByName('plate') as T.Sprite|undefined
+ if(!s){s=new T.Sprite();s.name='plate';s.position.y=4.1;s.scale.set(4.4,.96,1);s.renderOrder=5;kart.add(s)}
+ if(s.userData.key!==text+'|'+color){s.material=plate(text,color);s.userData.key=text+'|'+color}
+ s.visible=show&&!!text
+}
 export function prepareField(driver:number,count:number,ids?:number[]){
  for(const m of rivals)m.visible=false
  rivals.length=0

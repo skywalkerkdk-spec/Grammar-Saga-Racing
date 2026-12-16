@@ -15,7 +15,7 @@ import {contacts} from './contact'
 import {getLevel,begin,quiz,results,mx,mz} from './school'
 import {Lite} from "./lite"
 import * as T from 'three'
-import {scene,models,celebrate,prepareField,rivals,tagRival,setSpriteRiders,pixelLook,faceRiders,faceKarts} from './world'
+import {scene,models,celebrate,prepareField,rivals,tagRival,nameRival,setSpriteRiders,pixelLook,faceRiders,faceKarts} from './world'
 import * as sound from './sound'
 import portraits,{names} from './portraits'
 import {grid,pilot,driveBot,slotPose,skillFor} from './ai'
@@ -491,6 +491,16 @@ function tick(auto=false){
 // Minimap colours: every rival gets its own hue (gold is kept for the player); in team races everyone wears the team colour.
 const rivalHue=(j:number)=>'hsl('+Math.round((j*137.508+200)%360)+', 88%, 58%)'
 function teamOf(j:number){return net.roster.find(x=>x.no===positions[j]?.[0])?.team||0}
+// Who is in rival slot j: the student's name online, the character name in single play
+function rivalName(j:number){
+ const r=bots[j]
+ if(!net.online)return names[r.driver]??''
+ const no=positions[j+1]?.[0]
+ const x=net.roster.find(y=>y.no===no)
+ if(!x)return ''
+ if(x.bot)return String(x.name||'AI').split(' · ')[0]
+ return x.name||no+'번'
+}
 function dotColor(j:number){return net.myTeam?(teamOf(j+1)?teamColors[teamOf(j+1)]:'#8a94a8'):rivalHue(j)}
 function draw(){
  const {p,yaw,i,speed,steer}=car
@@ -536,6 +546,7 @@ function draw(){
  place(kart,r)
  awaken(kart,r.driver,r.bag.flash,seconds)
  tagRival(kart,dotColor(j),distance>8*8)
+ nameRival(kart,rivalName(j),dotColor(j),distance>1.5*1.5&&distance<45*45)
  kart.userData.kartTint=dotColor(j)
  const fade=state==='run'&&distance<1.4
  kart.material.transparent=fade
