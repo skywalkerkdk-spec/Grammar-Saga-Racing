@@ -1,0 +1,10 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": { "builder": "RAILPACK", "buildCommand": "npm ci --include=dev && npm run build" },
+  "deploy": {
+    "startCommand": "env HOST=0.0.0.0 ONLINE_ONLY=1 node server.js",
+    "healthcheckPath": "/healthz",
+    "healthcheckTimeout": 120,
+    "restartPolicyType": "ON_FAILURE"
+  }
+}
