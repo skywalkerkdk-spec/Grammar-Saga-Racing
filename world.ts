@@ -1,4 +1,5 @@
 import {panorama,grain} from './scenery'
+import {picture,json} from './media.ts'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -440,7 +441,12 @@ export function outline(root:T.Object3D){
 // Off when the WebGL renderer is unavailable: the Canvas fallback keeps the block drivers.
 export let spriteRiders=true
 export function setSpriteRiders(on:boolean){spriteRiders=on}
-const riderLoader=new T.TextureLoader()
+// Like TextureLoader.load, with the GitHub/server fallback of media.ts
+const riderLoader={load(path:string,ready?:(t:T.Texture)=>void){
+ const t=new T.Texture(),img=picture(path.replace(/^\.\//,''))
+ img.addEventListener('load',()=>{t.image=img;t.needsUpdate=true;ready?.(t)},{once:true})
+ return t
+}}
 const riderMaterials=new Map<string,T.MeshBasicMaterial>()
 const unitPlane=new T.PlaneGeometry(1,1).translate(0,.5,0)
 function riderMaterial(driver:number,view:'back'|'front'){
@@ -540,7 +546,7 @@ function finish(base:T.MeshBasicMaterial,level:number){
 }
 // Per-racer kart colour: repaint only the kart body (mask from tools/kart_masks.py), keeping its shading.
 const paintBase:Record<string,number>={}
-fetch('./karts/masks.json').then(r=>r.json()).then(j=>Object.assign(paintBase,j)).catch(()=>{})
+json('karts/masks.json').then(j=>Object.assign(paintBase,j)).catch(()=>{})
 const maskTextures=new Map<string,T.Texture>()
 function maskTexture(driver:number,k:number){
  const key=driver+'_'+k

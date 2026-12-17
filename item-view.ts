@@ -1,4 +1,5 @@
 import {surfaces} from './surfaces'
+import {picture} from './media.ts'
 import {Vector3,type PerspectiveCamera} from 'three'
 import {$} from './input'
 import {names} from "./portraits"
@@ -52,8 +53,7 @@ function replay(car:Race,personal:boolean){
  miniature.className='miniTrack'
  const hasDriver=Number.isInteger(driver)&&!!names[driver]
  if(hasDriver){
-  const img=document.createElement('img')
-  img.src='./karts/'+String(driver).padStart(2,'0')+'_3.webp'
+  const img=picture('karts/'+String(driver).padStart(2,'0')+'_3.webp')
   img.alt=''
   miniature.append(img)
  }

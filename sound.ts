@@ -1,4 +1,5 @@
 import type {Race} from './race'
+import {song} from './media.ts'
 import {bridgeEnd} from './track.ts'
 
 let ctx:AudioContext,master:GainNode,bus:GainNode,echo:GainNode,noise:AudioBuffer
@@ -144,12 +145,12 @@ let running=false,offset=0
 export function prepareMusic(id:number){
  if(track===id||location.protocol==='file:')return
  if(!victory){
- victory=new Audio('./music/victory.mp3')
+ victory=song('victory')
  victory.preload='auto'
  }
  track=id
  player?.pause()
- player=new Audio('./music/'+id+'.mp3')
+ player=song(String(id))
  player.loop=true
  player.volume=.21
  player.preload='auto'
@@ -227,7 +228,7 @@ export function themeMusic(next?:'lobby'|'victory'){
  if(next!=='lobby'){lobby?.pause();return}
  if(!master||location.protocol==='file:')return
  if(!lobby){
- lobby=new Audio('./music/1.mp3')
+ lobby=song('1')
  lobby.loop=true
  const volume=gain(master)
  volume.gain.value=.21

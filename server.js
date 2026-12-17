@@ -81,7 +81,9 @@ const http=createServer(async(req,res)=>{
   'Cache-Control':asset?'public, max-age=31536000, immutable':'no-cache',ETag:file.etag,Vary:'Accept-Encoding',...gz?{'Content-Encoding':'gzip'}:{}})
  res.end(gz?file.gzip:file.raw)
 })
-const wss=new WebSocketServer({noServer:true,maxPayload:2048,perMessageDeflate:false})
+const wss=new WebSocketServer({noServer:true,maxPayload:2048,
+ // Race states shrink to about a quarter. RACE_COMPRESS=0 turns it off if a very small server cannot keep up.
+ perMessageDeflate:process.env.RACE_COMPRESS==='0'?false:{threshold:300,serverMaxWindowBits:13,clientNoContextTakeover:true,zlibDeflateOptions:{level:1,memLevel:7}}})
 http.on('upgrade',(req,socket,head)=>{
  const path=req.url.split('?')[0]
  if(path==='/race')wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws,req))

@@ -1,4 +1,5 @@
 import qrcode from 'qrcode-generator'
+import {picture} from './media.ts'
 import {aiLabels} from './ai'
 import type {Bag,Hazard} from './items'
 import {levels} from './levels'
@@ -35,7 +36,7 @@ function prefetch(drivers:number[]){
   if(fetched.has(d)||!Number.isInteger(d))continue
   fetched.add(d)
   const id=String(d).padStart(2,'0')
-  for(let k=0;k<5;k++)for(const end of ['','m'])new Image().src='./karts/'+id+'_'+k+end+'.webp'
+  for(let k=0;k<5;k++)for(const end of ['','m'])picture('karts/'+id+'_'+k+end+'.webp')
  }
 }
 function send(m:object){if(ws?.readyState===1)ws.send(JSON.stringify(m))}

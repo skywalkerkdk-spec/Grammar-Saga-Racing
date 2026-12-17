@@ -21,7 +21,18 @@ const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAAC
 // 휴대폰은 한 번 누른 뒤에야 소리를 허용하므로, 처음 누르는 순간 미리 열어 둔다
 function unlock(){if(soundOn)return;soundOn=true;au.src=SILENT;au.play().catch(()=>{})}
 addEventListener('pointerdown',unlock,{once:true,capture:true})
-function clip(w){return new Promise((ok,no)=>{au.onended=ok;au.onerror=()=>no(Error('load'));au.src='/sounds/audio/'+encodeURIComponent(w)+'.mp3?v='+VER;au.play().catch(no)})}
+// 소리는 GitHub Pages에서 받고, 막히거나 3초 안에 안 오면 게임 서버의 파일로 바꾼다
+let far=/\.(onrender\.com|railway\.app)$/.test(location.hostname)
+function playFrom(base,w,wait){return new Promise((ok,no)=>{
+ const t=wait&&setTimeout(()=>no(Error('slow')),wait),end=f=>e=>{clearTimeout(t);f(e)}
+ au.onended=end(ok);au.onerror=end(()=>no(Error('load')));au.onplaying=()=>clearTimeout(t)
+ au.src=base+encodeURIComponent(w)+'.mp3?v='+VER;au.play().catch(end(no))
+})}
+async function clip(w){
+ if(far)try{return await playFrom('https://skywalkerkdk-spec.github.io/Grammar-Saga-Racing/sounds/audio/',w,3000)}
+ catch(e){if(e.name==='NotAllowedError'||e.name==='AbortError')throw e;far=false}
+ return playFrom('/sounds/audio/',w)
+}
 async function speak(text){
  const t=++playing,ws=String(text).toLowerCase().split('. ')
  if(!ws.every(w=>CLIPS.has(w)))return tts(text)

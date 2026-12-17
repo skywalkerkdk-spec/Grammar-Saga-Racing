@@ -1,6 +1,7 @@
 // 영어 발음 조음 탐색기 · 퀴즈배틀 서버. 레이싱과 방·연결을 공유하지 않습니다.
 // 방과 이름, 점수는 메모리에만 두며 파일이나 외부로 저장하지 않습니다.
 import {readFileSync,readdirSync} from 'node:fs'
+import {gzipSync} from 'node:zlib'
 import {createHash,randomInt,randomUUID} from 'node:crypto'
 import {WebSocketServer} from 'ws'
 
@@ -29,7 +30,12 @@ export function soundsPage(path,req,res){
  const f=FILES[path]
  if(!f)return false
  if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405).end();return true}
- res.writeHead(200,{'Content-Type':f[1],'Cache-Control':'no-cache'}).end(req.method==='HEAD'?undefined:f[2])
+ f[3]??={gzip:gzipSync(f[2],{level:9}),etag:'"'+createHash('sha1').update(f[2]).digest('hex').slice(0,16)+'"'}
+ const head={'Content-Type':f[1],'Cache-Control':'no-cache',ETag:f[3].etag,Vary:'Accept-Encoding'}
+ if(req.headers['if-none-match']?.includes(f[3].etag)){res.writeHead(304,head).end();return true}
+ const zip=/\bgzip\b/.test(req.headers['accept-encoding']||'')
+ if(zip)head['Content-Encoding']='gzip'
+ res.writeHead(200,head).end(req.method==='HEAD'?undefined:zip?f[3].gzip:f[2])
  return true
 }
 

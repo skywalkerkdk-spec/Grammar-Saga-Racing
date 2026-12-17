@@ -1,0 +1,25 @@
+# Copies the pictures, music and word audio to the gh-pages branch (GitHub Pages) whenever they change on main.
+name: media
+on:
+  push:
+    branches: [main]
+    paths: ['public/**','sounds/audio/**','.github/workflows/media.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: media
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git fetch --depth 1 origin gh-pages
+          git worktree add ../media origin/gh-pages
+          rsync -a --delete public/karts public/riders public/music ../media/
+          mkdir -p ../media/sounds && rsync -a --delete sounds/audio ../media/sounds/
+          cd ../media && git add -A
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Update media from main"
+          git push origin HEAD:gh-pages
