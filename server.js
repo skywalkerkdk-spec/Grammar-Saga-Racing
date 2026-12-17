@@ -14,6 +14,8 @@ import {Worker} from 'node:worker_threads'
 import {WebSocketServer} from 'ws'
 import {soundsPage,soundsUpgrade} from './sounds/quiz.js'
 
+// Railway에는 render.yaml의 설정값(HOST, ONLINE_ONLY)이 전달되지 않아 여기서 알아서 맞춘다
+const RAILWAY=!!(process.env.RAILWAY_ENVIRONMENT_ID||process.env.RAILWAY_PROJECT_ID||process.env.RAILWAY_SERVICE_ID)
 const rooms=new Map(),clients=new Map()
 // Pages and the game bundle are read and gzipped once (the bundle is ~7 MB raw, ~1.6 MB gzipped)
 const pages=new Map(),images=new Map()
@@ -62,7 +64,7 @@ const http=createServer(async(req,res)=>{
   images.set(path,data)
   return res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'public, max-age=604800'}).end(data)
  }
- if(process.env.ONLINE_ONLY==='1'){
+ if(process.env.ONLINE_ONLY==='1'||RAILWAY){
  if(path==='/'||path==='/index.html')return res.writeHead(302,{Location:'/online.html'}).end()
  if(path!=='/online.html')return res.writeHead(404).end()
  }
@@ -159,7 +161,7 @@ wss.on('connection',(ws,req)=>{
  })
 })
 const classroom=process.argv.includes('--classroom')
-const host=classroom?'0.0.0.0':process.env.HOST||'127.0.0.1'
+const host=classroom?'0.0.0.0':RAILWAY?undefined:process.env.HOST||'127.0.0.1' // undefined: IPv4와 IPv6 모두 받는다
 http.listen(Number(process.env.PORT||3000),host,()=>{
  const {port}=http.address()
  console.log('교사용 http://localhost:'+port+'/online.html')
